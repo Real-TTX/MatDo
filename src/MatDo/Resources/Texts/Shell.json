@@ -46,5 +46,8 @@
   "Password.Mismatch": { "en": "The two passwords are not the same.", "de": "Die beiden Passwörter sind nicht gleich." },
   "Password.Changed": { "en": "Password changed. All other devices are signed out.", "de": "Passwort geändert. Alle anderen Geräte sind abgemeldet." },
 
-  "Admin.Title": { "en": "Administration", "de": "Administration" }
+  "Admin.Title": { "en": "Administration", "de": "Administration" },
+  "AppMenu.File": { "en": "File", "de": "Datei" },
+  "AppMenu.Go": { "en": "Go", "de": "Gehe zu" },
+  "AppMenu.Projects": { "en": "Projects", "de": "Projekte" }
 }
