@@ -33,6 +33,9 @@ src/MatDo
   Services/Parsing/QuickAddParser.cs  THE parser (pure): candidates per kind, accepted left to right (longer first, one per kind, labels many); the rest is the title
   Services/Recurrence.cs        rules d:n, wd, w:n[:dows 1,4], m:n[:day|L|1x1|Lx5], y:n, options ;c (from the check-off) ;u=date (end); NextDue() for checking off
                                 (null after the end: completed), FirstOnOrAfter() for a start date; the parser also reads "bis 31.12.", "ab Erledigung", "every!"
+  Services/AppMenus.cs          the menus of MatDo in a shell's bar (MatOS shows them in its status bar while MatDo's window is in front, like the menu bar of a Mac): MatDo,
+                                File (new-task clicks the quick-add button of the top bar, data-app-command), Go; _Layout writes them into <template data-app-menu>, matui.js
+                                gives them to the shell (MatUi 0.12.0 with MatUi.appMenu, MatDesign PR #7), MatPlatform's MatAppMenuTagHelper adds data-app-shell from MAT_FRAME_ANCESTORS
   Services/QuickAddService.cs   ParseContext of a person (projects, labels, sections, keywords) + CreateAsync (editor and webhook); manual choices win over the text, Default* lose
   Services/ProjectService.cs    visibility: personal (owner) or team (members) – every task query starts with Visible()
   Services/TaskService.cs       rows of lists (TaskRow), complete/reopen/delete/reorder, labels
@@ -41,7 +44,7 @@ src/MatDo
   Services/TeamService.cs, MenuService.cs (menus of the switcher), Dates.cs (German formatting, user time zone), Ui.cs, TaskTools.cs (toolbar of task lists), QuickAddEditor.cs (editors of a page)
   Api/WebhookApi.cs             POST /api/v1/webhook/{token} (+ Bearer variant): JSON / form / text → task, 201 JSON with message
   Api/AppApi.cs                 /api/app/parse (live parse), repeat (presets, days of a month, a rule read back), tasks/{id}/complete|reopen, tasks/reorder (cookie + RequestVerificationToken header)
-  MatPlatform/                  the platform package of MatDesign, 2.2.1 (a copy: node tools/matplatform-copy.js src/MatDo in MatDesign; never edited here): contract 2, the Connections area
+  MatPlatform/                  the platform package of MatDesign, 2.5.0 (a copy: node tools/matplatform-copy.js src/MatDo in MatDesign; never edited here): contract 2, the Connections area
                                 (<mat-connections />, /api/connections, kept in /data/matplatform), MAT_PUBLIC_URL, MAT_FRAME_ANCESTORS
   Platform/MatDoPlatform.cs     the platform contract 2: GET /api (tiles, the two settings, actions, roles; consumes identity.oidc; contributes the launcher MatDo with the
                                 quick actions Add task/Today/Upcoming/Inbox and the admin widgets tasks/users), state, configure (publicUrl fixed while MAT_PUBLIC_URL is set),

@@ -118,7 +118,7 @@
                     @* offline: the state and the tasks noted without a network (offline.js); a click opens the offline page, or sends the notes *@
                     <button type="button" class="md-offline" id="md-offline" hidden>@Ui.Icon("cloud")<span data-offline-text></span></button>
                     @await RenderSectionAsync("TopActions", required: false)
-                    <button type="button" class="mat-btn mat-btn--primary mat-btn--icon" data-dialog-open="md-quick" aria-haspopup="dialog" aria-label="@L["QuickAdd.AddShortcut"]" data-tip="@L["QuickAdd.AddShortcut"]">@Ui.Icon("plus")</button>
+                    <button type="button" class="mat-btn mat-btn--primary mat-btn--icon" data-dialog-open="md-quick" data-app-command="new-task" aria-haspopup="dialog" aria-label="@L["QuickAdd.AddShortcut"]" data-tip="@L["QuickAdd.AddShortcut"]">@Ui.Icon("plus")</button>
                 </div>
             </header>
 
@@ -164,6 +164,10 @@
             <button type="submit" class="mat-menu__item mat-menu__item--danger" role="menuitem">@Ui.Icon("logout")<span>@L["Shell.SignOut"]</span></button>
         </form>
     </div>
+
+    @* The menus of MatDo in the bar of a shell that shows it in a window (MatOS: its status bar, like the menu bar of a Mac; Services/AppMenus). matui.js gives them to the
+       shell, the command new-task clicks the quick-add button of the top bar; MatPlatform's MatAppMenuTagHelper names the shells (data-app-shell from MAT_FRAME_ANCESTORS). *@
+    <template data-app-menu>@Html.Raw(AppMenus.ToJson(AppMenus.For(menu, Me.IsAdmin)))</template>
 
     <partial name="_TaskMenu" />
 
