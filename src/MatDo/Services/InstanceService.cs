@@ -28,7 +28,7 @@ public sealed record CleanUpResult(int Sessions, int Tasks, int Comments);
 /// The admin page System, the platform contract (<c>Platform/MatDoPlatform</c>) and the background housekeeping go through it, so none of them needs the database itself.
 /// A broker such as Mattiverse may set the public address (<c>MAT_PUBLIC_URL</c>): then it wins and the stored value stays as it is (it comes back when the variable goes).
 /// </summary>
-public sealed class InstanceService(AppDbContext db, AccountService accounts, MatPlatformSettings platform)
+public sealed class InstanceService(AppDbContext db, AccountService accounts, MatPlatformSettings platform, AppLook look)
 {
     /// <summary>Is the public address set by <c>MAT_PUBLIC_URL</c> (then the admin page and the platform API cannot change it)?</summary>
     public bool PublicUrlFixed => platform.AppPublicUrl is not null;
@@ -117,6 +117,27 @@ public sealed class InstanceService(AppDbContext db, AccountService accounts, Ma
 
         await db.SaveChangesAsync();
         return null;
+    }
+
+    /// <summary>The look of MatUi for everybody (<see cref="AppLook"/>): from memory, read from the settings at the first need.</summary>
+    public async Task<string> LookAsync()
+    {
+        if (look.Value is { } value)
+        {
+            return value;
+        }
+
+        look.Set((await accounts.SettingsAsync()).Look);
+        return look.Value ?? AppLook.Default;
+    }
+
+    /// <summary>Saves the look of MatUi for everybody; an unknown value is the default (<see cref="AppLook.Normalize"/>).</summary>
+    public async Task SaveLookAsync(string? value)
+    {
+        var s = await accounts.SettingsAsync();
+        s.Look = AppLook.Normalize(value);
+        await db.SaveChangesAsync();
+        look.Set(s.Look);
     }
 
     /// <summary>The address without spaces and the last slash; <c>null</c> when empty.</summary>

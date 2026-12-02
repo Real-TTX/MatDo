@@ -50,7 +50,7 @@ src/MatDo
                                 quick actions Add task/Today/Upcoming/Inbox and the admin widgets tasks/users), state, configure (publicUrl fixed while MAT_PUBLIC_URL is set),
                                 cleanUp, health – values from InstanceService
   Platform/MatDoIdentityUsers.cs  sign-in through MatIdentity (ExternalSignInService: by sub, link only after the password, role claim) and the back-channel logout
-  Services/InstanceService.cs   numbers, system settings (the public address in force: MAT_PUBLIC_URL, else the stored one: PublicUrlOf), database check, housekeeping
+  Services/InstanceService.cs   numbers, system settings (the public address in force: MAT_PUBLIC_URL, else the stored one: PublicUrlOf; the look: LookAsync/SaveLookAsync), database check, housekeeping
                                 (platform, /Admin/System, MaintenanceService)
   Controls/                     ONE code base per control: <md-field>, <md-buttons>, <md-table>, <md-tabs>; partials _Toolbar, _Pager, _FormSummary, _TaskList, _QuickAdd
   Pages/                        Today, Upcoming, Inbox (→ project), Projects/, Sections/, Tasks/ (Add = target of every editor, Edit, Index = filter, Completed), Labels/, Teams/,
@@ -78,6 +78,7 @@ src/MatDo
   sub-tasks again; its deadline moves with the date; past its end date the check-off completes it. Reopen takes back the newest check-off (a repeating task back to that date and person while nobody moved it since, `CanUndo`).
   `/Tasks/Completed` lists the check-offs (one row per time), the task page shows its history, `/Teams/Putzplan?id=` shows a team's week person by person.
 - **Sub-tasks**: a project (and the inbox) shows them as a tree under their task (`TaskService.Tree`, `data-depth`/`data-parent`, fold in tasks.js); with a tool in effect the list is flat. Complete, delete and moving to another project take the sub-tasks along to any depth (`DescendantsAsync`).
+- **Look (MatUi `COLOR-12`)**: `data-look` on `<html>` is the installation's choice, not the user's: `SystemSetting.Look` (`airy` by default, `depth`, `standard` = the flat look), chosen on `/Admin/System`, held in memory by the singleton `AppLook` (read at the first need by `InstanceService.LookAsync`, set by `SaveLookAsync`). Both layouts (`_Layout`, `_LayoutAuth`) write it with `AppLook.Attribute`; a new layout must too. The person still chooses light or dark and the colour scheme (`/Account`).
 - **Shell**: the menu switcher sits at the foot of the menu (`mat-nav__switch--foot`): *tasks*, *settings* (`/Account/*`), *admin* (`/Admin/*`, admins only); `MenuService.AreaOf` picks the panel by the address. New settings pages go into the settings panel of `_Menu`, admin pages into the admin panel – no tabs for them.
 
 - **Database**: PascalCase tables and columns, `Id` BIGINT, `CreateDate/CreateUserId/UpdateDate/UpdateUserId` everywhere, `UpdateState` (0 deleted, 1 created, 2 updated) where soft delete makes sense,

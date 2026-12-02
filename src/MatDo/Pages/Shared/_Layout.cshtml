@@ -2,6 +2,7 @@
 @inject CurrentUser Me
 @inject MenuService Menus
 @inject QuickAddEditor Editors
+@inject InstanceService Instance
 @{
     // A page fills these in: Title, PageSub (one line under it), Crumbs (the breadcrumb: a list of (Text, Url?)), Width ("narrow" or "wide"),
     // OwnHead (the page draws its own head), ActiveNav (the item of the menu), ActiveProject (the id of a project). The menu (tasks, settings, admin) follows the address.
@@ -18,12 +19,13 @@
     var dialogEditor = await Editors.CreateAsync("md-qa-dialog", here.ToString(), projectId: qa?.ProjectId, sectionId: qa?.SectionId, due: qa?.Due, inDialog: true,
         labels: qa?.Label is { } label ? [label] : null);
     var themeAttr = user.Theme is "light" or "dark" ? $" data-theme=\"{user.Theme}\"" : string.Empty;
+    var lookAttr = AppLook.Attribute(await Instance.LookAsync());
     var area = MenuService.AreaOf(Context.Request.Path.Value);
     var areas = MenuService.Areas(Me.IsAdmin);
     var current = areas.First(a => a.Id == area);
 }
 <!DOCTYPE html>
-<html @ClientTexts.RootAttributes() data-app="@Ui.AppId" data-user="@user.Id" data-scheme="@user.Scheme"@Html.Raw(themeAttr)>
+<html @ClientTexts.RootAttributes() data-app="@Ui.AppId" data-user="@user.Id" data-scheme="@user.Scheme"@Html.Raw(themeAttr)@Html.Raw(lookAttr)>
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />

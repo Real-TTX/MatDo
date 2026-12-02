@@ -398,4 +398,7 @@ public sealed class SystemSetting : Entity
     public string? VapidPublicKey { get; set; }
 
     public string? VapidPrivateKey { get; set; }
+
+    /// <summary>The look of MatUi for everybody (COLOR-12, <c>data-look</c>): <c>airy</c> (the default), <c>depth</c> or <c>standard</c> (the flat look). See <see cref="Services.AppLook"/>.</summary>
+    public string Look { get; set; } = Services.AppLook.Default;
 }

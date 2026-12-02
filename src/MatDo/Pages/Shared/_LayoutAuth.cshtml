@@ -1,12 +1,14 @@
 @inject Assets Toolkit
+@inject InstanceService Instance
 @{
     // A page without a menu: sign-in, registration, errors, the start page. A centred card on the plain page background (SHELL-11), with the language switch.
     var title = ViewData["Title"] as string ?? Ui.AppName;
     var description = L["Landing.Description"].Value;
     var index = ViewData["Index"] is true;
+    var lookAttr = AppLook.Attribute(await Instance.LookAsync());
 }
 <!DOCTYPE html>
-<html @ClientTexts.RootAttributes() data-app="@Ui.AppId">
+<html @ClientTexts.RootAttributes() data-app="@Ui.AppId"@Html.Raw(lookAttr)>
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
