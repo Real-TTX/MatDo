@@ -204,6 +204,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options, Current
             e.Property(x => x.PublicUrl).HasMaxLength(300);
             e.Property(x => x.VapidPublicKey).HasMaxLength(100);
             e.Property(x => x.VapidPrivateKey).HasMaxLength(100);
+            e.Property(x => x.Look).HasMaxLength(10).HasDefaultValue(Services.AppLook.Default);
         });
 
         b.Entity<PushDevice>(e =>
