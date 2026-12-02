@@ -35,7 +35,7 @@ src/MatDo
                                 (null after the end: completed), FirstOnOrAfter() for a start date; the parser also reads "bis 31.12.", "ab Erledigung", "every!"
   Services/AppMenus.cs          the menus of MatDo in a shell's bar (MatOS shows them in its status bar while MatDo's window is in front, like the menu bar of a Mac): MatDo,
                                 File (new-task clicks the quick-add button of the top bar, data-app-command), Go; _Layout writes them into <template data-app-menu>, matui.js
-                                gives them to the shell (MatUi 0.12.0 with MatUi.appMenu, MatDesign PR #7), MatPlatform's MatAppMenuTagHelper adds data-app-shell from MAT_FRAME_ANCESTORS
+                                gives them to the shell (MatUi 0.13.0 with MatUi.appMenu, MatDesign PR #7), MatPlatform's MatAppMenuTagHelper adds data-app-shell from MAT_FRAME_ANCESTORS
   Services/QuickAddService.cs   ParseContext of a person (projects, labels, sections, keywords) + CreateAsync (editor and webhook); manual choices win over the text, Default* lose
   Services/ProjectService.cs    visibility: personal (owner) or team (members) – every task query starts with Visible()
   Services/TaskService.cs       rows of lists (TaskRow), complete/reopen/delete/reorder, labels
