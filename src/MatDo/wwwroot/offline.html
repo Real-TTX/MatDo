@@ -1,10 +1,12 @@
 <!DOCTYPE html>
-<html lang="en" data-app="matdo">
+<html lang="en" data-app="matdo" data-look="airy">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="color-scheme" content="light dark" />
-  <meta name="theme-color" content="#d03d33" />
+  <!-- the colour of the page (airy has no glow on a phone): the status bar of an installed app runs into it without a seam; app pages set it from matui.js -->
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#eee6e7" />
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1a1315" />
   <title>MatDo · Offline</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="stylesheet" href="/matui/matui.css" />
