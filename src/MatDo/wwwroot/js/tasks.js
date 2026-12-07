@@ -27,17 +27,41 @@
       method: 'POST', credentials: 'same-origin',
       headers: { 'X-MatDo-Request': '1', 'X-MatDo-Tab': window.MatDoTab || '', 'Accept': 'application/json', 'Content-Type': 'application/json' },
       body: body ? JSON.stringify(body) : null
-    }).then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.json(); }, function () { throw offline(); });
+    }).then(function (r) {
+      if (!r.ok) { throw new Error(r.status); }
+      // this window changed the lists itself: live.js takes the new fingerprint, so coming back to it later is no reason to reload
+      document.dispatchEvent(new CustomEvent('md:changed'));
+      return r.json();
+    }, function () { throw offline(); });
   }
 
   function titleOf(row) { var el = row.querySelector('.md-task__title'); return el ? el.textContent.trim() : ''; }
 
+  // a row that goes (done, deleted, taken back): it slides out to the side, then closes its gap, so the rows under it glide up instead of jumping.
+  // is-leaving also tells live.js to wait with a reload. Without animations (or with reduced motion) it simply goes.
+  var reduceMotion = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
   function leave(row) {
     // a task takes its sub-tasks along (they are done or deleted with it on the server)
     below(row).concat([row]).forEach(function (r) {
       r.classList.add('is-leaving');
-      setTimeout(function () { r.remove(); }, 280);
+      if (reduceMotion.matches || !r.animate || r.hidden) { r.remove(); return; }
+      var h = r.offsetHeight;
+      var slide = r.animate([
+        { opacity: 1, transform: 'none', height: h + 'px' },
+        { opacity: 0, transform: 'translateX(16px)', height: h + 'px', offset: 0.45 },
+        { opacity: 0, transform: 'translateX(16px)', height: '0px' }
+      ], { duration: 460, easing: 'cubic-bezier(.2, .8, .2, 1)', fill: 'forwards' });
+      slide.onfinish = function () { r.remove(); };
+      slide.oncancel = function () { r.remove(); };
     });
+  }
+
+  // the check answers at once: it fills in the colour of the priority with a small bounce
+  function pop(check) {
+    if (!check) { return; }
+    check.classList.add('is-checked');
+    if (reduceMotion.matches || !check.animate) { return; }
+    check.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.22)', offset: 0.4 }, { transform: 'scale(1)' }], { duration: 260, easing: 'cubic-bezier(.2, .8, .2, 1)' });
   }
 
   // ---- the tree: a sub-task stands under its task (data-depth); the rows under a row are the next ones that are deeper ----
@@ -91,17 +115,21 @@
   }
 
   // ---- the actions, shared by the check, the swipes and the menu ----------------------------------------------------
+  function wait(ms) { return new Promise(function (resolve) { setTimeout(resolve, ms); }); }
+
   function complete(row) {
     var id = row.getAttribute('data-task');
     var title = titleOf(row);
     var check = row.querySelector('.md-check');
-    if (check) { check.classList.add('is-checked'); }
+    var started = Date.now();
+    pop(check);
     if (navigator.vibrate) { navigator.vibrate(10); }
     return post('/api/app/tasks/' + id + '/complete').then(function (data) {
       if (data.completed) {
+        // done: struck through for a moment (the filled check is seen), then the row goes
         row.classList.add('is-done');
-        leave(row);
         toast(t('Js.Task.Completed', title));
+        return wait(Math.max(0, 320 - (Date.now() - started))).then(function () { leave(row); });
       } else {
         // a repeating task: its next date; the row stays (or belongs to another day: the page shows it there after a reload)
         if (check) { check.classList.remove('is-checked'); }

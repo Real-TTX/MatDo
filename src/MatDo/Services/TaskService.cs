@@ -68,6 +68,31 @@ public sealed class TaskService(AppDbContext db, ProjectService projects)
         return db.Tasks.Where(t => ids.Contains(t.ProjectId));
     }
 
+    /// <summary>
+    /// A fingerprint of what the lists of a person show: the tasks, projects, sections, labels, check-offs and comments they see, and the day (Today moves at
+    /// midnight). live.js keeps it when a page opens and asks again when the window comes back from the background: it reloads only when the fingerprint
+    /// differs, so a phone that opens the app again does not rebuild a list that did not change. Counts catch what was deleted, the newest change what was edited.
+    /// </summary>
+    public async Task<string> StampAsync(long userId, DateOnly today)
+    {
+        var projectIds = projects.VisibleIds(userId);
+        var tasks = Visible(userId);
+        var taskIds = tasks.Select(t => t.Id);
+        var parts = new List<object?>
+        {
+            Dates.Iso(today),
+            await tasks.CountAsync(), await tasks.MaxAsync(t => (DateTime?)t.UpdateDate),
+            await db.Projects.CountAsync(p => projectIds.Contains(p.Id)), await db.Projects.Where(p => projectIds.Contains(p.Id)).MaxAsync(p => (DateTime?)p.UpdateDate),
+            await db.Sections.CountAsync(s => projectIds.Contains(s.ProjectId)), await db.Sections.Where(s => projectIds.Contains(s.ProjectId)).MaxAsync(s => (DateTime?)s.UpdateDate),
+            await db.Labels.CountAsync(l => l.OwnerId == userId), await db.Labels.Where(l => l.OwnerId == userId).MaxAsync(l => (DateTime?)l.UpdateDate),
+            await db.TaskLabels.CountAsync(x => taskIds.Contains(x.TaskId)), await db.TaskLabels.Where(x => taskIds.Contains(x.TaskId)).MaxAsync(x => (long?)x.Id),
+            await db.TaskCompletions.CountAsync(c => taskIds.Contains(c.TaskId)), await db.TaskCompletions.Where(c => taskIds.Contains(c.TaskId)).MaxAsync(c => (long?)c.Id),
+            await db.Comments.CountAsync(c => taskIds.Contains(c.TaskId)),
+        };
+        var text = string.Join('|', parts.Select(p => p is DateTime d ? d.Ticks.ToString(System.Globalization.CultureInfo.InvariantCulture) : Convert.ToString(p, System.Globalization.CultureInfo.InvariantCulture)));
+        return Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(text)))[..16].ToLowerInvariant();
+    }
+
     public Task<TaskItem?> FindAsync(long userId, long id)
         => Visible(userId).Include(t => t.Project).Include(t => t.Labels).ThenInclude(l => l.Label).Include(t => t.Rotations).FirstOrDefaultAsync(t => t.Id == id);
 

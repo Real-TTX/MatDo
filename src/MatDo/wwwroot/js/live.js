@@ -1,7 +1,8 @@
 /* MatDo: the open window stays up to date (GET /api/app/events, Server-Sent Events, LiveService). A task that comes in by the webhook (dictated with a
    shortcut) or a change made on another device makes the lists of this window reload at once, but never while someone is typing, has a dialog or a
    panel open or drags a row: then it waits until that is done. After the reload the new task is marked for a moment and, from the webhook, named in a note.
-   The stream is open only while the window is visible; a window that was in the background for a while looks again when it comes back. */
+   The stream is open only while the window is visible; a window that was in the background compares the fingerprint of its lists when it comes back
+   (GET /api/app/stamp) and reloads only when something changed. */
 (function () {
   'use strict';
 
@@ -46,6 +47,32 @@
     location.reload();
   }
 
+  // ---- what the page shows: the fingerprint of the lists (GET /api/app/stamp), kept when the page opens --------------------------------------
+  // A window that comes back from the background asks again and reloads only when it differs: opening the app on a phone does not rebuild a list that
+  // did not change. Without an answer (no network, an old server) it reloads as before.
+  var stamp = null;
+  function fetchStamp() {
+    return fetch('/api/app/stamp', { credentials: 'same-origin', headers: { 'Accept': 'application/json' }, cache: 'no-store' })
+      .then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.json(); })
+      .then(function (d) { return d && d.stamp ? d.stamp : null; });
+  }
+  function keepStamp() { fetchStamp().then(function (s) { stamp = s; }, function () { stamp = null; }); }
+  if (window.requestIdleCallback) { requestIdleCallback(keepStamp, { timeout: 2000 }); } else { setTimeout(keepStamp, 300); }
+  // a change made in this window (tasks.js): the page shows it already, so its fingerprint is the new one
+  var restamp = 0;
+  document.addEventListener('md:changed', function () { clearTimeout(restamp); restamp = setTimeout(keepStamp, 400); });
+  function lookAgain() {
+    if (pending) { return; }
+    var known = stamp;
+    fetchStamp().then(function (s) {
+      if (known && s === known) { return; }
+      if (!pending) { pending = { task: null, title: '', source: '' }; reload(); }
+    }, function () {
+      // offline: nothing to fetch now (offline.js says so); online but no answer: as before
+      if (navigator.onLine && !pending) { pending = { task: null, title: '', source: '' }; reload(); }
+    });
+  }
+
   // ---- the stream ---------------------------------------------------------------------------------------------------------------
   var source = null;
   var hiddenAt = 0;
@@ -65,8 +92,8 @@
   document.addEventListener('visibilitychange', function () {
     if (document.hidden) { hiddenAt = Date.now(); close(); return; }
     open();
-    // what came while the window was away for a while: look again (the page of the window is older than the news)
-    if (hiddenAt && Date.now() - hiddenAt > 30000 && !pending) { pending = { task: null, title: '', source: '' }; reload(); }
+    // what came while the window was away (its stream was closed): look again, and reload only when the lists changed
+    if (hiddenAt && Date.now() - hiddenAt > 5000) { lookAgain(); }
     hiddenAt = 0;
   });
   window.addEventListener('pagehide', close);

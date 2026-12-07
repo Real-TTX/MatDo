@@ -25,4 +25,41 @@ public sealed class AppLook
 
     /// <summary>The attribute of <c>&lt;html&gt;</c>: <c>data-look="..."</c>, or nothing for the flat look.</summary>
     public static string Attribute(string look) => Normalize(look) is "standard" ? string.Empty : $" data-look=\"{Normalize(look)}\"";
+
+    /// <summary>
+    /// The colour of a phone's status bar (<c>theme-color</c>) under a look, light and dark: the top of the page, which matui.js writes into the meta once it runs
+    /// (COLOR-12, MatUi 0.13.1). Written by the server it is right from the first frame, so the bar does not flash in the accent on every page. Null for the flat look:
+    /// there the toolkit leaves the accent of the app. The values are what the toolkit computes for MatDo's accent (measured, like offline.html); if a new MatUi changes
+    /// them, the script still corrects the bar after the start.
+    /// </summary>
+    public static (string Light, string Dark)? BarColours(string look, string? scheme) => (Normalize(look), scheme) switch
+    {
+        ("standard", _) => null,
+        (_, "paper") => ("#f3eee3", "#1b1814"),
+        (_, "contrast") => ("#ffffff", "#000000"),
+        ("airy", "oled") => ("#eee6e7", "#000000"),
+        ("airy", _) => ("#eee6e7", "#1a1315"),
+        (_, "oled") => ("#fafafa", "#000000"),
+        _ => ("#fafafa", "#0c0c0e"),
+    };
+
+    /// <summary>
+    /// The <c>theme-color</c> metas of a page: the accent for the flat look; under a look the colour of the page, one for a person who chose light or dark,
+    /// two (by <c>prefers-color-scheme</c>) for the system's choice and for the pages without a person.
+    /// </summary>
+    public static string ThemeColorMetas(string look, string? scheme, string? theme)
+    {
+        if (BarColours(look, scheme) is not { } bar)
+        {
+            return $"<meta name=\"theme-color\" content=\"{Ui.Accent}\" />";
+        }
+
+        return theme switch
+        {
+            "light" => $"<meta name=\"theme-color\" content=\"{bar.Light}\" />",
+            "dark" => $"<meta name=\"theme-color\" content=\"{bar.Dark}\" />",
+            _ => $"<meta name=\"theme-color\" media=\"(prefers-color-scheme: light)\" content=\"{bar.Light}\" />"
+                 + $"\n    <meta name=\"theme-color\" media=\"(prefers-color-scheme: dark)\" content=\"{bar.Dark}\" />",
+        };
+    }
 }
