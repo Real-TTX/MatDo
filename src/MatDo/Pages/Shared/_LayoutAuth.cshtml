@@ -5,7 +5,8 @@
     var title = ViewData["Title"] as string ?? Ui.AppName;
     var description = L["Landing.Description"].Value;
     var index = ViewData["Index"] is true;
-    var lookAttr = AppLook.Attribute(await Instance.LookAsync());
+    var look = await Instance.LookAsync();
+    var lookAttr = AppLook.Attribute(look);
 }
 <!DOCTYPE html>
 <html @ClientTexts.RootAttributes() data-app="@Ui.AppId"@Html.Raw(lookAttr)>
@@ -13,7 +14,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="@Ui.Accent" />
+    @Html.Raw(AppLook.ThemeColorMetas(look, null, null))
     <meta name="description" content="@description" />
     <meta name="robots" content="@(index ? "index,follow" : "noindex")" />
     <title>@(title == Ui.AppName ? Ui.AppName : $"{title} · {Ui.AppName}")</title>

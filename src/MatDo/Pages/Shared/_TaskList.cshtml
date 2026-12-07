@@ -95,7 +95,8 @@ else
                         <span class="md-task__project">@(t.ProjectIsInbox ? L["Project.Inbox"].Value : t.ProjectName)@Ui.Icon(t.ProjectIsInbox ? "inbox" : "hash", null, t.ProjectIsInbox ? null : t.ProjectColor)</span>
                     }
                 </a>
-                @if (Model.Reorder || t.Children > 0)
+                @* a sliding row always has its aside: the toolkit puts its More button into it and keeps the room of that button from the first frame *@
+                @if (!t.IsCompleted || Model.Reorder || t.Children > 0)
                 {
                     <div class="mat-item__aside md-task__aside">
                         @if (t.Children > 0)

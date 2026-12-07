@@ -59,7 +59,8 @@
 .md-task__project { flex: none; display: inline-flex; align-items: center; gap: var(--mat-space-1); margin-left: auto; padding-top: 2px; color: var(--mat-text-muted); font-size: var(--mat-fs-xs); max-width: 40%; }
 .md-task__project .mat-icon { width: 14px; height: 14px; }
 .md-task.is-done .md-task__title { color: var(--mat-text-muted); text-decoration: line-through; }
-.md-task.is-leaving { opacity: 0; transform: translateX(8px); transition: opacity var(--mat-dur-slow) var(--mat-ease), transform var(--mat-dur-slow) var(--mat-ease); }
+/* a row that goes (tasks.js animates it out and closes its gap): nothing in it can be pressed any more */
+.md-task.is-leaving { overflow: hidden; pointer-events: none; }
 .md-task__aside { align-self: center; gap: 0; }
 /* the handle shows on hover (always on a touch screen); the button that folds the sub-tasks always */
 .md-task__aside .mat-item__handle { opacity: 0; transition: opacity var(--mat-dur-fast) var(--mat-ease); }
@@ -105,6 +106,7 @@
 .md-check:hover .mat-icon, .md-check:focus-visible .mat-icon { opacity: 1; }
 .md-check.is-checked { background: var(--md-prio, var(--mat-text-muted)); border-color: var(--md-prio, var(--mat-text-muted)); color: var(--mat-surface); }
 .md-check.is-checked .mat-icon { opacity: 1; }
+.md-check { transition: background var(--mat-dur-fast) var(--mat-ease), border-color var(--mat-dur-fast) var(--mat-ease); }
 .md-check--static { cursor: default; width: 22px; height: 22px; }
 .md-check--static .mat-icon { opacity: 0; }
 .md-check--fixed { cursor: default; }
@@ -315,6 +317,52 @@
   .md-task .mat-item__more { opacity: 0; transition: opacity var(--mat-dur-fast) var(--mat-ease); }
   .md-task:hover .mat-item__more, .md-task:focus-within .mat-item__more { opacity: 1; }
 }
+
+/* ---- The first frame of a list ------------------------------------------------------------------------------------- */
+/* MatUi (0.15.0) draws the first frame of a list and of a picker as the finished one: no swipe options before matui.js has made the list ready, the room of
+   the More button kept, an empty field in place of a picker. MatDo hides that More button on a touch screen (above), so there its room is not kept either. */
+@media (scripting: enabled) and (pointer: coarse) {
+  .mat-itemlist[data-itemlist]:not(.is-ready) .md-task.mat-item--sliding > .mat-item__row > .mat-item__aside::before { content: none; }
+}
+/* ---- From one page to the next --------------------------------------------------------------------------------------- */
+/* Every view is a page of its own. The browser changes them with a view transition (same origin, not a reload): the menu and the top bar stay where they are
+   and change only where they differ (the highlighted item, the breadcrumb), the content fades over with a small rise, so opening a list does not blink.
+   Browsers without it change the page as before; with reduced motion there is no transition. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+}
+.mat-nav { view-transition-name: md-nav; }
+.mat-topbar { view-transition-name: md-topbar; }
+.mat-main { view-transition-name: md-main; }
+::view-transition-group(*) { animation-duration: var(--mat-dur); }
+/* the rest (the glow of the page, the frame of the app) is the same on both pages: no cross-fade, which would let the white of the window shine through */
+::view-transition-old(root) { animation: none; opacity: 0; }
+::view-transition-new(root) { animation: none; }
+::view-transition-old(md-main) { animation: md-page-out 80ms ease-in both; }
+::view-transition-new(md-main) { animation: md-page-in var(--mat-dur) var(--mat-ease) 60ms both; }
+@keyframes md-page-out { to { opacity: 0; } }
+@keyframes md-page-in { from { opacity: 0; transform: translateY(6px); } }
+
+/* a project in the menu keeps its colour when it is the page that is open (the accent marks the item, the colour says which project it is) */
+.mat-nav__item.is-active .mat-icon[data-colour], .mat-nav__item[aria-current="page"] .mat-icon[data-colour] { color: var(--mat-swatch, var(--mat-accent-text)); }
+
+/* The colours of projects and labels (the palette of ProjectService.Colors), also from the first frame: the toolkit writes data-colour into --mat-swatch only
+   when its script runs (no inline styles under the CSP), so the # of a project was grey for a frame. These are the people's colours, not the app's. */
+.mat-icon[data-colour="#d03d33" i] { --mat-swatch: #d03d33; }
+.mat-icon[data-colour="#eb8909" i] { --mat-swatch: #eb8909; }
+.mat-icon[data-colour="#c9a400" i] { --mat-swatch: #c9a400; }
+.mat-icon[data-colour="#7ecc49" i] { --mat-swatch: #7ecc49; }
+.mat-icon[data-colour="#299438" i] { --mat-swatch: #299438; }
+.mat-icon[data-colour="#158fad" i] { --mat-swatch: #158fad; }
+.mat-icon[data-colour="#14aaf5" i] { --mat-swatch: #14aaf5; }
+.mat-icon[data-colour="#246fe0" i] { --mat-swatch: #246fe0; }
+.mat-icon[data-colour="#884dff" i] { --mat-swatch: #884dff; }
+.mat-icon[data-colour="#af38eb" i] { --mat-swatch: #af38eb; }
+.mat-icon[data-colour="#e05194" i] { --mat-swatch: #e05194; }
+.mat-icon[data-colour="#b8255f" i] { --mat-swatch: #b8255f; }
+.mat-icon[data-colour="#ff8d85" i] { --mat-swatch: #ff8d85; }
+.mat-icon[data-colour="#808080" i] { --mat-swatch: #808080; }
+.mat-icon[data-colour="#ccac93" i] { --mat-swatch: #ccac93; }
 
 /* ---- The tools of a task list in the top bar (search, filter, sort) ----------------------------------------------- */
 .md-topbtn { position: relative; }

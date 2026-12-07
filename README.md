@@ -22,7 +22,8 @@ Selbst gehostet: ein App-Container und PostgreSQL. Port **6006**.
 - **Eingang**, **Heute** (mit Überfälligem und „Auf heute verschieben“), **Demnächst** (14 Tage, pro Tag ein Editor), **Filter & Suche**, **Labels**, **Erledigt**
 - **Projekte** mit **Abschnitten**, Farben, Favoriten, Archiv; **Unteraufgaben** eingerückt direkt in der Liste (beliebig tief, zum Abhaken und Zuklappen), **Kommentare**, **Fristen**, **Wiederholungen**, Prioritäten **p1–p4**
 - Abhaken ohne Neuladen; eine wiederkehrende Aufgabe springt auf den nächsten Termin; **Drag & Drop** für die Reihenfolge; auf dem Smartphone **Wischen** (rechts: erledigt, links: morgen / löschen) und **langes Drücken** für das Menü
-- **Live:** eine diktierte Aufgabe oder eine Änderung auf einem anderen Gerät erscheint sofort im offenen Fenster
+- **Live:** eine diktierte Aufgabe oder eine Änderung auf einem anderen Gerät erscheint sofort im offenen Fenster; kommt die App aus dem Hintergrund zurück, lädt sie nur neu, wenn sich etwas geändert hat
+- **Ruhige Listen:** eine Liste steht schon im ersten Bild fertig da (kein Aufblitzen der Wisch-Knöpfe, Projektfarben und Statusleiste sofort richtig), zwischen den Ansichten blendet der Inhalt weich über, abgehakte Aufgaben gleiten heraus
 - **Benachrichtigungen** (Web Push, auch als installierte App auf dem iPhone): Erinnerung zur Uhrzeit einer Aufgabe (oder 10/30/60 Minuten vorher), Tagesübersicht, Zahl der fälligen Aufgaben am App-Icon, „Erledigt“ und „Morgen“ direkt in der Benachrichtigung
 - **Offline:** ohne Netz eine Offline-Seite, auf der neue Aufgaben notiert werden – sie kommen in den Eingang, sobald das Netz zurück ist, gelesen wie beim Webhook
 

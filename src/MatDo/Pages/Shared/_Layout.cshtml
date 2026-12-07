@@ -19,7 +19,8 @@
     var dialogEditor = await Editors.CreateAsync("md-qa-dialog", here.ToString(), projectId: qa?.ProjectId, sectionId: qa?.SectionId, due: qa?.Due, inDialog: true,
         labels: qa?.Label is { } label ? [label] : null);
     var themeAttr = user.Theme is "light" or "dark" ? $" data-theme=\"{user.Theme}\"" : string.Empty;
-    var lookAttr = AppLook.Attribute(await Instance.LookAsync());
+    var look = await Instance.LookAsync();
+    var lookAttr = AppLook.Attribute(look);
     var area = MenuService.AreaOf(Context.Request.Path.Value);
     var areas = MenuService.Areas(Me.IsAdmin);
     var current = areas.First(a => a.Id == area);
@@ -30,7 +31,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="@Ui.Accent" />
+    @Html.Raw(AppLook.ThemeColorMetas(look, user.Scheme, user.Theme))
     <meta name="robots" content="noindex" />
     <title>@title · @Ui.AppName</title>
     <link rel="icon" type="image/svg+xml" href="~/favicon.svg" />

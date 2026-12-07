@@ -99,6 +99,13 @@ public static class AppApi
             });
         });
 
+        // the fingerprint of what the lists of the person show (live.js: a window back from the background reloads only when it changed)
+        group.MapGet("/stamp", async (HttpContext http, CurrentUser me, TaskService tasks) =>
+        {
+            http.Response.Headers.CacheControl = "no-store";
+            return Results.Json(new { stamp = await tasks.StampAsync(me.RequiredId, me.Today) });
+        });
+
         // the open windows of the person (live.js): a stream of Server-Sent Events, a comment every 25 s keeps proxies from closing it
         group.MapGet("/events", async (HttpContext http, CurrentUser me, LiveService live, string? tab) =>
         {
