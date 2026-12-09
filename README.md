@@ -162,6 +162,20 @@ curl -X POST "https://todo.example.com/api/v1/webhook/<token>" \
 
 **Apple Kurzbefehl:** *Text diktieren* → *Inhalte von URL abrufen* (POST, JSON, `text` = Diktierter Text) → optional *Wörterbuchwert* `message` → *Mitteilung zeigen*. Die Anleitung steht auch in der App beim Webhook.
 
+## Apps (ThixDo)
+
+Die Apps **ThixDo** (Windows/macOS/Linux) und **ThixDo für iOS** öffnen einen MatDo als Aufgabenliste – über die API für Apps `/api/apps/v1` (Vertrag:
+ThixDos `docs/MATDO-API.md`, umgesetzt wie in [docs/APP-API.md](docs/APP-API.md) beschrieben).
+
+- **Anmeldung im Browser**, niemand kopiert einen Schlüssel: die App zeigt einen Code (`WXYZ-1234`) und öffnet `/Account/Apps/Link?code=…`; dort meldet man sich wie
+  immer an (Passwort oder MatIdentity), vergleicht den Code und tippt **Erlauben** – für das eigene Konto, jede Person, nicht nur Administratoren.
+- **Einstellungen › Verbundene Apps** (`/Account/Apps`) zeigt jedes Gerät mit App, verbunden seit und zuletzt benutzt; **Trennen** beendet es sofort. Meldet sich
+  dasselbe Gerät mit derselben App neu an, ersetzt es das alte. MatDo speichert nur den SHA-256 des Tokens (`mdo_…`).
+- Die App liest einen Änderungs-Feed (`changes?since=`), legt Aufgaben aus Feldern oder per Schnelleingabe des Servers an (mit deinen Schlüsselwörtern), hakt
+  über dieselben Wege wie die Seiten ab (Verlauf, Wiederholung, Putzplan) und hört über `events` mit, wenn sich anderswo etwas ändert.
+- Für Tests: `node scripts/test-token.mjs <MatDo>` holt für `admin@example.com` / `Start12345` ein Token (meldet ein Gerät an und erlaubt es im Web – nur für
+  Testserver).
+
 ## Entwicklung
 
 - .NET 10, ASP.NET Core **Razor Pages**, EF Core + **PostgreSQL**, MatUi-Toolkit von MatDesign (kopiert nach `wwwroot/matui`)

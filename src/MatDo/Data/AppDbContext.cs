@@ -8,7 +8,7 @@ namespace MatDo.Data;
 /// The database (PostgreSQL). Tables are PascalCase and singular, the key is always <c>Id</c> (BIGINT), every record has CreateDate, CreateUserId, UpdateDate and UpdateUserId
 /// (filled in <see cref="SaveChangesAsync(bool, CancellationToken)"/>), and a record with an <c>UpdateState</c> is deleted softly (0 = deleted, 1 = created, 2 = updated).
 /// </summary>
-public sealed class AppDbContext(DbContextOptions<AppDbContext> options, CurrentUser? current = null) : DbContext(options)
+public sealed class AppDbContext(DbContextOptions<AppDbContext> options, CurrentUser? current = null, LiveService? live = null) : DbContext(options)
 {
     public DbSet<User> Users => Set<User>();
 
@@ -41,6 +41,10 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options, Current
     public DbSet<SystemSetting> SystemSettings => Set<SystemSetting>();
 
     public DbSet<PushDevice> PushDevices => Set<PushDevice>();
+
+    public DbSet<AppDevice> AppDevices => Set<AppDevice>();
+
+    public DbSet<AppDeviceCode> AppDeviceCodes => Set<AppDeviceCode>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {
@@ -135,6 +139,8 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options, Current
             e.Property(x => x.Description).HasMaxLength(10000);
             e.Property(x => x.Recurrence).HasMaxLength(60);
             e.Property(x => x.RecurrenceText).HasMaxLength(120);
+            e.HasIndex(x => new { x.CreateUserId, x.ClientId }).IsUnique().HasFilter("\"ClientId\" IS NOT NULL");
+            e.HasIndex(x => x.UpdateDate);
             e.HasQueryFilter(x => x.UpdateState != SoftEntity.Deleted);
         });
 
@@ -219,25 +225,164 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options, Current
             e.Property(x => x.Name).HasMaxLength(120);
             e.Property(x => x.Language).HasMaxLength(10);
         });
+
+        b.Entity<AppDevice>(e =>
+        {
+            e.ToTable("AppDevice");
+            e.HasIndex(x => x.TokenHash).IsUnique();
+            e.HasIndex(x => x.UserId);
+            e.HasOne(x => x.User).WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
+            e.Property(x => x.Client).HasMaxLength(40);
+            e.Property(x => x.DeviceName).HasMaxLength(120);
+            e.Property(x => x.TokenHash).HasMaxLength(64);
+            e.Property(x => x.LastIpAddress).HasMaxLength(64);
+        });
+
+        b.Entity<AppDeviceCode>(e =>
+        {
+            e.ToTable("AppDeviceCode");
+            e.HasIndex(x => x.DeviceCodeHash).IsUnique();
+            e.HasIndex(x => x.UserCode);
+            e.HasIndex(x => x.UserId);
+            e.HasOne<User>().WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
+            e.Property(x => x.DeviceCodeHash).HasMaxLength(64);
+            e.Property(x => x.UserCode).HasMaxLength(9);
+            e.Property(x => x.Client).HasMaxLength(40);
+            e.Property(x => x.DeviceName).HasMaxLength(120);
+        });
     }
 
     public override int SaveChanges(bool acceptAllChangesOnSuccess)
     {
-        Stamp();
-        return base.SaveChanges(acceptAllChangesOnSuccess);
+        var touched = Stamp();
+        var count = base.SaveChanges(acceptAllChangesOnSuccess);
+        Touch(touched);
+        return count;
     }
 
-    public override Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
+    public override async Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
     {
-        Stamp();
-        return base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+        var touched = Stamp();
+        var count = await base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+        await TouchAsync(touched, cancellationToken);
+        return count;
     }
 
-    /// <summary>Fills the audit columns, and turns the delete of a soft record into UpdateState 0.</summary>
-    private void Stamp()
+    /// <summary>
+    /// What a save changed below a task or a project: a label, comment, check-off or rotation raises the <c>UpdateDate</c> of its task, a section the one of its
+    /// project – the change feed of the apps (<c>GET /api/apps/v1/changes</c>) finds them by that date. The open apps of the people who see it are told (LiveService).
+    /// </summary>
+    private sealed record Touched(DateTime Now, HashSet<long> Tasks, HashSet<long> Projects, HashSet<long> ChangedProjects, HashSet<long> Owners);
+
+    private void Touch(Touched? touched)
+    {
+        if (touched is null)
+        {
+            return;
+        }
+
+        if (touched.Tasks.Count > 0)
+        {
+            Tasks.IgnoreQueryFilters().Where(t => touched.Tasks.Contains(t.Id)).ExecuteUpdate(s => s.SetProperty(t => t.UpdateDate, touched.Now));
+        }
+
+        if (touched.Projects.Count > 0)
+        {
+            Projects.IgnoreQueryFilters().Where(p => touched.Projects.Contains(p.Id)).ExecuteUpdate(s => s.SetProperty(p => p.UpdateDate, touched.Now));
+        }
+
+        Tell(touched);
+    }
+
+    private async Task TouchAsync(Touched? touched, CancellationToken ct)
+    {
+        if (touched is null)
+        {
+            return;
+        }
+
+        if (touched.Tasks.Count > 0)
+        {
+            await Tasks.IgnoreQueryFilters().Where(t => touched.Tasks.Contains(t.Id)).ExecuteUpdateAsync(s => s.SetProperty(t => t.UpdateDate, touched.Now), ct);
+        }
+
+        if (touched.Projects.Count > 0)
+        {
+            await Projects.IgnoreQueryFilters().Where(p => touched.Projects.Contains(p.Id)).ExecuteUpdateAsync(s => s.SetProperty(p => p.UpdateDate, touched.Now), ct);
+        }
+
+        Tell(touched);
+    }
+
+    private void Tell(Touched touched)
+    {
+        if (live is { HasApps: true })
+        {
+            var projects = touched.ChangedProjects.Concat(touched.Projects).ToHashSet();
+            var tasks = touched.Tasks;
+            _ = live.AppsChangedAsync(projects, tasks, touched.Owners, current?.AppDeviceTab);
+        }
+    }
+
+    /// <summary>Fills the audit columns, and turns the delete of a soft record into UpdateState 0. Answers what is below a task or project that changed (see <see cref="Touched"/>).</summary>
+    private Touched? Stamp()
     {
         var now = DateTime.UtcNow;
         var user = current?.Id;
+        var touched = new Touched(now, [], [], [], []);
+        foreach (var entry in ChangeTracker.Entries<Entity>().ToList())
+        {
+            if (entry.State is EntityState.Added or EntityState.Modified or EntityState.Deleted)
+            {
+                switch (entry.Entity)
+                {
+                    case TaskLabel x:
+                        touched.Tasks.Add(x.TaskId);
+                        break;
+                    case TaskComment x:
+                        touched.Tasks.Add(x.TaskId);
+                        break;
+                    case TaskCompletion x:
+                        touched.Tasks.Add(x.TaskId);
+                        break;
+                    case TaskRotation x:
+                        touched.Tasks.Add(x.TaskId);
+                        break;
+                    case Section x:
+                        touched.Projects.Add(x.ProjectId);
+                        break;
+                    case TaskItem x:
+                        touched.ChangedProjects.Add(x.ProjectId);
+                        if (entry.State == EntityState.Modified && entry.Property(nameof(TaskItem.ProjectId)).OriginalValue is long before)
+                        {
+                            touched.ChangedProjects.Add(before);
+                        }
+
+                        break;
+                    case Project x:
+                        touched.ChangedProjects.Add(x.Id);
+                        break;
+                    case Label x:
+                        touched.Owners.Add(x.OwnerId);
+                        break;
+                }
+            }
+        }
+
+        // a task or project saved in the same go has its new date already (an added one has no id yet: ids of 0 are never touched)
+        foreach (var entry in ChangeTracker.Entries<TaskItem>().Where(e => e.State is EntityState.Added or EntityState.Modified))
+        {
+            touched.Tasks.Remove(entry.Entity.Id);
+        }
+
+        touched.Tasks.Remove(0);
+        foreach (var entry in ChangeTracker.Entries<Project>().Where(e => e.State is EntityState.Added or EntityState.Modified))
+        {
+            touched.Projects.Remove(entry.Entity.Id);
+        }
+
+        touched.Projects.Remove(0);
+
         foreach (var entry in ChangeTracker.Entries<Entity>().ToList())
         {
             var entity = entry.Entity;
@@ -270,6 +415,8 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options, Current
                     break;
             }
         }
+
+        return touched.Tasks.Count + touched.Projects.Count + touched.ChangedProjects.Count + touched.Owners.Count == 0 ? null : touched;
     }
 }
 

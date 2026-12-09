@@ -10,11 +10,13 @@ namespace MatDo.Services.Auth;
 /// <para>
 /// The export holds the account and its settings, the keywords, labels, personal projects with their sections and tasks (with sub-tasks, labels, comments), the
 /// teams and the tasks of team projects the person created or was given, the comments they wrote there, the check-offs they made or that were their turn, the
-/// webhooks, the devices for notifications and the sessions (and the person of MatIdentity the account is linked with). No secret: no password hash, no token of a session or a webhook, no ID token, no key of a device.
+/// webhooks, the devices for notifications, the sessions, the apps connected through the API for apps and the sign-ins of devices the person decided (and the person
+/// of MatIdentity the account is linked with). No secret: no password hash, no token of a session or a webhook, no ID token, no key of a device, no hash of the
+/// token of an app or of a device code.
 /// </para>
 /// <para>
 /// The erasure deletes for good (the account is not just hidden): the personal projects with everything in them, the labels, keywords, webhooks, devices,
-/// sessions, the memberships and the comments the person wrote. What belongs to a team stays with the team: a team project the person created goes to
+/// sessions, connected apps and their sign-ins, the memberships and the comments the person wrote. What belongs to a team stays with the team: a team project the person created goes to
 /// another member, a team keeps an owner (the longest member becomes one), a team without other members goes with its projects. A task given to the person
 /// is given to nobody, and the check-offs they made in a team stay without their name.
 /// </para>
@@ -132,6 +134,10 @@ public sealed class AccountDataService(AppDbContext db)
                 .Select(d => new { d.Name, d.Language, d.CreateDate, d.LastSentDate }).ToListAsync(ct),
             Sessions = await db.Sessions.AsNoTracking().Where(s => s.UserId == userId)
                 .Select(s => new { s.CreateDate, s.LastSeenDate, s.ExpiresDate, s.IsRevoked, s.UserAgent, s.IpAddress }).ToListAsync(ct),
+            ConnectedApps = await db.AppDevices.AsNoTracking().Where(d => d.UserId == userId).OrderBy(d => d.CreateDate)
+                .Select(d => new { d.Client, d.DeviceName, d.CreateDate, d.LastUsedDate, d.LastIpAddress }).ToListAsync(ct),
+            AppSignIns = await db.AppDeviceCodes.AsNoTracking().Where(d => d.UserId == userId).OrderBy(d => d.CreateDate)
+                .Select(d => new { d.Client, d.DeviceName, d.State, d.CreateDate, Decided = d.UpdateDate, d.FetchedDate }).ToListAsync(ct),
         };
 
         return JsonSerializer.SerializeToUtf8Bytes(export, Json);
@@ -183,9 +189,14 @@ public sealed class AccountDataService(AppDbContext db)
         await db.Projects.IgnoreQueryFilters().Where(p => gone.Contains(p.Id)).ExecuteDeleteAsync(ct);
         await db.Teams.IgnoreQueryFilters().Where(t => emptyTeams.Contains(t.Id)).ExecuteDeleteAsync(ct);
 
-        // the account: the database deletes its sessions, keywords, memberships, labels, comments, webhooks and devices with it, and gives its tasks to nobody
+        // the account: the database deletes its sessions, keywords, memberships, labels, comments, webhooks, devices and connected apps (with the sign-ins the person
+        // decided) with it, and gives its tasks to nobody
         await db.Users.IgnoreQueryFilters().Where(u => u.Id == userId).ExecuteDeleteAsync(ct);
         await tx.CommitAsync(ct);
+
+        // a token of an app of the person stops at once (not after the few seconds it is cached)
+        Apps.AppDeviceService.Invalidate();
+        SessionService.Invalidate();
     }
 
     /// <summary>Is the person the last active administrator (who must not go, or nobody can run the installation)?</summary>

@@ -56,9 +56,7 @@ public sealed class EditModel(AppDbContext db, ProjectService projects) : AppPag
             return NotFound();
         }
 
-        await db.Tasks.Where(t => t.SectionId == section.Id).ExecuteUpdateAsync(s => s.SetProperty(t => t.SectionId, (long?)null));
-        db.Sections.Remove(section);
-        await db.SaveChangesAsync();
+        await projects.DeleteSectionAsync(section);
         Flash(Text.T("Sections.Deleted", section.Name));
         return LocalRedirect($"/Projects/View?id={section.ProjectId}");
     }

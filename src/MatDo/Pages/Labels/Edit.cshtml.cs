@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 namespace MatDo.Pages.Labels;
 
 /// <summary>Create, rename and recolour a label; deleting it takes it off every task (the tasks stay).</summary>
-public sealed class EditModel(AppDbContext db) : AppPageModel
+public sealed class EditModel(AppDbContext db, TaskService tasks) : AppPageModel
 {
     [BindProperty(SupportsGet = true)] public long? Id { get; set; }
 
@@ -86,9 +86,7 @@ public sealed class EditModel(AppDbContext db) : AppPageModel
             return NotFound();
         }
 
-        await db.TaskLabels.Where(x => x.LabelId == label.Id).ExecuteDeleteAsync();
-        db.Labels.Remove(label);
-        await db.SaveChangesAsync();
+        await tasks.DeleteLabelAsync(label);
         Flash(Text.T("Common.DeletedNamed", label.Name));
         return LocalRedirect("/Labels");
     }

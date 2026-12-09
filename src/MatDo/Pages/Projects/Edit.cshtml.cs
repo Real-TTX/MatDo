@@ -109,7 +109,9 @@ public sealed class EditModel(AppDbContext db, ProjectService projects, TeamServ
         else if (project.TeamId != teamId)
         {
             // tasks given to someone who is not in the new team lose the assignee
-            await db.Tasks.Where(x => x.ProjectId == project.Id).ExecuteUpdateAsync(s => s.SetProperty(x => x.AssigneeId, (long?)null));
+            var now = DateTime.UtcNow;
+            await db.Tasks.Where(x => x.ProjectId == project.Id && x.AssigneeId != null)
+                .ExecuteUpdateAsync(s => s.SetProperty(x => x.AssigneeId, (long?)null).SetProperty(x => x.UpdateDate, now));
         }
 
         project.Name = name.Length > 120 ? name[..120] : name;
@@ -129,12 +131,7 @@ public sealed class EditModel(AppDbContext db, ProjectService projects, TeamServ
             return NotFound();
         }
 
-        var tasks = await db.Tasks.Where(x => x.ProjectId == id).ToListAsync();
-        db.Tasks.RemoveRange(tasks);
-        db.Sections.RemoveRange(await db.Sections.Where(s => s.ProjectId == id).ToListAsync());
-        await db.Webhooks.Where(w => w.ProjectId == id).ExecuteUpdateAsync(s => s.SetProperty(w => w.ProjectId, (long?)null));
-        db.Projects.Remove(project);
-        await db.SaveChangesAsync();
+        await projects.DeleteAsync(project);
         Flash(Text.T("Common.DeletedNamed", project.Name));
         return LocalRedirect("/Projects");
     }

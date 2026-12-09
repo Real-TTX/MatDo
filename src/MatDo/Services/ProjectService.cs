@@ -72,6 +72,42 @@ public sealed class ProjectService(AppDbContext db)
                || await db.TeamMembers.AnyAsync(m => m.TeamId == project.TeamId && m.UserId == userId && m.Role == TeamRole.Owner);
     }
 
+    /// <summary>Deletes a project (softly) with its tasks and sections; a webhook that sent to it sends to the inbox again. The inbox is never deleted (the caller checks).</summary>
+    public async Task DeleteAsync(Project project)
+    {
+        db.Tasks.RemoveRange(await db.Tasks.Where(x => x.ProjectId == project.Id).ToListAsync());
+        db.Sections.RemoveRange(await db.Sections.Where(s => s.ProjectId == project.Id).ToListAsync());
+        await db.Webhooks.Where(w => w.ProjectId == project.Id).ExecuteUpdateAsync(s => s.SetProperty(w => w.ProjectId, (long?)null));
+        db.Projects.Remove(project);
+        await db.SaveChangesAsync();
+    }
+
+    /// <summary>A section of a project the person sees (with its project); null otherwise.</summary>
+    public Task<Section?> FindSectionAsync(long userId, long id)
+    {
+        var ids = VisibleIds(userId);
+        return db.Sections.Include(s => s.Project).FirstOrDefaultAsync(s => s.Id == id && ids.Contains(s.ProjectId));
+    }
+
+    public async Task<Section> AddSectionAsync(long projectId, string name, int? sortOrder = null)
+    {
+        var order = sortOrder ?? (await db.Sections.Where(s => s.ProjectId == projectId).MaxAsync(s => (int?)s.SortOrder) ?? 0) + 1;
+        var section = new Section { ProjectId = projectId, Name = name.Length > 120 ? name[..120] : name, SortOrder = Math.Clamp(order, 0, 10000) };
+        db.Sections.Add(section);
+        await db.SaveChangesAsync();
+        return section;
+    }
+
+    /// <summary>Deletes a section (softly): its tasks stay in the project without a section, and their change date says so (the change feed of the apps).</summary>
+    public async Task DeleteSectionAsync(Section section)
+    {
+        var now = DateTime.UtcNow;
+        await db.Tasks.IgnoreQueryFilters().Where(t => t.SectionId == section.Id)
+            .ExecuteUpdateAsync(s => s.SetProperty(t => t.SectionId, (long?)null).SetProperty(t => t.UpdateDate, now));
+        db.Sections.Remove(section);
+        await db.SaveChangesAsync();
+    }
+
     public async Task<int> NextSortOrderAsync(long userId)
         => (await Visible(userId).MaxAsync(p => (int?)p.SortOrder) ?? 0) + 1;
 

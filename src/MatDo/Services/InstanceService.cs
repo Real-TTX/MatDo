@@ -157,6 +157,7 @@ public sealed class InstanceService(AppDbContext db, AccountService accounts, Ma
         var sessions = await db.Sessions.Where(s => s.IsRevoked || s.ExpiresDate < now.AddDays(-1)).ExecuteDeleteAsync(ct);
         var comments = await db.Comments.IgnoreQueryFilters().Where(c => c.UpdateState == SoftEntity.Deleted && c.UpdateDate < limit).ExecuteDeleteAsync(ct);
         var tasks = await db.Tasks.IgnoreQueryFilters().Where(t => t.UpdateState == SoftEntity.Deleted && t.UpdateDate < limit).ExecuteDeleteAsync(ct);
+        await Apps.AppDeviceService.CleanUpAsync(db, now, ct);
         return new CleanUpResult(sessions, tasks, comments);
     }
 }

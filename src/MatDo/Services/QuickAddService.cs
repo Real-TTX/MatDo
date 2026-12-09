@@ -44,6 +44,9 @@ public sealed class QuickAddInput
     public IReadOnlySet<TokenKind> Disabled { get; init; } = new HashSet<TokenKind>();
 
     public TaskSource Source { get; init; } = TaskSource.App;
+
+    /// <summary>The id an app gave the task (the API for apps): kept on the task, so a second call with it finds the task (<c>TaskItem.ClientId</c>).</summary>
+    public Guid? ClientId { get; init; }
 }
 
 /// <summary>A preview of what the quick add will create: the parse plus the names it resolved (for the chips of the editor).</summary>
@@ -166,6 +169,7 @@ public sealed class QuickAddService(AppDbContext db, ProjectService projects, Ta
             RecurrenceText = parse.RecurrenceText is null ? null : Trim(parse.RecurrenceText, 120),
             DeadlineDate = parse.Deadline,
             Source = input.Source,
+            ClientId = input.ClientId,
             SortOrder = await tasks.NextSortOrderAsync(project.Id),
             CreateUserId = user.Id,
         };

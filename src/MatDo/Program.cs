@@ -48,6 +48,9 @@ builder.Services.AddScoped<TeamService>();
 builder.Services.AddScoped<MenuService>();
 builder.Services.AddScoped<InstanceService>();
 builder.Services.AddScoped<QuickAddEditor>();
+builder.Services.AddScoped<MatDo.Services.Apps.AppDeviceService>();
+builder.Services.AddScoped<MatDo.Services.Apps.AppSyncService>();
+builder.Services.AddScoped<MatDo.Services.Apps.AppEditService>();
 builder.Services.AddHostedService<MaintenanceService>();
 builder.Services.AddSingleton<LiveService>();
 builder.Services.AddSingleton<AppLook>();
@@ -113,7 +116,10 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
         o.CookieScheme = CookieAuthenticationDefaults.AuthenticationScheme;
         o.LoginPath = "/Account/Login";
         o.AccessDeniedPath = "/Account/Login?local=1&denied=1";
-    });
+    })
+
+    // The API for apps (ThixDo, /api/apps/v1): a bearer token of the device sign-in, only there (never for the pages).
+    .AddScheme<Microsoft.AspNetCore.Authentication.AuthenticationSchemeOptions, MatDo.Services.Apps.AppTokenHandler>(MatDo.Services.Apps.AppTokenHandler.SchemeName, null);
 
 builder.Services.AddAuthorization(options =>
 {
@@ -134,10 +140,13 @@ builder.Services.AddRazorPages(options =>
     o.SuppressImplicitRequiredAttributeForNonNullableReferenceTypes = true;
 });
 
-// The webhook: per token (or address) 60 tasks a minute; the sign-in form 10 attempts a minute per address.
+// The webhook: per token (or address) 60 tasks a minute; the sign-in form 10 attempts a minute per address; the API for apps: its sign-in 30 a minute per address,
+// its calls 600 a minute per token (AppsApi).
 builder.Services.AddRateLimiter(o =>
 {
     o.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    o.OnRejected = AppsApi.RejectedAsync;
+    AppsApi.AddAppsRateLimits(o);
     o.AddPolicy("webhook", http => RateLimitPartition.GetFixedWindowLimiter(
         http.Request.RouteValues["token"]?.ToString() ?? http.Connection.RemoteIpAddress?.ToString() ?? "unknown",
         _ => new FixedWindowRateLimiterOptions { PermitLimit = 60, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
@@ -208,6 +217,7 @@ app.MapPost("/language", async (HttpContext http, CurrentUser me, AppDbContext d
 app.MapGet("/health", async (AppDbContext db) => await db.Database.CanConnectAsync() ? Results.Ok("ok") : Results.StatusCode(503)).AllowAnonymous();
 app.MapWebhookApi();
 app.MapAppApi();
+app.MapAppsApi();
 app.MapPushApi();
 app.MapMatPlatform();
 app.MapRazorPages();

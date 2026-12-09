@@ -532,6 +532,61 @@ public sealed class TaskService(AppDbContext db, ProjectService projects)
         await db.SaveChangesAsync();
     }
 
+    /// <summary>
+    /// Gives the task exactly these labels of the person (the page of a task and the API for apps): the labels other members put on a shared task stay, ids that are not
+    /// labels of the person are left out.
+    /// </summary>
+    public async Task SetOwnLabelsAsync(long taskId, long userId, IReadOnlyCollection<long> labelIds)
+    {
+        var wanted = await db.Labels.Where(l => l.OwnerId == userId && labelIds.Contains(l.Id)).Select(l => l.Id).ToListAsync();
+        var own = await db.TaskLabels.Where(l => l.TaskId == taskId && l.Label!.OwnerId == userId).ToListAsync();
+        db.TaskLabels.RemoveRange(own.Where(l => !wanted.Contains(l.LabelId)));
+        foreach (var id in wanted.Where(i => own.All(o => o.LabelId != i)))
+        {
+            db.TaskLabels.Add(new TaskLabel { TaskId = taskId, LabelId = id });
+        }
+
+        await db.SaveChangesAsync();
+    }
+
+    /// <summary>Deletes a label of the person (softly); the tasks that had it lose it, and their change date says so (the change feed of the apps).</summary>
+    public async Task DeleteLabelAsync(Label label)
+    {
+        var now = DateTime.UtcNow;
+        await db.Tasks.IgnoreQueryFilters().Where(t => t.Labels.Any(l => l.LabelId == label.Id)).ExecuteUpdateAsync(s => s.SetProperty(t => t.UpdateDate, now));
+        await db.TaskLabels.Where(x => x.LabelId == label.Id).ExecuteDeleteAsync();
+        db.Labels.Remove(label);
+        await db.SaveChangesAsync();
+    }
+
+    /// <summary>A comment of the person on a task they see; null when the task is not theirs to see.</summary>
+    public async Task<TaskComment?> AddCommentAsync(long userId, long taskId, string text)
+    {
+        if (!await Visible(userId).AnyAsync(t => t.Id == taskId))
+        {
+            return null;
+        }
+
+        var comment = new TaskComment { TaskId = taskId, AuthorId = userId, Text = text.Length > 5000 ? text[..5000] : text };
+        db.Comments.Add(comment);
+        await db.SaveChangesAsync();
+        return comment;
+    }
+
+    /// <summary>Deletes a comment the person wrote on a task they see; false when there is none.</summary>
+    public async Task<bool> DeleteCommentAsync(long userId, long taskId, long commentId)
+    {
+        var comment = await db.Comments.FirstOrDefaultAsync(c => c.Id == commentId && c.TaskId == taskId && c.AuthorId == userId);
+        if (comment is null || !await Visible(userId).AnyAsync(t => t.Id == taskId))
+        {
+            return false;
+        }
+
+        db.Comments.Remove(comment);
+        await db.SaveChangesAsync();
+        return true;
+    }
+
     public async Task<List<Label>> LabelsByNameAsync(long userId, IReadOnlyList<string> names, bool createMissing)
     {
         if (names.Count == 0)

@@ -17,6 +17,9 @@
 .md-danger { color: var(--mat-danger-text); }
 .md-sep { margin-left: var(--mat-space-3); }
 .md-intro { max-width: 80ch; margin: 0 0 var(--mat-space-4); }
+/* the code of a device sign-in (/Account/Apps/Link): read off the screen of the app and compared */
+.md-device-code { margin: 0 0 var(--mat-space-4); font-family: var(--mat-mono); font-size: var(--mat-fs-3xl); font-weight: 700; letter-spacing: .15em; text-align: center; overflow-wrap: anywhere; }
+.md-device-code + .md-dl { margin: 0 0 var(--mat-space-4); }
 .md-name { display: inline-flex; align-items: center; gap: var(--mat-space-2); font-weight: 560; }
 .md-block-line { display: block; }
 .md-title { display: flex; align-items: center; gap: var(--mat-space-2); }

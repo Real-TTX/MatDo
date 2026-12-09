@@ -55,6 +55,9 @@ public enum TaskSource
 
     /// <summary>Noted without a network and sent when it came back (offline.js).</summary>
     Offline = 2,
+
+    /// <summary>Made by a phone app through the API for apps (ThixDo for iOS); the desktop app is <see cref="App"/>.</summary>
+    Mobile = 3,
 }
 
 public sealed class User : SoftEntity
@@ -280,6 +283,9 @@ public sealed class TaskItem : SoftEntity
     /// <summary>The moment (UTC) of the due date and time the reminder was sent for; a new date or time is a new moment and so a new reminder.</summary>
     public DateTime? RemindedFor { get; set; }
 
+    /// <summary>The id an app gave the task when it made it (<c>POST /api/apps/v1/tasks</c>): the same person and id again give the same task (an offline queue that retries).</summary>
+    public Guid? ClientId { get; set; }
+
     public List<TaskLabel> Labels { get; set; } = [];
 
     /// <summary>The people a repeating task hands over to in turn (the "Putzplan"): each new instance moves to the next, in <see cref="TaskRotation.SortOrder"/>.</summary>
@@ -382,6 +388,65 @@ public sealed class WebhookToken : SoftEntity
     public DateTime? LastUsedDate { get; set; }
 
     public int UseCount { get; set; }
+}
+
+/// <summary>
+/// A device signed in to the API for apps (ThixDo on a computer or a phone, <c>/api/apps/v1</c>): it carries a bearer token (<c>mdo_…</c>) of which only the
+/// SHA-256 is kept. Removed for good when the person disconnects it ("Verbundene Apps"), when the same client and device name sign in again, or with the account.
+/// </summary>
+public sealed class AppDevice : Entity
+{
+    public long UserId { get; set; }
+
+    public User? User { get; set; }
+
+    /// <summary>The app: <c>thixdo</c> (desktop) or <c>thixdo-ios</c>.</summary>
+    public string Client { get; set; } = string.Empty;
+
+    /// <summary>The name the device gave itself ("ANNA-PC", "Annas iPhone").</summary>
+    public string DeviceName { get; set; } = string.Empty;
+
+    /// <summary>SHA-256 of the token (hex, lower case). The token itself is handed to the device once and never kept. A secret: never exported.</summary>
+    public string TokenHash { get; set; } = string.Empty;
+
+    public DateTime? LastUsedDate { get; set; }
+
+    public string? LastIpAddress { get; set; }
+}
+
+/// <summary>Where a device sign-in stands: waiting for the person, allowed, or denied.</summary>
+public enum AppDeviceCodeState
+{
+    Pending = 0,
+    Allowed = 1,
+    Denied = 2,
+}
+
+/// <summary>
+/// A device sign-in that runs (RFC 8628 in short): the device polls with its secret device code (only its SHA-256 is kept), the person allows or denies the code they
+/// see (<see cref="UserCode"/>, <c>WXYZ-1234</c>) on <c>/Account/Apps/Link</c>. Allowed, the device fetches its token once (<see cref="FetchedDate"/>). The
+/// housekeeping removes it a day after it expired.
+/// </summary>
+public sealed class AppDeviceCode : Entity
+{
+    /// <summary>SHA-256 of the device code (hex). A secret: never exported.</summary>
+    public string DeviceCodeHash { get; set; } = string.Empty;
+
+    public string UserCode { get; set; } = string.Empty;
+
+    public string Client { get; set; } = string.Empty;
+
+    public string DeviceName { get; set; } = string.Empty;
+
+    public DateTime ExpiresDate { get; set; }
+
+    public AppDeviceCodeState State { get; set; } = AppDeviceCodeState.Pending;
+
+    /// <summary>The person who allowed or denied it.</summary>
+    public long? UserId { get; set; }
+
+    /// <summary>When the device fetched its token (only once).</summary>
+    public DateTime? FetchedDate { get; set; }
 }
 
 /// <summary>The settings of the whole installation (one row, Id 1).</summary>

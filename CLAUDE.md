@@ -27,7 +27,7 @@ copied from MatDesign itself: `http://localhost:8060/ui/matui.css`, `matui.js`, 
 
 ```
 src/MatDo
-  Program.cs                    composition root (cookie auth with DB sessions, MatIdentity sign-in, platform contract, razor conventions, rate limits "webhook"/"signin", /health, APIs)
+  Program.cs                    composition root (cookie auth with DB sessions, MatIdentity sign-in, the bearer scheme of the apps, platform contract, razor conventions, rate limits "webhook"/"signin"/"appsignin"/"apps", /health, APIs)
   Infrastructure.cs             HealthCheck (--healthcheck on /api/health), Database.MigrateWithRetry, SecurityHeaders (CSP: no inline script/style), MaintenanceService, EmptyStringBinderProvider
   Data/Entities.cs, AppDbContext.cs   PascalCase singular tables, Id BIGINT, audit columns, UpdateState soft delete (SaveChanges), Token (uuid) on UserSession and WebhookToken
   Services/Parsing/QuickAddParser.cs  THE parser (pure): candidates per kind, accepted left to right (longer first, one per kind, labels many); the rest is the title
@@ -44,6 +44,13 @@ src/MatDo
   Services/TeamService.cs, MenuService.cs (menus of the switcher), Dates.cs (German formatting, user time zone), Ui.cs, TaskTools.cs (toolbar of task lists), QuickAddEditor.cs (editors of a page)
   Api/WebhookApi.cs             POST /api/v1/webhook/{token} (+ Bearer variant): JSON / form / text → task, 201 JSON with message
   Api/AppApi.cs                 /api/app/parse (live parse), repeat (presets, days of a month, a rule read back), tasks/{id}/complete|reopen, tasks/reorder (cookie + RequestVerificationToken header)
+  Api/AppsApi.cs                THE API for apps /api/apps/v1 (ThixDo desktop + iOS; contract ThixDo docs/MATDO-API.md, notes docs/APP-API.md): device/start|poll,
+                                me, changes, tasks (+quick, complete, reopen, reorder, comments), projects (+sections, members), labels, parse, events; thin, its rate
+                                limits "appsignin"/"apps" and their JSON 429
+  Services/Apps/                AppDeviceService (device sign-in RFC 8628 in short, tokens mdo_ as SHA-256, Verbundene Apps, AppTokenHandler = the bearer scheme
+                                "MatDoApp", only /api/apps/v1), AppSyncService (me, the change feed with its cursor, records in ThixDo's format: AppRecords),
+                                AppEditService (every change of the API over QuickAddService/TaskService/ProjectService), ApiBody (the JSON body: missing = untouched,
+                                null = cleared, ids as strings or numbers)
   MatPlatform/                  the platform package of MatDesign, 2.5.0 (a copy: node tools/matplatform-copy.js src/MatDo in MatDesign; never edited here): contract 2, the Connections area
                                 (<mat-connections />, /api/connections, kept in /data/matplatform), MAT_PUBLIC_URL, MAT_FRAME_ANCESTORS
   Platform/MatDoPlatform.cs     the platform contract 2: GET /api (tiles, the two settings, actions, roles; consumes identity.oidc; contributes the launcher MatDo with the
@@ -54,7 +61,7 @@ src/MatDo
                                 (platform, /Admin/System, MaintenanceService)
   Controls/                     ONE code base per control: <md-field>, <md-buttons>, <md-table>, <md-tabs>; partials _Toolbar, _Pager, _FormSummary, _TaskList, _QuickAdd
   Pages/                        Today, Upcoming, Inbox (→ project), Projects/, Sections/, Tasks/ (Add = target of every editor, Edit, Index = filter, Completed), Labels/, Teams/,
-                                Account/ (profile, Keywords/, Webhooks/, Password, Login, Register, Logout), Admin/ (Users/, Connections = <mat-connections />, System)
+                                Account/ (profile, Keywords/, Webhooks/, Apps/ = Verbundene Apps + Apps/Link = the code of a device, Password, Login, Register, Logout), Admin/ (Users/, Connections = <mat-connections />, System)
   wwwroot/js/quickadd.js        the editor: mirror with <mark>s behind a transparent textarea, chips, pops, Enter/Esc, Q opens the dialog
   wwwroot/js/tasks.js           checks in the background, mat:reorder → order
   wwwroot/css/app.css           accent + md- classes only, tokens of the toolkit
@@ -82,11 +89,20 @@ src/MatDo
   `/Tasks/Completed` lists the check-offs (one row per time), the task page shows its history, `/Teams/Putzplan?id=` shows a team's week person by person.
 - **Sub-tasks**: a project (and the inbox) shows them as a tree under their task (`TaskService.Tree`, `data-depth`/`data-parent`, fold in tasks.js); with a tool in effect the list is flat. Complete, delete and moving to another project take the sub-tasks along to any depth (`DescendantsAsync`).
 - **Look (MatUi `COLOR-12`)**: `data-look` on `<html>` is the installation's choice, not the user's: `SystemSetting.Look` (`airy` by default, `depth`, `standard` = the flat look), chosen on `/Admin/System`, held in memory by the singleton `AppLook` (read at the first need by `InstanceService.LookAsync`, set by `SaveLookAsync`). Both layouts (`_Layout`, `_LayoutAuth`) write it with `AppLook.Attribute`; a new layout must too. The person still chooses light or dark and the colour scheme (`/Account`).
+- **API for apps** (`/api/apps/v1`, docs/APP-API.md): only the bearer token of `AppTokenHandler` (never the cookie; the token never opens a page). Errors
+  `{ error, message, field? }` in the person's language: 404 for what the person may not see, 422 with the field, 409 inbox. Bodies are ThixDo's format
+  (`Services/Apps/AppRecords.cs`); a new field of a task or project goes there and into `AppSyncService`/`AppEditService`. **The change feed finds records by
+  `UpdateDate`**: `AppDbContext` raises the task of every TaskLabel/TaskComment/TaskCompletion/TaskRotation saved and the project of every Section; an
+  `ExecuteUpdate`/`ExecuteDelete` that changes what a task or project shows must set `UpdateDate` itself (as `TaskService.DeleteLabelAsync`,
+  `ProjectService.DeleteSectionAsync`) – soft delete, never a hard delete of a task, project or label (the feed lists the deleted ones). After every such save
+  `AppDbContext` tells the event streams of the apps (`LiveService.AppsChangedAsync`, tabs `app:<device>`); the windows of the pages keep their `tasks` events.
+  `Task.ClientId` makes `POST tasks`/`tasks/quick` idempotent per creator. Tests: `Platform/AppSignInTests`, `AppApiTests` (`AppKit`); a token for a test
+  server: `node scripts/test-token.mjs <url>`.
 - **Shell**: the menu switcher sits at the foot of the menu (`mat-nav__switch--foot`): *tasks*, *settings* (`/Account/*`), *admin* (`/Admin/*`, admins only); `MenuService.AreaOf` picks the panel by the address. New settings pages go into the settings panel of `_Menu`, admin pages into the admin panel – no tabs for them.
 
 - **Database**: PascalCase tables and columns, `Id` BIGINT, `CreateDate/CreateUserId/UpdateDate/UpdateUserId` everywhere, `UpdateState` (0 deleted, 1 created, 2 updated) where soft delete makes sense,
   a `Token` (uuid) where a key is a secret. Dates of tasks are `DateOnly`/`TimeOnly` in the person's zone ("floating", like Todoist); moments are UTC.
-- **GDPR**: `Services/Auth/AccountDataService` – `ExportAsync` (Art. 15/20: everything about the person as JSON, also what is in the bin, never a secret: no hash, token or key) and `EraseAsync` (Art. 17: deletes for good with `ExecuteDelete`, not the soft delete; team projects go to another member, a team keeps an owner, a team without others goes with its projects). Page `/Account/Data` (password, not the last admin); the admin delete of a user uses the same erasure. A new table with data of a person goes into both.
+- **GDPR**: `Services/Auth/AccountDataService` – `ExportAsync` (Art. 15/20: everything about the person as JSON, also what is in the bin, the connected apps and their sign-ins, never a secret: no hash, token or key) and `EraseAsync` (Art. 17: deletes for good with `ExecuteDelete`, not the soft delete; team projects go to another member, a team keeps an owner, a team without others goes with its projects). Page `/Account/Data` (password, not the last admin); the admin delete of a user uses the same erasure. A new table with data of a person goes into both.
 - **Platform (MatDesign docs/PLATFORM.md, contract 2, the app model docs/APP-MODEL.md)**: `/api*` comes from MatPlatform; MatDoPlatform only describes and asks the services (no DbContext in the web layer). MatDo consumes only `identity.oidc` and runs without any variable; a new figure for a home screen is a widget made of existing tiles (no code per shell). `MAT_PUBLIC_URL` wins over the stored public address everywhere (`InstanceService.PublicUrlOf`: webhooks, push) and fixes it on the page and in the API. `MAT_API_KEY` for the key; with `MATIDENTITY_AUTHORITY` the sign-in page challenges MatIdentity (local form with `?local=1`, also `?signedOut=1`, `?ssoError=1`, `?denied=1`, `?link=1`). An account with the address of a MatIdentity person is linked only after its own password (`MatIdentityPendingLink`); `User.ExternalSubject`, `UserSession.IdentityToken`/`IdentitySessionId`; the back-channel logout revokes sessions by sid or sub. MatDo sends no mail, so no `MATSMTP_*`.
 - **Security**: a project/task the person may not see answers 404. CSP without inline script/style. Webhook token = the secret (renewable). Registration answers do not tell who has an account
   (team add uses one message for "no account" and "already member").
