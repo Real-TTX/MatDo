@@ -171,8 +171,11 @@
       var day = e.target.closest('[data-cal-day]');
       if (day) {
         e.preventDefault();
-        // a phone shows the month compact: the tap chooses the day (its tasks and "add" stand under the grid); elsewhere the day's number adds a task
-        if (narrow.matches && cal.getAttribute('data-mode') === 'month') { chooseDay(day.getAttribute('data-cal-day')); } else { addOn(day.getAttribute('data-cal-day')); }
+        // a phone shows the month compact: the tap chooses the day (its tasks and "add" stand under the grid), a tap on the chosen day adds a task there
+        // (as the iPhone app); elsewhere the day's number adds a task
+        var iso = day.getAttribute('data-cal-day');
+        var chosen = day.closest('[data-day]') && day.closest('[data-day]').classList.contains('is-selected');
+        if (narrow.matches && cal.getAttribute('data-mode') === 'month' && !chosen) { chooseDay(iso); } else { addOn(iso); }
         return;
       }
       // the free room of a day (not a task in it) adds a task too, on a computer
