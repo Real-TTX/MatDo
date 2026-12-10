@@ -25,7 +25,7 @@ public sealed class AppSyncService(AppDbContext db, ProjectService projects, Tas
 
     public const int MaxCompletions = 100;
 
-    public static readonly IReadOnlyList<string> Features = ["quick", "parse", "teams", "comments", "events"];
+    public static readonly IReadOnlyList<string> Features = ["quick", "parse", "teams", "comments", "events", "teamAdmin", "rotation", "reorder"];
 
     public async Task<ApiMe> MeAsync(long userId, CancellationToken ct = default)
     {
@@ -186,9 +186,11 @@ public sealed class AppSyncService(AppDbContext db, ProjectService projects, Tas
                 .Select(x => new { x.TaskId, x.LabelId }).ToListAsync(ct))
             .GroupBy(x => x.TaskId).ToDictionary(g => g.Key, g => g.Select(x => ApiId.Of(x.LabelId)).Order(StringComparer.Ordinal).ToList());
         var comments = (await db.Comments.AsNoTracking().Where(c => ids.Contains(c.TaskId))
-                .Select(c => new { c.Id, c.TaskId, Author = c.Author!.DisplayName, c.Text, c.CreateDate }).ToListAsync(ct))
+                .Select(c => new { c.Id, c.TaskId, c.AuthorId, Author = c.Author!.DisplayName, c.Text, c.CreateDate }).ToListAsync(ct))
             .GroupBy(c => c.TaskId).ToDictionary(g => g.Key, g => g.OrderBy(c => c.CreateDate).ThenBy(c => c.Id)
-                .Select(c => new ApiComment(ApiId.Of(c.Id), c.Author, c.Text, ApiId.Moment(c.CreateDate))).ToList());
+                .Select(c => new ApiComment(ApiId.Of(c.Id), c.Author, c.Text, ApiId.Moment(c.CreateDate), ApiId.Of(c.AuthorId))).ToList());
+        var rotations = (await db.TaskRotations.AsNoTracking().Where(r => ids.Contains(r.TaskId)).Select(r => new { r.TaskId, r.UserId, r.SortOrder, r.Id }).ToListAsync(ct))
+            .GroupBy(r => r.TaskId).ToDictionary(g => g.Key, g => g.OrderBy(r => r.SortOrder).ThenBy(r => r.Id).Select(r => ApiId.Of(r.UserId)).ToList());
         var completions = (await db.TaskCompletions.AsNoTracking().Where(c => ids.Contains(c.TaskId))
                 .Select(c => new { c.Id, c.TaskId, c.CompletedAt, By = c.User != null ? c.User.DisplayName : null, c.DueDate, c.NextDue }).ToListAsync(ct))
             .GroupBy(c => c.TaskId).ToDictionary(g => g.Key, g => g.OrderByDescending(c => c.CompletedAt).ThenByDescending(c => c.Id).Take(MaxCompletions)
@@ -208,7 +210,8 @@ public sealed class AppSyncService(AppDbContext db, ProjectService projects, Tas
                 ApiId.Of(t.AssigneeId), t.AssigneeId is { } a ? names.GetValueOrDefault(a) : null,
                 t.Source.ToString(),
                 comments.GetValueOrDefault(t.Id) ?? [],
-                completions.GetValueOrDefault(t.Id) ?? []))
+                completions.GetValueOrDefault(t.Id) ?? [],
+                rotations.GetValueOrDefault(t.Id) ?? []))
             .ToList();
     }
 

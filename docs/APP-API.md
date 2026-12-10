@@ -38,11 +38,11 @@ sees, too: `projectId`, `sectionId`, `parentId`, `labels`, `assigneeId`); a proj
 
 | Call | Answer |
 |---|---|
-| `GET me` | `{ id, name, email, timeZone, language, today, keywords, features: ["quick","parse","teams","comments","events"] }` |
+| `GET me` | `{ id, name, email, timeZone, language, today, keywords, features: ["quick","parse","teams","comments","events","teamAdmin","rotation","reorder"] }` (`teamAdmin`: the calls of `teams…`; `rotation`: the field `rotation` of a task; `reorder`: `tasks/reorder`) |
 | `GET changes?since=<cursor>` | the change feed (below) |
 | `GET tasks/completed?before=<ISO moment>&limit=100` | completed tasks completed before the moment (default now), newest first, at most 500 |
-| `POST projects` `{ name, color?, parentId?, isFavorite?, isArchived?, sortOrder?, sections?: ["Planung" \| { name, sortOrder }] }` | 201 the project (personal; `teamId` is read only and ignored) |
-| `PATCH projects/{id}` · `DELETE projects/{id}` | the project · 204 (soft delete with its tasks and sections; a webhook that sent there goes to the inbox). The inbox keeps its name and cannot be moved, archived or deleted (409 `inbox`). Only the owner or an owner of its team (403) |
+| `POST projects` `{ name, color?, parentId?, teamId?, isFavorite?, isArchived?, sortOrder?, sections?: ["Planung" \| { name, sortOrder }] }` | 201 the project (personal, or of a team of the person: `teamId`, else 422 `teamId`) |
+| `PATCH projects/{id}` · `DELETE projects/{id}` | the project · 204 (soft delete with its tasks and sections; a webhook that sent there goes to the inbox). The inbox keeps its name and cannot be moved, archived, given to a team or deleted (409 `inbox`). Only the owner or an owner of its team (403). `teamId` (one of the person's teams, `null` = personal) moves the project as the page does: its tasks lose their assignee and rotation |
 | `GET projects/{id}/members` | `[ { id, name } ]`, the members of a team project (`[]` for a personal one) |
 | `POST projects/{id}/sections` `{ name, sortOrder? }` · `PATCH sections/{id}` `{ name?, sortOrder? }` · `DELETE sections/{id}` | the project (201 / 200 / 200); a deleted section's tasks stay in the project without a section |
 | `POST labels` `{ name, color?, isFavorite?, sortOrder? }` · `PATCH labels/{id}` · `DELETE labels/{id}` | the label (201 / 200) · 204. A name is one word (spaces become `-`, a leading `@` goes), unique per person (422 `name`) |
@@ -54,6 +54,11 @@ sees, too: `projectId`, `sectionId`, `parentId`, `labels`, `assigneeId`); a proj
 | `DELETE tasks/{id}` | 204, with its sub-tasks (soft delete) |
 | `POST tasks/reorder` `{ ids: [ … ] }` | 204; the order of one list (`sortOrder` 1, 2, …; ids the person does not see are left out; at most 2000) |
 | `POST tasks/{id}/comments` `{ text }` · `DELETE tasks/{id}/comments/{commentId}` | the task; only one's own comment can be deleted |
+| `GET teams` | `[ { id, name, description, color, role: "owner" \| "member", members, projects } ]`, the teams of the person (the page `/Teams`) |
+| `POST teams` `{ name, description?, color? }` · `PATCH teams/{id}` · `DELETE teams/{id}` | 201 / 200 the team · 204. The person who makes it is its owner; only an owner changes or deletes it (403 for a member, 404 for others). A new name raises the team's projects (their `teamName`). Deleting it makes its projects personal projects of the person who deletes it |
+| `GET teams/{id}/members` | `[ { id, userId, name, email, role, isMe } ]` – `id` is the membership, `userId` the person (assignee, rotation) |
+| `POST teams/{id}/members` `{ email }` · `PATCH teams/{id}/members/{id}` `{ role: "owner" \| "member" }` · `DELETE teams/{id}/members/{id}` | 201 / 200 the members · 204. An owner adds people by the address of their account (422 `email`: one message for "no account" and "already a member"), changes roles (a team keeps one owner: 422 `role`) and removes members; every member can remove themself (leave; the last owner cannot: 409 `last_owner`). Tasks of a person who goes lose them as assignee and in rotations |
+| `GET teams/{id}/plan?from=yyyy-MM-dd` | the cleaning plan ("Putzplan", the page `/Teams/Putzplan`) of the week of `from` (default this week): `{ teamId, teamName, weekStart, weekEnd, anyPlan, members, entries: [ { taskId, content, projectId, projectName, date, assigneeId, assigneeName, isNext, done, doneBy } ] }` – the repeating team tasks with a rotation, rolled forward into the week, whose turn it is, and what was done (by whom) |
 | `GET events` | Server-Sent Events: `event: changed` whenever something the person sees changed elsewhere, `: ping` every 25 s, `retry: 5000` |
 
 Ids are MatDo's numbers as strings (`"47"`); a body may send them as strings or numbers. Field names are read without regard to case, unknown fields are
@@ -61,7 +66,7 @@ ignored (`formatVersion`, a newer client's fields).
 
 **Task fields** (`POST tasks`, `PATCH tasks/{id}`): `content`, `description`, `priority` (1–4), `dueDate` (`yyyy-MM-dd`), `dueTime` (`HH:mm`), `recurrence`
 (MatDo's rule, normalised; anything else 422), `recurrenceText`, `deadlineDate`, `projectId`, `sectionId`, `parentId`, `assigneeId` (a member of the project's
-team), `sortOrder`, `labels` (label ids), `labelNames`. A `PATCH` changes only the fields in the body; `null` clears (`priority` null = 4, `content` null or empty
+team), `sortOrder`, `labels` (label ids), `labelNames`, `rotation` (`PATCH` only: user ids of members of the team of the project, in order – a repeating task hands over to the next of them at each check-off; `[]`/`null` ends it; the assignee becomes the first when not one of them; 422 for a personal project). A `PATCH` changes only the fields in the body; `null` clears (`priority` null = 4, `content` null or empty
 is 422). `dueDate` null also clears the time and the repetition; a repetition without a date starts today, a new one starts on its first fitting day on or
 after the date (as the date panel of the page). `projectId` moves the task with its sub-tasks (any depth): the section goes, the parent goes, an assignee who
 is not in the new team goes. `parentId` makes it a sub-task: it takes the parent's project and section (a parent below itself is 422). `labels` is the full list
@@ -92,7 +97,7 @@ cursor) or taken away from them (no deletion says so) makes the answer full and 
 is added, changed or deleted, and of the project of every section; deleting a label (`TaskService.DeleteLabelAsync`) or a section
 (`ProjectService.DeleteSectionAsync`) raises the tasks that had it; a project that changes its team raises the tasks whose assignee goes.
 
-A **task** carries the format's fields; `labels` names only the person's own labels; `comments` (`{ id, author, text, createdAt }`, oldest first) and
+A **task** carries the format's fields; `labels` names only the person's own labels; `comments` (`{ id, author, text, createdAt, authorId }`, oldest first; only one's own can be deleted), `rotation` (user ids, in order; `[]` without) and
 `completions` (`{ id, at, by, dueDate, nextDue }`, newest first, at most 100); `recurrenceText` is the words it was read from or MatDo's name of the rule. A
 **project** carries `sections` (`{ id, name, sortOrder }`), `teamId`/`teamName`; the inbox is named in the person's language ("Eingang"/"Inbox").
 
@@ -113,8 +118,9 @@ project, section, label, comment or check-off (whoever made it: a page, the webh
 | Sign-in, tokens, the bearer scheme | `Services/Apps/AppDeviceService.cs` (`AppDeviceService`, `AppTokenHandler`); pages `Pages/Account/Apps/Index` (Verbundene Apps) and `Pages/Account/Apps/Link` |
 | Reading (me, the feed, records) | `Services/Apps/AppSyncService.cs`, the shapes `Services/Apps/AppRecords.cs` |
 | Changes | `Services/Apps/AppEditService.cs` (over `QuickAddService`, `TaskService`, `ProjectService`), the body `Services/Apps/ApiBody.cs` |
+| Teams, members, the plan | `Services/Apps/AppTeamService.cs` (over `TeamService`, `TaskService.PutzplanAsync`) |
 | Raising `UpdateDate`, telling the apps | `Data/AppDbContext.cs` (`Stamp`/`Touch`), `Services/LiveService.cs` (`AppsChangedAsync`) |
 | Tables | `AppDevice`, `AppDeviceCode`, `Task.ClientId` (unique per creator); migration `AppApi` |
 | GDPR | `AccountDataService`: the export lists `connectedApps` and `appSignIns` (no hash), the erasure deletes them with the account |
-| Tests | `tests/MatDo.Tests/Platform/AppSignInTests.cs`, `AppApiTests.cs` (+ `AppKit.cs`) |
+| Tests | `tests/MatDo.Tests/Platform/AppSignInTests.cs`, `AppApiTests.cs`, `AppTeamsTests.cs` (+ `AppKit.cs`) |
 | A token for tests | `node scripts/test-token.mjs <MatDo>` (signs in `admin@example.com` / `Start12345`, allows a device in the web, prints the token) |

@@ -105,6 +105,40 @@ public static class AppsApi
         my.MapDelete("sections/{id}", async (string id, CurrentUser me, AppEditService edit, AppSyncService sync)
             => ApiId.TryParse(id, out var n) ? await ProjectAsync(await edit.DeleteSectionAsync(me.RequiredId, n), me, sync) : Fail(ApiFailure.NotFound()));
 
+        // ---- teams (the pages /Teams, /Teams/Members, /Teams/Putzplan) ------------------------------------------------------------------------
+        my.MapGet("teams", async (CurrentUser me, AppTeamService teams) => Results.Json(await teams.ListAsync(me.RequiredId), Json));
+        my.MapPost("teams", (HttpContext http, CurrentUser me, AppTeamService teams)
+            => WithBodyAsync(http, async body => await TeamAsync(await teams.CreateAsync(me.RequiredId, body), me, teams)));
+        my.MapPatch("teams/{id}", (string id, HttpContext http, CurrentUser me, AppTeamService teams)
+            => WithIdAsync(id, http, async (n, body) => await TeamAsync(await teams.PatchAsync(me.RequiredId, n, body), me, teams)));
+        my.MapDelete("teams/{id}", async (string id, CurrentUser me, AppTeamService teams)
+            => ApiId.TryParse(id, out var n) ? Done(await teams.DeleteAsync(me.RequiredId, n)) : Fail(ApiFailure.NotFound()));
+        my.MapGet("teams/{id}/members", async (string id, CurrentUser me, AppTeamService teams)
+            => ApiId.TryParse(id, out var n) && await teams.MembersAsync(me.RequiredId, n) is { } members ? Results.Json(members, Json) : Fail(ApiFailure.NotFound()));
+        my.MapPost("teams/{id}/members", (string id, HttpContext http, CurrentUser me, AppTeamService teams)
+            => WithIdAsync(id, http, async (n, body) => await MembersAsync(await teams.AddMemberAsync(me.RequiredId, n, body), n, me, teams, StatusCodes.Status201Created)));
+        my.MapPatch("teams/{id}/members/{memberId}", (string id, string memberId, HttpContext http, CurrentUser me, AppTeamService teams)
+            => ApiId.TryParse(memberId, out var m)
+                ? WithIdAsync(id, http, async (n, body) => await MembersAsync(await teams.SetRoleAsync(me.RequiredId, n, m, body), n, me, teams))
+                : Task.FromResult(Fail(ApiFailure.NotFound())));
+        my.MapDelete("teams/{id}/members/{memberId}", async (string id, string memberId, CurrentUser me, AppTeamService teams)
+            => ApiId.TryParse(id, out var n) && ApiId.TryParse(memberId, out var m) ? Done(await teams.RemoveMemberAsync(me.RequiredId, n, m)) : Fail(ApiFailure.NotFound()));
+        my.MapGet("teams/{id}/plan", async (string id, string? from, CurrentUser me, AppTeamService teams) =>
+        {
+            DateOnly? week = null;
+            if (!string.IsNullOrEmpty(from))
+            {
+                if (Dates.ParseIso(from) is not { } day)
+                {
+                    return Fail(ApiFailure.Invalid("from", L("Api.Apps.Invalid", "from")));
+                }
+
+                week = day;
+            }
+
+            return ApiId.TryParse(id, out var n) && await teams.PlanAsync(me.RequiredId, n, week, me.Today) is { } plan ? Results.Json(plan, Json) : Fail(ApiFailure.NotFound());
+        });
+
         // ---- labels ---------------------------------------------------------------------------------------------------------------------
         my.MapPost("labels", (HttpContext http, CurrentUser me, AppEditService edit, AppSyncService sync)
             => WithBodyAsync(http, async body => await LabelAsync(await edit.CreateLabelAsync(me.RequiredId, body), me, sync)));
@@ -233,6 +267,16 @@ public static class AppsApi
     private static async Task<IResult> ProjectAsync(ApiOutcome outcome, CurrentUser me, AppSyncService sync)
         => outcome.Failure is { } failure ? Fail(failure)
             : await sync.ProjectAsync(me.RequiredId, outcome.Id) is { } project ? Results.Json(project, Json, statusCode: outcome.Created ? StatusCodes.Status201Created : StatusCodes.Status200OK)
+            : Fail(ApiFailure.NotFound());
+
+    private static async Task<IResult> TeamAsync(ApiOutcome outcome, CurrentUser me, AppTeamService teams)
+        => outcome.Failure is { } failure ? Fail(failure)
+            : await teams.FindAsync(me.RequiredId, outcome.Id) is { } team ? Results.Json(team, Json, statusCode: outcome.Created ? StatusCodes.Status201Created : StatusCodes.Status200OK)
+            : Fail(ApiFailure.NotFound());
+
+    private static async Task<IResult> MembersAsync(ApiFailure? failure, long teamId, CurrentUser me, AppTeamService teams, int status = StatusCodes.Status200OK)
+        => failure is not null ? Fail(failure)
+            : await teams.MembersAsync(me.RequiredId, teamId) is { } members ? Results.Json(members, Json, statusCode: status)
             : Fail(ApiFailure.NotFound());
 
     private static async Task<IResult> LabelAsync(ApiOutcome outcome, CurrentUser me, AppSyncService sync)

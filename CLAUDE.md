@@ -45,11 +45,11 @@ src/MatDo
   Api/WebhookApi.cs             POST /api/v1/webhook/{token} (+ Bearer variant): JSON / form / text → task, 201 JSON with message
   Api/AppApi.cs                 /api/app/parse (live parse), repeat (presets, days of a month, a rule read back), tasks/{id}/complete|reopen, tasks/reorder (cookie + RequestVerificationToken header)
   Api/AppsApi.cs                THE API for apps /api/apps/v1 (ThixDo desktop + iOS; contract ThixDo docs/MATDO-API.md, notes docs/APP-API.md): device/start|poll,
-                                me, changes, tasks (+quick, complete, reopen, reorder, comments), projects (+sections, members), labels, parse, events; thin, its rate
+                                me, changes, tasks (+quick, complete, reopen, reorder, comments, rotation), projects (+sections, members, teamId), labels, teams (+members, plan), parse, events; thin, its rate
                                 limits "appsignin"/"apps" and their JSON 429
   Services/Apps/                AppDeviceService (device sign-in RFC 8628 in short, tokens mdo_ as SHA-256, Verbundene Apps, AppTokenHandler = the bearer scheme
                                 "MatDoApp", only /api/apps/v1), AppSyncService (me, the change feed with its cursor, records in ThixDo's format: AppRecords),
-                                AppEditService (every change of the API over QuickAddService/TaskService/ProjectService), ApiBody (the JSON body: missing = untouched,
+                                AppEditService (every change of the API over QuickAddService/TaskService/ProjectService), AppTeamService (teams, members, the Putzplan over TeamService), ApiBody (the JSON body: missing = untouched,
                                 null = cleared, ids as strings or numbers)
   MatPlatform/                  the platform package of MatDesign, 2.5.0 (a copy: node tools/matplatform-copy.js src/MatDo in MatDesign; never edited here): contract 2, the Connections area
                                 (<mat-connections />, /api/connections, kept in /data/matplatform), MAT_PUBLIC_URL, MAT_FRAME_ANCESTORS

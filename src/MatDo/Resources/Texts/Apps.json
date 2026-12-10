@@ -43,5 +43,7 @@
   "Api.Apps.Denied": { "en": "The sign-in was denied.", "de": "Die Anmeldung wurde abgelehnt." },
   "Api.Apps.Expired": { "en": "The sign-in has expired or was used already. Start it again.", "de": "Die Anmeldung ist abgelaufen oder wurde schon benutzt. Starte sie neu." },
   "Api.Apps.TooMany": { "en": "Too many requests. Try again in a minute.", "de": "Zu viele Anfragen. Versuch es in einer Minute wieder." },
-  "Api.Apps.Body": { "en": "The body is not a JSON object.", "de": "Der Inhalt ist kein JSON-Objekt." }
+  "Api.Apps.Body": { "en": "The body is not a JSON object.", "de": "Der Inhalt ist kein JSON-Objekt." },
+  "Api.Apps.RotationTeam": { "en": "Only a task of a team project can rotate among people.", "de": "Nur eine Aufgabe eines Teamprojekts kann reihum gehen." },
+  "Api.Apps.TeamOwner": { "en": "Only an owner of the team can do this.", "de": "Das kann nur ein Eigentümer des Teams." }
 }

@@ -23,7 +23,7 @@ public sealed record ApiProject(
 
 public sealed record ApiLabel(string Id, long Revision, DateTimeOffset UpdatedAt, string? UpdatedBy, string Name, string Color, bool IsFavorite, int SortOrder);
 
-public sealed record ApiComment(string Id, string Author, string Text, DateTimeOffset CreatedAt);
+public sealed record ApiComment(string Id, string Author, string Text, DateTimeOffset CreatedAt, string AuthorId);
 
 public sealed record ApiCompletion(string Id, DateTimeOffset At, string? By, string? DueDate, string? NextDue);
 
@@ -52,7 +52,8 @@ public sealed record ApiTask(
     string? AssigneeName,
     string Source,
     IReadOnlyList<ApiComment> Comments,
-    IReadOnlyList<ApiCompletion> Completions);
+    IReadOnlyList<ApiCompletion> Completions,
+    IReadOnlyList<string> Rotation);
 
 /// <summary>The words of the keywords of the person (<c>KeywordKind</c>, camelCase) – the Settings record of the format.</summary>
 public sealed record ApiSettings(string Id, long Revision, DateTimeOffset? UpdatedAt, IReadOnlyDictionary<string, IReadOnlyList<string>> Keywords);
@@ -126,3 +127,15 @@ public static class ApiId
 
     public static DateTimeOffset? Moment(DateTime? utc) => utc is { } d ? Moment(d) : null;
 }
+
+/// <summary>A team of the person (<c>GET teams</c>): their role (<c>owner</c> or <c>member</c>), how many members and projects it has.</summary>
+public sealed record ApiTeam(string Id, string Name, string? Description, string Color, string Role, int Members, int Projects);
+
+/// <summary>A member of a team: <c>id</c> is the membership (for the role and removing), <c>userId</c> the person (the assignee, the rotation).</summary>
+public sealed record ApiTeamMember(string Id, string UserId, string Name, string Email, string Role, bool IsMe);
+
+/// <summary>One slot of the cleaning plan: the task, its date in the week, whose turn it is, whether it is the one due now (<c>isNext</c>) or was done (by whom).</summary>
+public sealed record ApiPlanEntry(string TaskId, string Content, string ProjectId, string ProjectName, string Date, string? AssigneeId, string? AssigneeName, bool IsNext, bool Done, string? DoneBy);
+
+/// <summary>The answer of <c>GET teams/{id}/plan</c>: a week (Monday to Sunday) of the repeating team tasks that rotate, person by person.</summary>
+public sealed record ApiPlan(string TeamId, string TeamName, string WeekStart, string WeekEnd, bool AnyPlan, IReadOnlyList<ApiTeamMember> Members, IReadOnlyList<ApiPlanEntry> Entries);

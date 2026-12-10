@@ -244,6 +244,11 @@ public sealed class AppEditService(AppDbContext db, ProjectService projects, Tas
                 return ApiOutcome.Fail(failure);
             }
 
+            if (await RotationAsync(task, project, body) is { } rotationFailure)
+            {
+                return ApiOutcome.Fail(rotationFailure);
+            }
+
             await db.SaveChangesAsync();
             if (await LabelsAsync(user, task.Id, body) is { } labelFailure)
             {
@@ -370,7 +375,7 @@ public sealed class AppEditService(AppDbContext db, ProjectService projects, Tas
 
     // ---- projects and sections ---------------------------------------------------------------------------------------------------------------
 
-    /// <summary>A project (<c>POST projects</c>), personal; <c>sections</c> in the body are made with it. <c>teamId</c> is read only.</summary>
+    /// <summary>A project (<c>POST projects</c>), personal or of one of the person's teams (<c>teamId</c>); <c>sections</c> in the body are made with it.</summary>
     public async Task<ApiOutcome> CreateProjectAsync(long userId, ApiBody body)
     {
         try
@@ -667,6 +672,58 @@ public sealed class AppEditService(AppDbContext db, ProjectService projects, Tas
                 t.AssigneeId = null;
             }
         }
+
+        // the rotation ("Putzplan") keeps only people of the new team
+        var moved = (await tasks.DescendantsAsync(task.Id)).Select(t => t.Id).Append(task.Id).ToList();
+        db.TaskRotations.RemoveRange(await db.TaskRotations.Where(r => moved.Contains(r.TaskId) && !members.Contains(r.UserId)).ToListAsync());
+    }
+
+    /// <summary>
+    /// <c>rotation</c>: the people a repeating task of a team project hands over to in turn (the "Putzplan", as on the page of a task) – user ids of members of
+    /// the project's team, in order; <c>[]</c> or <c>null</c> ends it. A rotation needs a current holder: the assignee becomes its first person when it is not one of them.
+    /// </summary>
+    private async Task<ApiFailure?> RotationAsync(TaskItem task, Project project, ApiBody body)
+    {
+        if (!body.Has("rotation"))
+        {
+            return null;
+        }
+
+        var ids = (body.Ids("rotation") ?? []).Distinct().ToList();
+        if (ids.Count > 0)
+        {
+            if (project.TeamId is not { } team)
+            {
+                return ApiFailure.Invalid("rotation", Text.T("Api.Apps.RotationTeam"));
+            }
+
+            var members = await db.TeamMembers.Where(m => m.TeamId == team).Select(m => m.UserId).ToListAsync();
+            if (ids.Any(id => !members.Contains(id)))
+            {
+                return ApiFailure.Invalid("rotation", Text.T("Api.Apps.AssigneeMissing"));
+            }
+        }
+
+        var existing = await db.TaskRotations.Where(r => r.TaskId == task.Id).ToListAsync();
+        db.TaskRotations.RemoveRange(existing.Where(r => !ids.Contains(r.UserId)));
+        for (var i = 0; i < ids.Count; i++)
+        {
+            if (existing.FirstOrDefault(r => r.UserId == ids[i]) is { } row)
+            {
+                row.SortOrder = i;
+            }
+            else
+            {
+                db.TaskRotations.Add(new TaskRotation { TaskId = task.Id, UserId = ids[i], SortOrder = i });
+            }
+        }
+
+        if (ids.Count > 0 && (task.AssigneeId is not { } current || !ids.Contains(current)))
+        {
+            task.AssigneeId = ids[0];
+        }
+
+        return null;
     }
 
     /// <summary>The fields of a task (content, description, priority, dates, repetition, deadline, section, assignee, order) from the body onto it.</summary>
@@ -836,7 +893,7 @@ public sealed class AppEditService(AppDbContext db, ProjectService projects, Tas
         return null;
     }
 
-    /// <summary>The fields of a project from the body: name (not the inbox's), colour, parent, favourite, archived.</summary>
+    /// <summary>The fields of a project from the body: name (not the inbox's), colour, parent, team, favourite, archived.</summary>
     private async Task<ApiFailure?> ApplyAsync(long userId, Project project, ApiBody body, bool isNew)
     {
         if (isNew || body.Has("name"))
@@ -888,6 +945,32 @@ public sealed class AppEditService(AppDbContext db, ProjectService projects, Tas
             }
 
             project.ParentId = parentId;
+        }
+
+        if (body.Has("teamId"))
+        {
+            // one of the person's teams; changing it needs the right to manage the project (checked before: 403)
+            var teamId = body.Id("teamId");
+            if (teamId is not null && project.IsInbox)
+            {
+                return ApiFailure.Inbox();
+            }
+
+            if (teamId is { } t && !await db.TeamMembers.AnyAsync(m => m.TeamId == t && m.UserId == userId))
+            {
+                return ApiFailure.Invalid("teamId", Text.T("Teams.NotFound"));
+            }
+
+            if (!isNew && project.TeamId != teamId)
+            {
+                // as the page: the tasks lose their assignee and rotation (the people of the old team), and the feed sees them change
+                var now = DateTime.UtcNow;
+                await db.TaskRotations.Where(r => db.Tasks.Any(x => x.Id == r.TaskId && x.ProjectId == project.Id)).ExecuteDeleteAsync();
+                await db.Tasks.Where(x => x.ProjectId == project.Id)
+                    .ExecuteUpdateAsync(u => u.SetProperty(x => x.AssigneeId, (long?)null).SetProperty(x => x.UpdateDate, now));
+            }
+
+            project.TeamId = teamId;
         }
 
         if (body.Bool("isFavorite") is { } favorite)

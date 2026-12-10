@@ -51,6 +51,7 @@ builder.Services.AddScoped<QuickAddEditor>();
 builder.Services.AddScoped<MatDo.Services.Apps.AppDeviceService>();
 builder.Services.AddScoped<MatDo.Services.Apps.AppSyncService>();
 builder.Services.AddScoped<MatDo.Services.Apps.AppEditService>();
+builder.Services.AddScoped<MatDo.Services.Apps.AppTeamService>();
 builder.Services.AddHostedService<MaintenanceService>();
 builder.Services.AddSingleton<LiveService>();
 builder.Services.AddSingleton<AppLook>();

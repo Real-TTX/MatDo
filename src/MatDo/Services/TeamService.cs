@@ -105,7 +105,12 @@ public sealed class TeamService(AppDbContext db)
         }
 
         var projectIds = db.Projects.Where(p => p.TeamId == teamId).Select(p => p.Id);
-        await db.Tasks.Where(t => projectIds.Contains(t.ProjectId) && t.AssigneeId == member.UserId).ExecuteUpdateAsync(s => s.SetProperty(t => t.AssigneeId, (long?)null));
+        // the change feed of the apps finds tasks by UpdateDate: what loses its assignee or a place in a rotation is stamped
+        var now = DateTime.UtcNow;
+        await db.Tasks.Where(t => projectIds.Contains(t.ProjectId) && db.TaskRotations.Any(r => r.TaskId == t.Id && r.UserId == member.UserId))
+            .ExecuteUpdateAsync(s => s.SetProperty(t => t.UpdateDate, now));
+        await db.Tasks.Where(t => projectIds.Contains(t.ProjectId) && t.AssigneeId == member.UserId)
+            .ExecuteUpdateAsync(s => s.SetProperty(t => t.AssigneeId, (long?)null).SetProperty(t => t.UpdateDate, now));
         await db.TaskRotations.Where(r => r.UserId == member.UserId && db.Tasks.Any(t => t.Id == r.TaskId && projectIds.Contains(t.ProjectId))).ExecuteDeleteAsync();
         db.TeamMembers.Remove(member);
         await db.SaveChangesAsync();
@@ -123,7 +128,8 @@ public sealed class TeamService(AppDbContext db)
         }
 
         var projectIds = projects.Select(p => p.Id).ToList();
-        await db.Tasks.Where(t => projectIds.Contains(t.ProjectId)).ExecuteUpdateAsync(s => s.SetProperty(t => t.AssigneeId, (long?)null));
+        var now = DateTime.UtcNow;
+        await db.Tasks.Where(t => projectIds.Contains(t.ProjectId)).ExecuteUpdateAsync(s => s.SetProperty(t => t.AssigneeId, (long?)null).SetProperty(t => t.UpdateDate, now));
         await db.TaskRotations.Where(r => db.Tasks.Any(t => t.Id == r.TaskId && projectIds.Contains(t.ProjectId))).ExecuteDeleteAsync();
         db.TeamMembers.RemoveRange(await db.TeamMembers.Where(m => m.TeamId == team.Id).ToListAsync());
         db.Teams.Remove(team);
