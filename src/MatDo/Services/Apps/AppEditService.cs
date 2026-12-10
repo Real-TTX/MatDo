@@ -20,7 +20,7 @@ public sealed record ApiOutcome(long Id, ApiFailure? Failure = null, bool Create
 public sealed class AppEditService(AppDbContext db, ProjectService projects, TaskService tasks, QuickAddService quick, LiveService live)
 {
     /// <summary>The source of a task made by a client: the phone app is <c>Mobile</c>, everything else <c>App</c>.</summary>
-    public static TaskSource SourceOf(string? client) => client == AppDeviceService.IosClient ? TaskSource.Mobile : TaskSource.App;
+    public static TaskSource SourceOf(string? client) => AppDeviceService.IsIos(client) ? TaskSource.Mobile : TaskSource.App;
 
     // ---- tasks -------------------------------------------------------------------------------------------------------------------------------
 

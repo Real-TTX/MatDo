@@ -240,7 +240,7 @@ public static class AppsApi
             : await sync.LabelAsync(me.RequiredId, outcome.Id) is { } label ? Results.Json(label, Json, statusCode: outcome.Created ? StatusCodes.Status201Created : StatusCodes.Status200OK)
             : Fail(ApiFailure.NotFound());
 
-    /// <summary>The source of a task made by this device: <c>Mobile</c> for ThixDo for iOS, <c>App</c> otherwise.</summary>
+    /// <summary>The source of a task made by this device: <c>Mobile</c> for MatDo for iPhone, <c>App</c> otherwise.</summary>
     private static async Task<Data.TaskSource> SourceAsync(HttpContext http)
     {
         var devices = http.RequestServices.GetRequiredService<AppDeviceService>();

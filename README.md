@@ -164,7 +164,7 @@ curl -X POST "https://todo.example.com/api/v1/webhook/<token>" \
 
 ## Apps (ThixDo)
 
-Die Apps **ThixDo** (Windows/macOS/Linux) und **ThixDo für iOS** öffnen einen MatDo als Aufgabenliste – über die API für Apps `/api/apps/v1` (Vertrag:
+Die Apps **ThixDo** (Windows/macOS/Linux) und **MatDo fürs iPhone** öffnen einen MatDo als Aufgabenliste – über die API für Apps `/api/apps/v1` (Vertrag:
 ThixDos `docs/MATDO-API.md`, umgesetzt wie in [docs/APP-API.md](docs/APP-API.md) beschrieben).
 
 - **Anmeldung im Browser**, niemand kopiert einen Schlüssel: die App zeigt einen Code (`WXYZ-1234`) und öffnet `/Account/Apps/Link?code=…`; dort meldet man sich wie

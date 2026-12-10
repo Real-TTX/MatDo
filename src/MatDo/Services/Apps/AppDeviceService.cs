@@ -54,7 +54,13 @@ public sealed class AppDeviceService(AppDbContext db)
 
     /// <summary>The clients of the family; another name is kept as it came (cut to 40 letters).</summary>
     public const string DesktopClient = "thixdo";
-    public const string IosClient = "thixdo-ios";
+    public const string IosClient = "matdo-ios";
+
+    /// <summary>The name the iPhone app had while it was called ThixDo (before 10.12.2026): still an iPhone.</summary>
+    public const string OldIosClient = "thixdo-ios";
+
+    /// <summary>Whether a client is the iPhone app of MatDo.</summary>
+    public static bool IsIos(string? client) => client is IosClient or OldIosClient;
 
     // no 0/O, 1/I/L: what a person reads off a screen and types
     private const string Letters = "ABCDEFGHJKMNPQRSTUVWXYZ";
@@ -185,7 +191,7 @@ public sealed class AppDeviceService(AppDbContext db)
         => await db.AppDevices.AsNoTracking().Where(d => d.UserId == userId).OrderByDescending(d => d.CreateDate)
             .Select(d => new ConnectedApp(d.Id, d.Client, d.DeviceName, d.CreateDate, d.LastUsedDate)).ToListAsync(ct);
 
-    /// <summary>The client of a device (<c>thixdo</c>, <c>thixdo-ios</c>); null when it is gone.</summary>
+    /// <summary>The client of a device (<c>thixdo</c>, <c>matdo-ios</c>); null when it is gone.</summary>
     public Task<string?> ClientAsync(long deviceId, CancellationToken ct = default)
         => db.AppDevices.AsNoTracking().Where(d => d.Id == deviceId).Select(d => d.Client).FirstOrDefaultAsync(ct);
 
@@ -208,11 +214,11 @@ public sealed class AppDeviceService(AppDbContext db)
     public static Task<int> CleanUpAsync(AppDbContext db, DateTime now, CancellationToken ct)
         => db.AppDeviceCodes.Where(d => d.ExpiresDate < now.AddDays(-1)).ExecuteDeleteAsync(ct);
 
-    /// <summary>The name of a client for people: "ThixDo", "ThixDo für iOS", or the client as it came.</summary>
+    /// <summary>The name of a client for people: "ThixDo", "MatDo für iPhone", or the client as it came.</summary>
     public static string ClientName(string client) => client switch
     {
         DesktopClient => Text.T("Apps.Client.Desktop"),
-        IosClient => Text.T("Apps.Client.Ios"),
+        IosClient or OldIosClient => Text.T("Apps.Client.Ios"),
         _ => client,
     };
 

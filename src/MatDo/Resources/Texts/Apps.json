@@ -12,7 +12,7 @@
   "Apps.Disconnected": { "en": "{0} is disconnected.", "de": "{0} ist getrennt." },
   "Apps.UnknownDevice": { "en": "Unknown device", "de": "Unbekanntes Gerät" },
   "Apps.Client.Desktop": { "en": "ThixDo", "de": "ThixDo" },
-  "Apps.Client.Ios": { "en": "ThixDo for iOS", "de": "ThixDo für iOS" },
+  "Apps.Client.Ios": { "en": "MatDo for iPhone", "de": "MatDo für iPhone" },
   "Apps.Link.Title": { "en": "Connect an app", "de": "App verbinden" },
   "Apps.Link.Question": { "en": "Connect {0}?", "de": "{0} verbinden?" },
   "Apps.Link.App": { "en": "App", "de": "App" },

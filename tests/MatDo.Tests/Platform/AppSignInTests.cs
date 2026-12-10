@@ -20,7 +20,7 @@ public sealed class AppSignInTests(MatDoFactory site) : IClassFixture<MatDoFacto
     public async Task A_device_waits_is_allowed_gets_its_token_once_and_the_token_works()
     {
         var (_, browser) = await kit.PersonAsync();
-        var (start, device) = await kit.StartAsync("thixdo-ios", "Annas iPhone");
+        var (start, device) = await kit.StartAsync("matdo-ios", "Annas iPhone");
         Assert.Matches("^[A-Z]{4}-[0-9]{4}$", (string)start["userCode"]!);
         Assert.Equal(3, (int)start["interval"]!);
         Assert.Equal(600, (int)start["expiresIn"]!);
@@ -107,7 +107,7 @@ public sealed class AppSignInTests(MatDoFactory site) : IClassFixture<MatDoFacto
         var (userId, browser) = await kit.PersonAsync();
         var first = await kit.TokenAsync(browser, "thixdo", "BUERO-PC");
         var second = await kit.TokenAsync(browser, "thixdo", "BUERO-PC");
-        var other = await kit.TokenAsync(browser, "thixdo-ios", "BUERO-PC");
+        var other = await kit.TokenAsync(browser, "matdo-ios", "BUERO-PC");
 
         Assert.Equal(HttpStatusCode.Unauthorized, (await kit.Client(first).GetAsync(AppKit.Prefix + "me")).StatusCode);
         Assert.Equal(HttpStatusCode.OK, (await kit.Client(second).GetAsync(AppKit.Prefix + "me")).StatusCode);
@@ -176,7 +176,7 @@ public sealed class AppSignInTests(MatDoFactory site) : IClassFixture<MatDoFacto
     public async Task The_export_names_the_connected_apps_but_never_a_hash_and_the_erasure_takes_them()
     {
         var (userId, browser) = await kit.PersonAsync("lea@example.com", "Lea");
-        var token = await kit.TokenAsync(browser, "thixdo-ios", "Leas iPhone");
+        var token = await kit.TokenAsync(browser, "matdo-ios", "Leas iPhone");
         var json = Encoding.UTF8.GetString(await kit.WithAsync(s => s.GetRequiredService<AccountDataService>().ExportAsync(userId)));
         Assert.Contains("Leas iPhone", json);
         Assert.Contains("connectedApps", json);
@@ -199,7 +199,7 @@ public sealed class AppSignInIdentityTests(IdentityFactory site) : IClassFixture
     public async Task The_link_page_works_after_a_sign_in_through_matidentity()
     {
         var kit = new AppKit(site);
-        var (start, device) = await kit.StartAsync("thixdo-ios", "Kims iPhone");
+        var (start, device) = await kit.StartAsync("matdo-ios", "Kims iPhone");
         var code = (string)start["userCode"]!;
         var link = "/Account/Apps/Link?code=" + code;
 

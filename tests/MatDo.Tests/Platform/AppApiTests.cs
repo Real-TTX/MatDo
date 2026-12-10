@@ -180,7 +180,7 @@ public sealed class AppApiTests(MatDoFactory site) : IClassFixture<MatDoFactory>
     public async Task The_quick_add_reads_the_keywords_of_the_person_and_the_phone_is_mobile()
     {
         var (userId, browser) = await kit.PersonAsync("anna4@example.com", "Anna");
-        var api = kit.Client(await kit.TokenAsync(browser, "thixdo-ios", "Annas iPhone"));
+        var api = kit.Client(await kit.TokenAsync(browser, "matdo-ios", "Annas iPhone"));
         await kit.WithAsync(async s =>
         {
             var db = s.GetRequiredService<AppDbContext>();
@@ -333,7 +333,7 @@ public sealed class AppApiTests(MatDoFactory site) : IClassFixture<MatDoFactory>
     {
         var (userId, browser) = await kit.PersonAsync("anna7@example.com", "Anna");
         var listener = kit.Client(await kit.TokenAsync(browser, "thixdo", "LISTENER"));
-        var writer = kit.Client(await kit.TokenAsync(browser, "thixdo-ios", "WRITER"));
+        var writer = kit.Client(await kit.TokenAsync(browser, "matdo-ios", "WRITER"));
 
         using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(20));
         using var response = await listener.SendAsync(new HttpRequestMessage(HttpMethod.Get, P("events")), HttpCompletionOption.ResponseHeadersRead, cts.Token);

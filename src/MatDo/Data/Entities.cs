@@ -56,7 +56,7 @@ public enum TaskSource
     /// <summary>Noted without a network and sent when it came back (offline.js).</summary>
     Offline = 2,
 
-    /// <summary>Made by a phone app through the API for apps (ThixDo for iOS); the desktop app is <see cref="App"/>.</summary>
+    /// <summary>Made by a phone app through the API for apps (MatDo for iPhone); the desktop app is <see cref="App"/>.</summary>
     Mobile = 3,
 }
 
@@ -400,7 +400,7 @@ public sealed class AppDevice : Entity
 
     public User? User { get; set; }
 
-    /// <summary>The app: <c>thixdo</c> (desktop) or <c>thixdo-ios</c>.</summary>
+    /// <summary>The app: <c>thixdo</c> (ThixDo, the desktop app) or <c>matdo-ios</c> (the iPhone app; <c>thixdo-ios</c> before it was named MatDo).</summary>
     public string Client { get; set; } = string.Empty;
 
     /// <summary>The name the device gave itself ("ANNA-PC", "Annas iPhone").</summary>

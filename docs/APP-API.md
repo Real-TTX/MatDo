@@ -1,12 +1,12 @@
 # The API for apps (ThixDo)
 
-MatDo serves the API that the apps **ThixDo** (desktop, Avalonia) and **ThixDo for iOS** (SwiftUI, MatKit) code against to open a MatDo server as a task list:
+MatDo serves the API that the apps **ThixDo** (desktop, Avalonia) and **MatDo for iPhone** (SwiftUI, MatKit) code against to open a MatDo server as a task list:
 `<MatDo>/api/apps/v1/`. The contract is ThixDo's `docs/MATDO-API.md` (the bodies are ThixDo's `docs/FORMAT.md`); this note says how MatDo implements it.
 It stands beside the webhook (`/api/v1/webhook`), the routes of MatDo's own pages (`/api/app/*`, cookie) and the platform contract (`/api`).
 
 ## Signing in a device
 
-1. The app calls `POST device/start` `{ "client": "thixdo" | "thixdo-ios", "deviceName": "ANNA-PC" }` (no token) and gets
+1. The app calls `POST device/start` `{ "client": "thixdo" | "matdo-ios", "deviceName": "ANNA-PC" }` (no token) and gets
    `{ deviceCode, userCode: "WXYZ-1234", verificationUrl: "<MatDo>/Account/Apps/Link?code=WXYZ-1234", interval: 3, expiresIn: 600 }`. The address is the public
    address of MatDo (`MAT_PUBLIC_URL`, else the one of System, else the request's). A MatDo without this API answers 404.
 2. The app shows the code and opens the address. The page is behind MatDo's sign-in (password or MatIdentity – both come back to the page with the code);
@@ -67,7 +67,7 @@ after the date (as the date panel of the page). `projectId` moves the task with 
 is not in the new team goes. `parentId` makes it a sub-task: it takes the parent's project and section (a parent below itself is 422). `labels` is the full list
 of the person's labels on the task (labels other members put on a shared task stay); `labelNames` alone is the full list by name, with `labels` it adds to
 it; unknown names are made only when the person lets MatDo make labels (`User.AutoCreateLabels`). The source of a task made here is `Mobile` for the client
-`thixdo-ios`, `App` for every other.
+`matdo-ios` (the iPhone app MatDo; also its old name `thixdo-ios`), `App` for every other.
 
 Every change goes the way of MatDo's pages – the same services, the soft delete, the audit columns, `LiveService.TasksChangedAsync` for the open windows – so an
 open MatDo window shows it at once, and `TaskService.StampAsync` changes with it.
