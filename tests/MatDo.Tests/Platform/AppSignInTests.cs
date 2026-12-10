@@ -34,7 +34,7 @@ public sealed class AppSignInTests(MatDoFactory site) : IClassFixture<MatDoFacto
         var page = await (await browser.GetAsync("/Account/Apps/Link?code=" + ((string)start["userCode"]!).ToLowerInvariant().Replace("-", string.Empty))).Content.ReadAsStringAsync();
         Assert.Contains("Annas iPhone", page);
         Assert.Contains((string)start["userCode"]!, page);
-        Assert.Contains("ThixDo", page);
+        Assert.Matches("MatDo f.{1,8}r iPhone", page);
 
         var allowed = await AppKit.DecideAsync(browser, (string)start["userCode"]!, allow: true);
         Assert.Equal(HttpStatusCode.Redirect, allowed.StatusCode);
@@ -62,7 +62,7 @@ public sealed class AppSignInTests(MatDoFactory site) : IClassFixture<MatDoFacto
         Assert.DoesNotContain(token, stored.TokenHash);
         var list = await (await browser.GetAsync("/Account/Apps")).Content.ReadAsStringAsync();
         Assert.Contains("Annas iPhone", list);
-        Assert.Contains("ThixDo", list);
+        Assert.Matches("MatDo f.{1,8}r iPhone", list);
     }
 
     [DbFact]
