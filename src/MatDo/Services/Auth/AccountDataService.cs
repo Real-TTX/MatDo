@@ -112,6 +112,7 @@ public sealed class AccountDataService(AppDbContext db)
                 p.IsInbox,
                 p.IsFavorite,
                 p.IsArchived,
+                p.View,
                 p.CreateDate,
                 Deleted = p.UpdateState == SoftEntity.Deleted ? true : (bool?)null,
                 Sections = sections.Where(s => s.ProjectId == p.Id).OrderBy(s => s.SortOrder).Select(s => s.Name).ToList(),

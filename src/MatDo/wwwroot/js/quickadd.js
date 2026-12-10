@@ -264,6 +264,7 @@
       });
     });
 
+    root.__qaRender = renderChips;
     paint();
     renderChips(); // the buttons show what the editor starts with (the day of the page, its labels)
     if (root.open) { autosize(input); }
@@ -297,8 +298,25 @@
       openQuick();
     }
   });
+  // MatDoQuick.open({ due: '2026-12-14' }): the dialog with another day than the page's (a day of the calendar; '' = no date); it has the page's again when it closes
+  window.MatDoQuick = {
+    open: function (o) {
+      if (!dialog) { return; }
+      var root = $('[data-quickadd]', dialog), dd = $('[data-qa-default-due]', dialog);
+      if (o && 'due' in o && dd) {
+        if (!dd.hasAttribute('data-page-due')) { dd.setAttribute('data-page-due', dd.value); }
+        dd.value = o.due || '';
+      }
+      if (root && root.__qaRender) { root.__qaRender(); }
+      openQuick();
+    }
+  };
   if (dialog) {
-    dialog.addEventListener('close', function () { var f = $('[data-qa-form]', dialog); if (f) { f.reset(); } });
+    dialog.addEventListener('close', function () {
+      var f = $('[data-qa-form]', dialog); if (f) { f.reset(); }
+      var dd = $('[data-qa-default-due]', dialog), root = $('[data-quickadd]', dialog);
+      if (dd && dd.hasAttribute('data-page-due')) { dd.value = dd.getAttribute('data-page-due'); dd.removeAttribute('data-page-due'); if (root && root.__qaRender) { root.__qaRender(); } }
+    });
     $$('[data-dialog-open="md-quick"]').forEach(function (b) { b.addEventListener('click', function () { setTimeout(function () { $('[data-qa-input]', dialog).focus(); }, 30); }); });
     $$('[data-quick-open]').forEach(function (a) { a.addEventListener('click', function (e) { e.preventDefault(); openQuick(); }); });
   }

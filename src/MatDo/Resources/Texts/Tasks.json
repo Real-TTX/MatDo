@@ -166,5 +166,6 @@
   "Token.Deadline": { "en": "Deadline", "de": "Frist" },
   "Token.Description": { "en": "Description", "de": "Beschreibung" },
   "Tasks.Sub.Fold": { "en": "Hide the sub-tasks of {0}", "de": "Unteraufgaben von {0} ausblenden" },
-  "Tasks.Sub.Unfold": { "en": "Show the sub-tasks of {0}", "de": "Unteraufgaben von {0} einblenden" }
+  "Tasks.Sub.Unfold": { "en": "Show the sub-tasks of {0}", "de": "Unteraufgaben von {0} einblenden" },
+  "Tasks.PriorityShort": { "en": "P{0}", "de": "P{0}" }
 }

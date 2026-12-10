@@ -23,6 +23,9 @@ public static class AppApi
 
     public sealed record DueBody(string? Date);
 
+    /// <summary>A card moved on the board: its section (null: none) and the order of that column after the drop (ids, top to bottom).</summary>
+    public sealed record MoveBody(long? SectionId, long[]? Ids);
+
     public sealed record PriorityBody(int Priority);
 
     public sealed record CaptureBody(string? Text);
@@ -239,6 +242,27 @@ public static class AppApi
 
         changes.MapPost("/tasks/{id:long}/delete", async (long id, CurrentUser me, TaskService tasks)
             => await tasks.DeleteAsync(me.RequiredId, id) ? Results.Json(new { deleted = true }) : Results.NotFound());
+
+        // a card of the board dropped into a column (Projects/_Board, board.js): its section, then the order of that column
+        changes.MapPost("/tasks/{id:long}/move", async (long id, MoveBody body, CurrentUser me, TaskService tasks) =>
+        {
+            if (body.Ids is { Length: > 2000 })
+            {
+                return Results.BadRequest();
+            }
+
+            if (!await tasks.MoveToSectionAsync(me.RequiredId, id, body.SectionId))
+            {
+                return Results.NotFound();
+            }
+
+            if (body.Ids is { Length: > 0 } ids)
+            {
+                await tasks.ReorderAsync(me.RequiredId, ids);
+            }
+
+            return Results.Json(new { ok = true });
+        });
 
         changes.MapPost("/tasks/reorder", async (ReorderBody body, HttpContext http, CurrentUser me, TaskService tasks) =>
         {

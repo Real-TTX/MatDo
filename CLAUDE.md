@@ -38,7 +38,8 @@ src/MatDo
                                 gives them to the shell (MatUi 0.13.0 with MatUi.appMenu, MatDesign PR #7), MatPlatform's MatAppMenuTagHelper adds data-app-shell from MAT_FRAME_ANCESTORS
   Services/QuickAddService.cs   ParseContext of a person (projects, labels, sections, keywords) + CreateAsync (editor and webhook); manual choices win over the text, Default* lose
   Services/ProjectService.cs    visibility: personal (owner) or team (members) – every task query starts with Visible()
-  Services/TaskService.cs       rows of lists (TaskRow), complete/reopen/delete/reorder, labels
+  Services/TaskService.cs       rows of lists (TaskRow), complete/reopen/delete/reorder, MoveToSectionAsync (a card of the board), labels
+  Services/ProjectCalendar.cs   the calendar of a project (pure): a month (its weeks from Monday) or a week, paging, the later dates of a repeating task (Occurrences)
   Localization/                 TextCatalog + CatalogLocalizer (L, Text.T), Languages (en/de, provider, cookie), ClientTexts (html attributes, Js.* block)
   Resources/Texts/*.json        the texts, EN and DE
   Services/TeamService.cs, MenuService.cs (menus of the switcher), Dates.cs (German formatting, user time zone), Ui.cs, TaskTools.cs (toolbar of task lists), QuickAddEditor.cs (editors of a page)
@@ -64,6 +65,7 @@ src/MatDo
                                 Account/ (profile, Keywords/, Webhooks/, Apps/ = Verbundene Apps + Apps/Link = the code of a device, Password, Login, Register, Logout), Admin/ (Users/, Connections = <mat-connections />, System)
   wwwroot/js/quickadd.js        the editor: mirror with <mark>s behind a transparent textarea, chips, pops, Enter/Esc, Q opens the dialog
   wwwroot/js/tasks.js           checks in the background, mat:reorder → order
+  wwwroot/js/views.js           the board and the calendar of a project: dragging (pointer and keyboard), a day opens the quick add (MatDoQuick.open in quickadd.js)
   wwwroot/css/app.css           accent + md- classes only, tokens of the toolkit
   wwwroot/robots.txt, llms.txt, manifest.webmanifest, favicon.svg, img/logo/ (logo in detail levels)
 ```
@@ -87,6 +89,16 @@ src/MatDo
   `NextDue`). A repeating task stays one task: it moves on, hands over to the next person of its rotation (`TaskRotation`, the "Putzplan"), and opens its
   sub-tasks again; its deadline moves with the date; past its end date the check-off completes it. Reopen takes back the newest check-off (a repeating task back to that date and person while nobody moved it since, `CanUndo`).
   `/Tasks/Completed` lists the check-offs (one row per time), the task page shows its history, `/Teams/Putzplan?id=` shows a team's week person by person.
+- **Views of a project** (`Project.View`, field `view` of the API for apps and of ThixDo's format: `list` | `board` | `calendar`, the project's, as in Todoist –
+  every device and member sees the same; everyone who sees the project may switch it, page handler `View` and `PATCH projects/{id}` alone; an unknown name of a
+  newer client is kept and shown as the list). `Pages/Projects/View` draws the list, `_Board` or `_Calendar`, all from the server (the first frame is the finished
+  page). MatUi has no board and its schedule (LIST-14) cannot drag, so both are made of MatUi lists, buttons, `mat-seg` and tokens after LIST-14/LIST-15 (a MatUi
+  control for them belongs to MatDesign). **Board**: a column per section plus "Ohne Abschnitt" (`_TaskList` with `Board`: cards, no swipes, the handle, the
+  priority written); a card is a task of its own (its sub-tasks counted); `POST /api/app/tasks/{id}/move { sectionId, ids }` (sub-tasks along, a sub-task becomes
+  a task); new column = `AddSection`. **Calendar**: `ProjectCalendar` (month/week, kept in the cookie `md-cal`, the period in `date`, the chosen day of a phone in
+  `day`), repeating tasks rolled forward as dimmed occurrences that are not dragged (only the task moves, `/api/app/tasks/{id}/due` keeps time and rule = this
+  date only, as iOS `Schedule.resolve`), the tasks without a date in a strip (a drop there clears the date). `data-*` attributes are always written by Razor, even
+  null: write the optional ones with `Html.Raw` (views.js and live.js look for `[data-drag-task]`, `[data-md-dragging]`).
 - **Sub-tasks**: a project (and the inbox) shows them as a tree under their task (`TaskService.Tree`, `data-depth`/`data-parent`, fold in tasks.js); with a tool in effect the list is flat. Complete, delete and moving to another project take the sub-tasks along to any depth (`DescendantsAsync`).
 - **Look (MatUi `COLOR-12`)**: `data-look` on `<html>` is the installation's choice, not the user's: `SystemSetting.Look` (`airy` by default, `depth`, `standard` = the flat look), chosen on `/Admin/System`, held in memory by the singleton `AppLook` (read at the first need by `InstanceService.LookAsync`, set by `SaveLookAsync`). Both layouts (`_Layout`, `_LayoutAuth`) write it with `AppLook.Attribute`; a new layout must too. The person still chooses light or dark and the colour scheme (`/Account`).
 - **API for apps** (`/api/apps/v1`, docs/APP-API.md): only the bearer token of `AppTokenHandler` (never the cookie; the token never opens a page). Errors

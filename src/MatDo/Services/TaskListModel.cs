@@ -22,4 +22,11 @@ public sealed class TaskListModel
 
     /// <summary>What the list says when it is empty; null: nothing at all.</summary>
     public string? Empty { get; init; }
+
+    /// <summary>A column of the board of a project (<c>Projects/_Board</c>): the rows are cards that board.js drags between the columns by their handle (and
+    /// with a mouse by the card), not the toolkit's reordering and no swipes (a sideways swipe moves the board); the priority is written on the card. The
+    /// section the column stands for (null: the tasks without a section) is <see cref="Section"/>.</summary>
+    public bool Board { get; init; }
+
+    public long? Section { get; init; }
 }

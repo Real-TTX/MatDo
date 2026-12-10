@@ -19,7 +19,8 @@ public sealed record ApiProject(
     int SortOrder,
     IReadOnlyList<ApiSection> Sections,
     string? TeamId,
-    string? TeamName);
+    string? TeamName,
+    string View);
 
 public sealed record ApiLabel(string Id, long Revision, DateTimeOffset UpdatedAt, string? UpdatedBy, string Name, string Color, bool IsFavorite, int SortOrder);
 

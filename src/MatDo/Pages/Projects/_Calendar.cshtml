@@ -1,0 +1,150 @@
+@model MatDo.Pages.Projects.ViewModel
+@using System.Globalization
+@*
+    The calendar of a project (its view "calendar", after MatDesign LIST-14): a month (the weeks that hold it, Monday first) or a week, paged with Previous,
+    Today and Next, the title names the period and its calendar week. The tasks stand on their due day (time first); the later dates of a repeating task are
+    shown dimmed with the repeat icon (they open the task, they are not moved: the task moves only as a whole, ProjectCalendar). The tasks without a date are
+    a strip under it. calendar.js: a task dragged onto a day gets that day (POST /api/app/tasks/{id}/due: time and repetition stay, so a repeating task moves
+    only this date), onto the strip it loses its date; a day's number (a button) opens the quick add with that day. On a phone the month is a compact grid
+    with dots: a tap chooses the day, whose tasks and its "add" stand under the grid; the week is a row per day. Everything is drawn here: the first frame is
+    the finished calendar.
+*@
+@{
+    var c = Model.Calendar!;
+    var week = c.Mode == ProjectCalendar.Week;
+    var prev = ProjectCalendar.Step(c.Mode, c.Anchor, -1);
+    var next = ProjectCalendar.Step(c.Mode, c.Anchor, 1);
+    var heads = c.Days.Take(7).ToList();
+
+    async Task Item(CalendarItem item, bool drag)
+    {
+        var t = item.Row;
+        var label = (t.DueTime is { } tm ? Dates.Time(tm) + " · " : "") + t.Content;
+        <li class="md-cal__task @Ui.PriorityClass(t.Priority) @(item.Occurrence ? "is-occurrence" : "")" data-priority="@t.Priority"
+            @Html.Raw(item.Occurrence ? "" : $"data-task=\"{t.Id}\"") @Html.Raw(drag && !item.Occurrence ? "data-drag-task=\"calendar\"" : "") @Html.Raw(t.Recurrence is null ? "" : "data-repeats")>
+            @if (item.Occurrence)
+            {
+                <span class="md-cal__mark" aria-hidden="true">@Ui.Icon("repeat")</span>
+            }
+            else
+            {
+                <form class="md-task__check md-cal__check" method="post" action="/Tasks/Add?handler=Complete" data-task-toggle>
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@t.Id" />
+                    <input type="hidden" name="ReturnUrl" value="@Model.Here" />
+                    <button type="submit" class="md-check md-check--sm @Ui.PriorityClass(t.Priority)" aria-label="@L["Tasks.Complete"]: @t.Content" title="@L["Tasks.Complete"]">@Ui.Icon("check")</button>
+                </form>
+            }
+            <a class="md-cal__link" href="/Tasks/Edit?id=@t.Id" title="@label" aria-label="@(item.Occurrence ? L["Calendar.Occurrence", label].Value : label)">
+                @if (t.DueTime is { } time)
+                {
+                    <span class="md-cal__time">@Dates.Time(time)</span>
+                }
+                <span class="md-task__title">@t.Content</span>
+            </a>
+        </li>
+    }
+
+    async Task DayList(CalendarDay d, bool drag)
+    {
+        <ul class="md-cal__tasks">
+            @foreach (var item in d.Items)
+            {
+                await Item(item, drag);
+            }
+        </ul>
+    }
+}
+
+<p class="mat-sr-only" id="md-cal-help">@L["Calendar.Help"]</p>
+<section class="md-cal md-cal--@c.Mode" data-cal data-mode="@c.Mode" aria-label="@L["Projects.Views.Calendar"]" aria-describedby="md-cal-help">
+    <div class="md-cal__bar">
+        <div class="md-cal__nav">
+            <a class="mat-btn mat-btn--ghost mat-btn--icon mat-btn--sm" href="@c.Url(null, prev)" aria-label="@L[week ? "Calendar.PrevWeek" : "Calendar.PrevMonth"]" data-tip="@L[week ? "Calendar.PrevWeek" : "Calendar.PrevMonth"]" data-cal-page="-1">@Ui.Icon("chevron-left")</a>
+            <a class="mat-btn mat-btn--secondary mat-btn--sm" href="@c.Url(null, null)">@L["Calendar.Today"]</a>
+            <a class="mat-btn mat-btn--ghost mat-btn--icon mat-btn--sm" href="@c.Url(null, next)" aria-label="@L[week ? "Calendar.NextWeek" : "Calendar.NextMonth"]" data-tip="@L[week ? "Calendar.NextWeek" : "Calendar.NextMonth"]" data-cal-page="1">@Ui.Icon("chevron-right")</a>
+        </div>
+        <h2 class="md-cal__title" aria-live="polite">@c.Title @if (week) { <span class="md-cal__kw">@L["Calendar.WeekNo", c.Week]</span> }</h2>
+        <div class="mat-seg" role="group" aria-label="@L["Calendar.Period"]">
+            <a class="mat-seg__btn" href="@c.Url(ProjectCalendar.Month, c.Anchor)" aria-current="@(week ? null : "true")" aria-pressed="@(week ? "false" : "true")">@L["Calendar.Month"]</a>
+            <a class="mat-seg__btn" href="@c.Url(ProjectCalendar.Week, c.Anchor)" aria-current="@(week ? "true" : null)" aria-pressed="@(week ? "true" : "false")">@L["Calendar.Week"]</a>
+        </div>
+    </div>
+
+    <div class="md-cal__grid" role="grid" aria-label="@c.Title">
+        <div class="md-cal__row md-cal__row--head" role="row">
+            @foreach (var h in heads)
+            {
+                <div class="md-cal__wd" role="columnheader">@Dates.WeekdayShort(h.Date)</div>
+            }
+        </div>
+        @for (var w = 0; w < c.Days.Count / 7; w++)
+        {
+            <div class="md-cal__row" role="row">
+                @foreach (var d in c.Days.Skip(w * 7).Take(7))
+                {
+                    var iso = Dates.Iso(d.Date);
+                    var dayName = Dates.Long(d.Date, withYear: true);
+                    <div class="md-cal__day @(d.IsToday ? "is-today" : "") @(d.InPeriod ? "" : "is-outside") @(d.Date == c.Selected ? "is-selected" : "") @(d.Date < Model.Today ? "is-past" : "")"
+                         role="gridcell" data-drop-day="@iso" data-day="@iso" @Html.Raw(d.Date == c.Selected ? "aria-selected=\"true\"" : "")>
+                        <div class="md-cal__dayhead">
+                            <button type="button" class="md-cal__num" data-cal-day="@iso" data-cal-name="@dayName" aria-current="@(d.IsToday ? "date" : null)"
+                                    aria-label="@L["Calendar.AddOn", dayName]@(d.Items.Count > 0 ? ", " + L["Calendar.Count", d.Items.Count].Value : "")">
+                                @if (week)
+                                {
+                                    <span class="md-cal__dow">@Dates.WeekdayShort(d.Date)</span>
+                                }
+                                <span class="md-cal__dnum">@d.Date.Day</span>
+                                <span class="md-cal__dots" aria-hidden="true">@for (var i = 0; i < Math.Min(3, d.Items.Count); i++) { <i class="md-cal__dot @Ui.PriorityClass(d.Items[i].Row.Priority)"></i> }</span>
+                            </button>
+                            <button type="button" class="mat-btn mat-btn--ghost mat-btn--icon mat-btn--sm md-cal__add" data-cal-add="@iso" data-cal-name="@dayName" aria-label="@L["Calendar.AddOn", dayName]" tabindex="-1">@Ui.Icon("plus")</button>
+                        </div>
+                        @{ await DayList(d, drag: true); }
+                    </div>
+                }
+            </div>
+        }
+    </div>
+
+    @if (!week)
+    {
+        @* a phone: the chosen day's tasks under the compact month (calendar.js shows the one tapped; without the script the one of the address) *@
+        <div class="md-cal__daylists">
+            @foreach (var d in c.Days.Where(x => x.InPeriod))
+            {
+                var dayName = Dates.Long(d.Date);
+                <section class="md-cal__daylist" data-cal-list="@Dates.Iso(d.Date)" hidden="@(d.Date != c.Selected)" aria-label="@dayName">
+                    <div class="md-group__head">
+                        <h3 class="md-group__title">@dayName <span class="md-group__count">@d.Items.Count</span></h3>
+                        <button type="button" class="mat-btn mat-btn--secondary mat-btn--sm md-btn-collapse" data-cal-add="@Dates.Iso(d.Date)" data-cal-name="@dayName" aria-label="@L["Calendar.AddOn", dayName]" data-tip="@L["Calendar.AddOn", dayName]">@Ui.Icon("plus")<span>@L["Calendar.Add"]</span></button>
+                    </div>
+                    @if (d.Items.Count == 0)
+                    {
+                        <p class="md-empty-line">@L["Calendar.Nothing"]</p>
+                    }
+                    else
+                    {
+                        await DayList(d, drag: false);
+                    }
+                </section>
+            }
+        </div>
+    }
+
+    <section class="md-cal__undated" data-drop-day="" aria-labelledby="h-undated">
+        <div class="md-group__head">
+            <h2 class="md-group__title" id="h-undated">@Ui.Icon("calendar")@L["Calendar.Undated"] <span class="md-group__count">@c.Undated.Count</span></h2>
+            <button type="button" class="mat-btn mat-btn--ghost mat-btn--sm md-btn-collapse" data-cal-add="" aria-label="@L["Calendar.AddUndated"]" data-tip="@L["Calendar.AddUndated"]">@Ui.Icon("plus")<span>@L["Calendar.Add"]</span></button>
+        </div>
+        <ul class="md-cal__tasks md-cal__tasks--strip">
+            @foreach (var t in c.Undated)
+            {
+                await Item(new CalendarItem(t, Model.Today, false), drag: true);
+            }
+        </ul>
+        @if (c.Undated.Count == 0)
+        {
+            <p class="md-empty-line">@L["Calendar.NoUndated"]</p>
+        }
+    </section>
+</section>

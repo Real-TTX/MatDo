@@ -5,8 +5,9 @@
     tasks.js sends it in the background and lets the row go), the task as a link to its page (title, the first line of the description, date, repeating, deadline,
     sub-tasks, comments, labels, the person it is given to), the project at the right, and the handle for drag and drop when the list is in manual order.
     In a tree (TaskService.Tree) a sub-task stands indented under its task (data-depth, data-parent) and a task with sub-tasks has the button that folds them.
+    A column of a board (Model.Board) has cards: no swipes, always the handle (board.js drags them between the columns), the priority written out.
 *@
-@if (Model.Rows.Count == 0)
+@if (Model.Rows.Count == 0 && !Model.Board)
 {
     if (Model.Empty is not null)
     {
@@ -15,13 +16,13 @@
 }
 else
 {
-    <ul class="mat-itemlist mat-itemlist--lines-inset md-tasks" id="@Model.Id" data-itemlist @(Model.Reorder ? "data-reorder" : "") aria-label="@L["Tasks.Noun"]">
+    <ul class="mat-itemlist @(Model.Board ? "md-cards" : "mat-itemlist--lines-inset") md-tasks" id="@Model.Id" data-itemlist @(Model.Reorder && !Model.Board ? "data-reorder" : "") @Html.Raw(Model.Board ? $"data-board-list data-section=\"{Model.Section?.ToString(System.Globalization.CultureInfo.InvariantCulture)}\"" : "") aria-label="@L["Tasks.Noun"]">
         @foreach (var t in Model.Rows)
         {
             var desc = t.Description?.Split('\n', 2)[0].Trim();
-            <li class="mat-item mat-item--top md-task @(t.IsCompleted ? "is-done" : "mat-item--sliding")" data-item-key="@(t.CompletionId ?? t.Id)" data-task="@t.Id" data-priority="@t.Priority" data-depth="@t.Depth" data-parent="@(t.Depth > 0 ? t.ParentId : null)">
+            <li class="mat-item mat-item--top md-task @(t.IsCompleted ? "is-done" : Model.Board ? "md-card" : "mat-item--sliding")" data-item-key="@(t.CompletionId ?? t.Id)" data-task="@t.Id" data-priority="@t.Priority" data-depth="@t.Depth" data-parent="@(t.Depth > 0 ? t.ParentId : null)" @Html.Raw(Model.Board && !t.IsCompleted ? "data-drag-task=\"board\"" : "")>
                 <div class="mat-item__row">
-                @if (!t.IsCompleted)
+                @if (!t.IsCompleted && !Model.Board)
                 {
                     @* swipe to the right: done; swipe to the left: tomorrow, delete (the toolkit slides the row, tasks.js does the action) *@
                     <div class="mat-item__options mat-item__options--start">
@@ -53,6 +54,10 @@ else
                             <span class="md-task__desc">@desc</span>
                         }
                         <span class="md-task__meta">
+                            @if (Model.Board && t.Priority < 4)
+                            {
+                                <span class="md-meta md-prio @Ui.PriorityClass(t.Priority)">@Ui.Icon("flag")@L["Tasks.PriorityShort", t.Priority]</span>
+                            }
                             @if (t.DueDate is { } due && (Model.ShowDate || t.DueTime is not null || t.Recurrence is not null))
                             {
                                 var (text, cls) = Ui.Due(due, t.DueTime, Model.Today);
@@ -105,13 +110,17 @@ else
                             <button type="button" class="mat-btn mat-btn--ghost mat-btn--icon mat-btn--sm md-task__fold" data-subtoggle aria-expanded="true"
                                     aria-label="@L["Tasks.Sub.Fold", t.Content]" data-label-open="@L["Tasks.Sub.Fold", t.Content]" data-label-closed="@L["Tasks.Sub.Unfold", t.Content]">@Ui.Icon("chevron-down")</button>
                         }
-                        @if (Model.Reorder)
+                        @if (Model.Board && !t.IsCompleted)
+                        {
+                            <button type="button" class="mat-item__handle md-card__handle" data-board-handle aria-label="@L["Board.Move", t.Content]" aria-describedby="md-board-help">@Ui.Icon("grip")</button>
+                        }
+                        else if (Model.Reorder)
                         {
                             <button type="button" class="mat-item__handle" aria-label="@L["Tasks.Move", t.Content]">@Ui.Icon("grip")</button>
                         }
                     </div>
                 }
-                @if (!t.IsCompleted)
+                @if (!t.IsCompleted && !Model.Board)
                 {
                     <div class="mat-item__options mat-item__options--end">
                         <button type="button" class="mat-item__option" data-item-action="tomorrow">@Ui.Icon("sun")<span>@L["Common.Date.Tomorrow"]</span></button>

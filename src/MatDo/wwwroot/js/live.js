@@ -34,7 +34,7 @@
   function busy() {
     var a = document.activeElement;
     if (a && (a.matches('input:not([type=checkbox]):not([type=radio]), textarea, select, [contenteditable]') )) { return true; }
-    if (document.querySelector('dialog[open], .mat-itemlist.is-reordering, .md-task.is-leaving, .mat-item.is-swiping')) { return true; }
+    if (document.querySelector('dialog[open], .mat-itemlist.is-reordering, .md-task.is-leaving, .mat-item.is-swiping, [data-md-dragging], .md-card.is-picked')) { return true; }
     try { if (document.querySelector(':popover-open')) { return true; } } catch (e) { /* no popovers */ }
     var typed = Array.prototype.some.call(document.querySelectorAll('[data-qa-input]'), function (i) { return i.value.trim() !== ''; });
     return typed;

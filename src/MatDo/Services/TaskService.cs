@@ -493,6 +493,34 @@ public sealed class TaskService(AppDbContext db, ProjectService projects)
         return true;
     }
 
+    /// <summary>
+    /// A task into another section of its project (a card dropped into another column of the board); null: no section. Its sub-tasks go along (any depth), and
+    /// a sub-task moved on its own leaves its parent (a card is a task of its own). False when the person does not see the task or the section is not one of its project.
+    /// </summary>
+    public async Task<bool> MoveToSectionAsync(long userId, long id, long? sectionId)
+    {
+        var task = await Visible(userId).FirstOrDefaultAsync(t => t.Id == id);
+        if (task is null || (sectionId is { } sid && !await db.Sections.AnyAsync(s => s.Id == sid && s.ProjectId == task.ProjectId)))
+        {
+            return false;
+        }
+
+        if (task.SectionId == sectionId && task.ParentId is null)
+        {
+            return true;
+        }
+
+        task.SectionId = sectionId;
+        task.ParentId = null;
+        foreach (var child in await DescendantsAsync(id))
+        {
+            child.SectionId = sectionId;
+        }
+
+        await db.SaveChangesAsync();
+        return true;
+    }
+
     /// <summary>The order of the tasks of a list after drag and drop: the ids in their new order (only the visible ones are touched).</summary>
     public async Task ReorderAsync(long userId, IReadOnlyList<long> ids)
     {

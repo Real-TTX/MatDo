@@ -1,0 +1,44 @@
+@model MatDo.Pages.Projects.ViewModel
+@*
+    The board of a project (its view "board", like Todoist's): a column for the tasks without a section, then one per section, side by side (on a phone one
+    column fills the screen and the board snaps from column to column). A card is a task (_TaskList with Board: the check, title, date, priority, labels).
+    board.js moves a card by its handle (with a mouse by the whole card): to another column = another section (POST /api/app/tasks/{id}/move), within a
+    column = the order. With the keyboard: Space on the handle picks the card up, the arrow keys move it (left/right: the next column), Space or Enter puts
+    it down, Escape takes it back. A new task in a column is the column's editor; a new column is a new section.
+*@
+<p class="mat-sr-only" id="md-board-help">@L["Board.Help"]</p>
+<div class="md-board" data-board data-project="@Model.Project.Id" aria-label="@L["Projects.Views.Board"]">
+    @foreach (var col in Model.Board)
+    {
+        var name = col.Section?.Name ?? L["Board.NoSection"].Value;
+        <section class="md-board__col" aria-labelledby="h-@col.List.Id" data-board-col>
+            <div class="md-board__head">
+                <h2 class="md-board__title" id="h-@col.List.Id">@name <span class="md-group__count" data-board-count>@col.List.Rows.Count</span></h2>
+                @if (col.Section is { } sec)
+                {
+                    <a class="mat-btn mat-btn--ghost mat-btn--icon mat-btn--sm" href="/Sections/Edit?id=@sec.Id" aria-label="@L["Sections.EditNamed", sec.Name]" data-tip="@L["Sections.Edit"]">@Ui.Icon("edit")</a>
+                }
+            </div>
+            <partial name="_TaskList" model="col.List" />
+            @if (col.Editor is not null)
+            {
+                <partial name="_QuickAdd" model="col.Editor" />
+            }
+        </section>
+    }
+
+    @if (!Model.Filtered)
+    {
+        <section class="md-board__col md-board__col--new" aria-label="@L["Board.AddColumn"]">
+            <details class="md-newsection" open="@(Model.Board.Count == 1)">
+                <summary class="md-newsection__add">@Ui.Icon("plus")<span>@L["Board.AddColumn"]</span></summary>
+                <form class="md-newsection__form" method="post" asp-page-handler="AddSection" asp-route-id="@Model.Project.Id" novalidate>
+                    <md-field name="SectionName" label="@L["Sections.Name"]" required maxlength="120" msg-required="@L["Common.NameRequired"]" />
+                    <div class="mat-btn-row mat-btn-row--plain">
+                        <button type="submit" class="mat-btn mat-btn--primary mat-btn--sm">@Ui.Icon("plus")<span>@L["Board.AddColumn"]</span></button>
+                    </div>
+                </form>
+            </details>
+        </section>
+    }
+</div>

@@ -164,7 +164,7 @@ public sealed class AppSyncService(AppDbContext db, ProjectService projects, Tas
                 var p = r.Project;
                 return new ApiProject(ApiId.Of(p.Id), p.UpdateDate.Ticks, ApiId.Moment(p.UpdateDate), Name(names, p.UpdateUserId),
                     p.IsInbox ? Text.T("Project.Inbox") : p.Name, p.Color, ApiId.Of(p.ParentId), p.IsInbox, p.IsFavorite, p.IsArchived, p.SortOrder,
-                    sections.GetValueOrDefault(p.Id) ?? [], ApiId.Of(p.TeamId), r.TeamName);
+                    sections.GetValueOrDefault(p.Id) ?? [], ApiId.Of(p.TeamId), r.TeamName, p.View);
             })
             .ToList();
     }

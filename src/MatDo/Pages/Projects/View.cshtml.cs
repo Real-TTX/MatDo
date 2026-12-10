@@ -1,3 +1,4 @@
+using System.Globalization;
 using MatDo.Localization;
 using MatDo.Data;
 using MatDo.Services;
@@ -6,10 +7,43 @@ using Microsoft.EntityFrameworkCore;
 
 namespace MatDo.Pages.Projects;
 
-/// <summary>A project: the tasks without a section, then each section with its tasks, each with its editor; a new section at the end; the done tasks on request.</summary>
+/// <summary>A column of the board: a section (null: the tasks without one), its cards and the editor of a new task in it.</summary>
+public sealed record BoardColumn(Section? Section, TaskListModel List, QuickAddModel? Editor);
+
+/// <summary>The calendar of a project: the period shown, its days with their tasks, the tasks without a date, and the addresses of the pages around it.</summary>
+public sealed class CalendarModel
+{
+    public required string Mode { get; init; }
+
+    public required DateOnly Anchor { get; init; }
+
+    public required string Title { get; init; }
+
+    public required int Week { get; init; }
+
+    public required IReadOnlyList<CalendarDay> Days { get; init; }
+
+    public required IReadOnlyList<TaskRow> Undated { get; init; }
+
+    /// <summary>The day whose tasks a phone lists under the month (the chosen one, else today in that month, else the first).</summary>
+    public required DateOnly Selected { get; init; }
+
+    public required Func<string?, DateOnly?, string> Url { get; init; }
+}
+
+/// <summary>
+/// A project in its view (<c>Project.View</c>, chosen at the top and kept with the project): the list (the tasks without a section, then each section
+/// with its tasks and editor, a new section at the end), the board (a column per section, plus the tasks without a section; a new column is a new section) or
+/// the calendar (a month or a week by the due dates, the repeating tasks rolled forward, the tasks without a date in a strip). The done tasks on request.
+/// </summary>
 public sealed class ViewModel(AppDbContext db, ProjectService projects, TaskService tasks, QuickAddEditor editors) : AppPageModel
 {
+    /// <summary>The month or week of the calendar this browser saw last (the period is the address's, the kind of period is remembered).</summary>
+    public const string CalendarCookie = "md-cal";
+
     public Project Project { get; private set; } = null!;
+
+    public string View { get; private set; } = ProjectViews.List;
 
     public bool CanManage { get; private set; }
 
@@ -25,13 +59,17 @@ public sealed class ViewModel(AppDbContext db, ProjectService projects, TaskServ
 
     public List<(Section Section, TaskListModel List, QuickAddModel Editor)> Sections { get; } = [];
 
+    public List<BoardColumn> Board { get; } = [];
+
+    public CalendarModel? Calendar { get; private set; }
+
     public TaskListModel? Done { get; private set; }
 
     [BindProperty] public string SectionName { get; set; } = string.Empty;
 
     public string Title => Project.IsInbox ? Text.T("Project.Inbox") : Project.Name;
 
-    public async Task<IActionResult> OnGetAsync(long id, bool done = false)
+    public async Task<IActionResult> OnGetAsync(long id, bool done = false, string? cal = null, string? date = null, string? day = null)
     {
         var project = await projects.FindAsync(UserId, id);
         if (project is null)
@@ -40,6 +78,7 @@ public sealed class ViewModel(AppDbContext db, ProjectService projects, TaskServ
         }
 
         Project = project;
+        View = ProjectViews.Of(project.View);
         QuickAddDefaults(new QuickAddContext(ProjectId: project.Id));
         ShowDone = done;
         CanManage = await projects.CanManageAsync(UserId, project);
@@ -53,14 +92,39 @@ public sealed class ViewModel(AppDbContext db, ProjectService projects, TaskServ
         {
             rows = TaskService.Tree(rows);
         }
-        var keep = new Dictionary<string, string?> { ["id"] = id.ToString(System.Globalization.CultureInfo.InvariantCulture) };
+        var keep = new Dictionary<string, string?> { ["id"] = id.ToString(CultureInfo.InvariantCulture) };
         // the completed tasks are a filter like the others (a chip, reset with them)
         FilterField[] showDone = [new("done", Text.T("Projects.View.Done"), [new("true", Text.T("Projects.View.ShowDone"))], done ? "true" : null)];
         Toolbar = TaskTools.Toolbar("project", "/Projects/View", q, await tasks.LabelChipsAsync(UserId), await all.CountAsync(t => !t.IsCompleted && t.ParentId == null), Filtered ? rows.Count : rows.Count(r => r.Depth == 0), keep, extra: showDone);
 
-        var reorder = !Filtered;
         var sections = await db.Sections.Where(s => s.ProjectId == id).OrderBy(s => s.SortOrder).ThenBy(s => s.Id).AsNoTracking().ToListAsync();
         var qa = Request.Query["qa"].ToString();
+        if (View == ProjectViews.Board)
+        {
+            await BuildBoardAsync(id, rows, sections, qa);
+        }
+        else if (View == ProjectViews.Calendar)
+        {
+            BuildCalendar(rows, cal, date, day);
+        }
+        else
+        {
+            await BuildListAsync(id, rows, sections, qa);
+        }
+
+        if (done)
+        {
+            var finished = await tasks.RowsAsync(all.Where(t => t.IsCompleted), q with { Sort = "completed", Descending = true }, Today, 200);
+            Done = new TaskListModel { Id = "list-done", Rows = finished, Today = Today, ReturnUrl = Here, ShowProject = false, Empty = Text.T("Projects.View.NothingDone") };
+        }
+
+        ViewData["ActiveProject"] = id;
+        return Page();
+    }
+
+    private async Task BuildListAsync(long id, List<TaskRow> rows, List<Section> sections, string qa)
+    {
+        var reorder = !Filtered;
         Loose = new TaskListModel
         {
             Id = "list-loose",
@@ -82,15 +146,89 @@ public sealed class ViewModel(AppDbContext db, ProjectService projects, TaskServ
                     await editors.CreateAsync(editorId, Here, projectId: id, sectionId: s.Id, open: qa == editorId)));
             }
         }
+    }
 
-        if (done)
+    /// <summary>The board: a column for the tasks without a section, then one per section. A card is a task of its own (its sub-tasks are counted on it);
+    /// with a tool in effect every row that matches is a card. The order is the manual one unless the person sorts.</summary>
+    private async Task BuildBoardAsync(long id, List<TaskRow> rows, List<Section> sections, string qa)
+    {
+        var cards = Filtered ? rows : rows.Where(r => r.Depth == 0).ToList();
+        long? Own(TaskRow r) => r.SectionId is { } sid && sections.Any(s => s.Id == sid) ? sid : null;
+        var columns = new List<Section?> { null };
+        columns.AddRange(sections);
+        foreach (var s in columns)
         {
-            var finished = await tasks.RowsAsync(all.Where(t => t.IsCompleted), q with { Sort = "completed", Descending = true }, Today, 200);
-            Done = new TaskListModel { Id = "list-done", Rows = finished, Today = Today, ReturnUrl = Here, ShowProject = false, Empty = Text.T("Projects.View.NothingDone") };
+            var key = s is null ? "loose" : $"s{s.Id}";
+            var editorId = $"qa-{key}";
+            Board.Add(new BoardColumn(s,
+                new TaskListModel
+                {
+                    Id = $"list-{key}", Rows = cards.Where(r => Own(r) == s?.Id).ToList(), Today = Today, ReturnUrl = Here, ShowProject = false,
+                    Board = true, Section = s?.Id,
+                },
+                Filtered ? null : await editors.CreateAsync(editorId, Here, projectId: id, sectionId: s?.Id, open: qa == editorId, addLabel: Text.T("Board.AddCard"))));
+        }
+    }
+
+    private void BuildCalendar(List<TaskRow> rows, string? cal, string? date, string? day)
+    {
+        var mode = ProjectCalendar.ModeOf(cal ?? Request.Cookies[CalendarCookie]);
+        if (cal is not null)
+        {
+            Response.Cookies.Append(CalendarCookie, mode, new CookieOptions { MaxAge = TimeSpan.FromDays(365), HttpOnly = false, SameSite = SameSiteMode.Lax, IsEssential = true, Secure = Request.IsHttps });
         }
 
-        ViewData["ActiveProject"] = id;
-        return Page();
+        var anchor = Dates.ParseIso(date) ?? Today;
+        var days = ProjectCalendar.Days(mode, anchor, Today, rows);
+        var chosen = Dates.ParseIso(day);
+        var selected = chosen is { } c && days.Any(d => d.Date == c) ? c
+            : days.Any(d => d.Date == Today && d.InPeriod) ? Today
+            : days.First(d => d.InPeriod).Date;
+        var (from, to) = ProjectCalendar.Range(mode, anchor);
+        string Url(string? m, DateOnly? at)
+        {
+            var query = Request.Query.Where(kv => kv.Key is not ("cal" or "date" or "day" or "qa"))
+                .Select(kv => $"{Uri.EscapeDataString(kv.Key)}={Uri.EscapeDataString(kv.Value.ToString())}").ToList();
+            query.Add($"cal={m ?? mode}");
+            if (at is { } a)
+            {
+                query.Add($"date={Dates.Iso(a)}");
+            }
+
+            return "/Projects/View?" + string.Join('&', query);
+        }
+
+        Calendar = new CalendarModel
+        {
+            Mode = mode,
+            Anchor = anchor,
+            Title = mode == ProjectCalendar.Week
+                ? (from.Month == to.Month ? Dates.MonthYear(from) : $"{Dates.Short(from)} – {Dates.Short(to)} {to.Year}")
+                : Dates.MonthYear(anchor),
+            Week = ProjectCalendar.WeekNumber(from),
+            Days = days,
+            Undated = rows.Where(r => r.DueDate is null && (Filtered || r.Depth == 0)).ToList(),
+            Selected = selected,
+            Url = Url,
+        };
+    }
+
+    /// <summary>The view of the project, chosen at the top of its page: everyone who sees the project may switch it (it is the project's, as in Todoist).</summary>
+    public async Task<IActionResult> OnPostViewAsync(long id, string? view)
+    {
+        var project = await projects.FindAsync(UserId, id);
+        if (project is null)
+        {
+            return NotFound();
+        }
+
+        if (ProjectViews.IsKnown(view) && project.View != view)
+        {
+            project.View = view!;
+            await db.SaveChangesAsync();
+        }
+
+        return LocalRedirect($"/Projects/View?id={id}");
     }
 
     public async Task<IActionResult> OnPostAddSectionAsync(long id)

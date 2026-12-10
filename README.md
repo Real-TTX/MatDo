@@ -21,6 +21,7 @@ Selbst gehostet: ein App-Container und PostgreSQL. Port **6006**.
 - Datum (mit Kalender, Uhrzeit und Wiederholung), Priorität, Labels und Projekt zusätzlich per Button – dieselben Felder auf der Seite einer Aufgabe; alle Tastenkürzel unter *Einstellungen → Hotkeys*
 - **Eingang**, **Heute** (mit Überfälligem und „Auf heute verschieben“), **Demnächst** (14 Tage, pro Tag ein Editor), **Filter & Suche**, **Labels**, **Erledigt**
 - **Projekte** mit **Abschnitten**, Farben, Favoriten, Archiv; **Unteraufgaben** eingerückt direkt in der Liste (beliebig tief, zum Abhaken und Zuklappen), **Kommentare**, **Fristen**, **Wiederholungen**, Prioritäten **p1–p4**
+- **Ansicht pro Projekt:** **Liste**, **Kanban** oder **Kalender**, oben auf der Projektseite umgeschaltet und mit dem Projekt gemerkt (auf jedem Gerät, in ThixDo und MatDo fürs iPhone gleich). **Kanban:** eine Spalte pro Abschnitt plus „Ohne Abschnitt“, Karten mit Datum, Priorität und Labels; eine Karte in eine andere Spalte ziehen = anderer Abschnitt, innerhalb der Spalte = Reihenfolge (auch mit der Tastatur); neue Aufgabe direkt in der Spalte, neue Spalte = neuer Abschnitt. **Kalender:** Monat oder Woche nach Fälligkeit, Wiederholungen eingeblendet; eine Aufgabe auf einen Tag ziehen verschiebt ihr Datum (Uhrzeit und Wiederholung bleiben), auf „Ohne Datum“ nimmt es ihr; ein Tag angetippt legt eine Aufgabe an diesem Tag an. Auf dem Smartphone ist der Monat kompakt mit Punkten, der gewählte Tag steht darunter
 - Abhaken ohne Neuladen; eine wiederkehrende Aufgabe springt auf den nächsten Termin; **Drag & Drop** für die Reihenfolge; auf dem Smartphone **Wischen** (rechts: erledigt, links: morgen / löschen) und **langes Drücken** für das Menü
 - **Live:** eine diktierte Aufgabe oder eine Änderung auf einem anderen Gerät erscheint sofort im offenen Fenster; kommt die App aus dem Hintergrund zurück, lädt sie nur neu, wenn sich etwas geändert hat
 - **Ruhige Listen:** eine Liste steht schon im ersten Bild fertig da (kein Aufblitzen der Wisch-Knöpfe, Projektfarben und Statusleiste sofort richtig), zwischen den Ansichten blendet der Inhalt weich über, abgehakte Aufgaben gleiten heraus
@@ -67,6 +68,14 @@ Die **Schlüsselwörter** legt jede Person unter *Einstellungen → Schlüsselw�
 |---|---|
 | ![Projekt](docs/images/project-light.png) | ![Aufgabe](docs/images/task-light.png) |
 
+| Projekt als Kanban | Projekt als Kalender |
+|---|---|
+| ![Kanban: Spalten = Abschnitte](docs/images/board-light.png) | ![Kalender: Monat mit Wiederholungen](docs/images/calendar-light.png) |
+
+| Kanban, dunkel | Kalenderwoche, dunkel |
+|---|---|
+| ![Kanban, dunkel](docs/images/board-dark.png) | ![Kalenderwoche, dunkel](docs/images/calendar-dark.png) |
+
 | Schlüsselwörter mit „Ausprobieren“ | Webhook mit Anleitung |
 |---|---|
 | ![Schlüsselwörter](docs/images/keywords-light.png) | ![Webhook](docs/images/webhook-light.png) |
@@ -82,6 +91,7 @@ Die **Schlüsselwörter** legt jede Person unter *Einstellungen → Schlüsselw�
 | Smartphone | | | |
 |---|---|---|---|
 | ![Heute auf dem Smartphone](docs/images/today-phone.png) | ![Projekt auf dem Smartphone](docs/images/project-phone.png) | ![Aufgabe auf dem Smartphone](docs/images/task-phone.png) | ![Offline: Aufgaben notieren](docs/images/offline-phone.png) |
+| ![Kanban auf dem Smartphone](docs/images/board-phone.png) | ![Kalender auf dem Smartphone: der gewählte Tag unter dem Monat](docs/images/calendar-phone.png) | ![Kalenderwoche auf dem Smartphone](docs/images/calendar-week-phone.png) | |
 
 ## Starten
 

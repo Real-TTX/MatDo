@@ -17,7 +17,7 @@ public sealed record ApiOutcome(long Id, ApiFailure? Failure = null, bool Create
 /// <see cref="ProjectService"/>), the soft delete, the audit columns, and the open windows are told (<see cref="LiveService.TasksChangedAsync"/>; the apps hear
 /// it from <see cref="AppDbContext"/>). Whatever the person may not see is "not found"; a value that does not fit answers the field it is about.
 /// </summary>
-public sealed class AppEditService(AppDbContext db, ProjectService projects, TaskService tasks, QuickAddService quick, LiveService live)
+public sealed partial class AppEditService(AppDbContext db, ProjectService projects, TaskService tasks, QuickAddService quick, LiveService live)
 {
     /// <summary>The source of a task made by a client: the phone app is <c>Mobile</c>, everything else <c>App</c>.</summary>
     public static TaskSource SourceOf(string? client) => AppDeviceService.IsIos(client) ? TaskSource.Mobile : TaskSource.App;
@@ -416,7 +416,18 @@ public sealed class AppEditService(AppDbContext db, ProjectService projects, Tas
         {
             if (await ManagedAsync(userId, id) is not { } project)
             {
-                return ApiOutcome.Fail(await projects.FindAsync(userId, id) is null ? ApiFailure.NotFound() : ApiFailure.Forbidden());
+                // the view alone is changed by everyone who sees the project (as on its page); everything else needs the right to manage it
+                if (await projects.FindAsync(userId, id) is not { } seen)
+                {
+                    return ApiOutcome.Fail(ApiFailure.NotFound());
+                }
+
+                if (ManageFields.Any(body.Has) || !body.Has("view"))
+                {
+                    return ApiOutcome.Fail(ApiFailure.Forbidden());
+                }
+
+                project = seen;
             }
 
             if (await ApplyAsync(userId, project, body, isNew: false) is { } failure)
@@ -988,8 +999,26 @@ public sealed class AppEditService(AppDbContext db, ProjectService projects, Tas
             project.IsArchived = archived;
         }
 
+        if (body.Has("view"))
+        {
+            // list, board or calendar; a newer client's view (a short name) is kept and shown here as the list; null = the list
+            var view = body.Text("view")?.Trim().ToLowerInvariant();
+            if (view is not null && !ViewName().IsMatch(view))
+            {
+                throw new ApiBodyException("view");
+            }
+
+            project.View = view ?? ProjectViews.List;
+        }
+
         return null;
     }
+
+    /// <summary>The fields of a project that need the right to manage it (<see cref="PatchProjectAsync"/>); <c>view</c> does not.</summary>
+    private static readonly string[] ManageFields = ["name", "color", "parentId", "teamId", "isFavorite", "isArchived", "sortOrder"];
+
+    [System.Text.RegularExpressions.GeneratedRegex("^[a-z][a-z0-9-]{0,15}$")]
+    private static partial System.Text.RegularExpressions.Regex ViewName();
 
     /// <summary>The fields of a label from the body: name (one word, unique for the person), colour, favourite.</summary>
     private async Task<ApiFailure?> ApplyAsync(long userId, Label label, ApiBody body, bool isNew)

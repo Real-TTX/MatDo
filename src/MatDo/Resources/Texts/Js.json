@@ -54,5 +54,10 @@
   "Js.Push.Ios": { "en": "On an iPhone or iPad: tap Share → Add to Home Screen, open MatDo from the home screen and turn notifications on there.", "de": "Auf iPhone und iPad: Teilen → Zum Home-Bildschirm, MatDo vom Home-Bildschirm öffnen und dort Benachrichtigungen einschalten." },
   "Js.Push.Failed": { "en": "That did not work. Try again.", "de": "Das hat nicht geklappt. Versuch es noch einmal." },
   "Js.Push.Sent": { "en": "Test sent to {0} device(s).", "de": "Test an {0} Gerät(e) gesendet." },
-  "Js.Live.Webhook": { "en": "“{0}” came in", "de": "„{0}“ ist angekommen" }
+  "Js.Live.Webhook": { "en": "“{0}” came in", "de": "„{0}“ ist angekommen" },
+  "Js.Board.Moved": { "en": "“{0}” moved", "de": "„{0}“ verschoben" },
+  "Js.Board.Picked": { "en": "“{0}” picked up. Arrow keys move it, Space puts it down, Escape takes it back.", "de": "„{0}“ aufgenommen. Pfeiltasten bewegen, Leertaste legt ab, Esc nimmt zurück." },
+  "Js.Board.Where": { "en": "{0}, place {1}", "de": "{0}, Platz {1}" },
+  "Js.Board.Cancelled": { "en": "Not moved", "de": "Nicht verschoben" },
+  "Js.Board.Failed": { "en": "The card could not be moved.", "de": "Die Karte konnte nicht verschoben werden." }
 }

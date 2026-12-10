@@ -1,0 +1,152 @@
+using System.Net;
+using System.Text;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using MatDo.Data;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace MatDo.Tests.Platform;
+
+/// <summary>
+/// The view of a project (list, board, calendar) on a real database: the field <c>view</c> of the API for apps (every member may switch it, a newer client's
+/// view survives), the switch and the board and calendar of the page, and a card moved into another column (<c>/api/app/tasks/{id}/move</c>).
+/// </summary>
+public sealed class ProjectViewTests(MatDoFactory site) : IClassFixture<MatDoFactory>
+{
+    private readonly AppKit kit = new(site);
+
+    private static string P(string path) => AppKit.Prefix + path;
+
+    private static async Task<JsonNode> OkAsync(HttpResponseMessage response, HttpStatusCode status = HttpStatusCode.OK)
+    {
+        var text = await response.Content.ReadAsStringAsync();
+        Assert.True(response.StatusCode == status, $"{(int)response.StatusCode}: {text}");
+        return JsonNode.Parse(text)!;
+    }
+
+    private async Task<(HttpClient Api, Browser Browser)> PersonAsync(string email, string name)
+    {
+        var (_, browser) = await kit.PersonAsync(email, name);
+        return (kit.Client(await kit.TokenAsync(browser, "thixdo", name.ToUpperInvariant() + "-PC")), browser);
+    }
+
+    private static Task<HttpResponseMessage> PostAppAsync(Browser browser, string path, object body)
+    {
+        var request = new HttpRequestMessage(HttpMethod.Post, path) { Content = new StringContent(JsonSerializer.Serialize(body), Encoding.UTF8, "application/json") };
+        request.Headers.Add("X-MatDo-Request", "1");
+        return browser.SendAsync(request);
+    }
+
+    [DbFact]
+    public async Task The_view_is_a_field_of_the_project_that_every_member_may_switch()
+    {
+        var (anna, _) = await PersonAsync("v-anna1@example.com", "Anna");
+        var (ben, _) = await PersonAsync("v-ben1@example.com", "Ben");
+        var project = await OkAsync(await anna.PostJsonAsync(P("projects"), new { name = "Umzug" }), HttpStatusCode.Created);
+        var pid = (string)project["id"]!;
+        Assert.Equal("list", (string)project["view"]!);
+
+        var board = await OkAsync(await anna.PatchJsonAsync(P($"projects/{pid}"), new { view = "board" }));
+        Assert.Equal("board", (string)board["view"]!);
+        Assert.Equal("Umzug", (string)board["name"]!);
+        var feed = await OkAsync(await anna.GetAsync(P("changes")));
+        Assert.Equal("board", (string)feed["projects"]!.AsArray().Single(p => (string)p!["id"]! == pid)!["view"]!);
+
+        var bad = await anna.PatchJsonAsync(P($"projects/{pid}"), new { view = "Kanban!" });
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, bad.StatusCode);
+        Assert.Equal("view", (string)(await AppKit.ReadAsync(bad))["field"]!);
+
+        // a newer client's view is kept (and the page shows the list); null is the list
+        Assert.Equal("timeline", (string)(await OkAsync(await anna.PatchJsonAsync(P($"projects/{pid}"), new { view = "timeline" })))["view"]!);
+        Assert.Equal("list", (string)(await OkAsync(await anna.PatchJsonAsync(P($"projects/{pid}"), new { view = (string?)null })))["view"]!);
+        var made = await OkAsync(await anna.PostJsonAsync(P("projects"), new { name = "Kalender gleich", view = "calendar" }), HttpStatusCode.Created);
+        Assert.Equal("calendar", (string)made["view"]!);
+
+        // a team project: a member who may not manage it switches the view, but nothing else
+        var team = await OkAsync(await anna.PostJsonAsync(P("teams"), new { name = "Familie" }), HttpStatusCode.Created);
+        await OkAsync(await anna.PostJsonAsync(P($"teams/{(string)team["id"]!}/members"), new { email = "v-ben1@example.com" }), HttpStatusCode.Created);
+        var shared = await OkAsync(await anna.PostJsonAsync(P("projects"), new { name = "Haushalt", teamId = (string)team["id"]! }), HttpStatusCode.Created);
+        var sid = (string)shared["id"]!;
+        Assert.Equal("calendar", (string)(await OkAsync(await ben.PatchJsonAsync(P($"projects/{sid}"), new { view = "calendar" })))["view"]!);
+        Assert.Equal(HttpStatusCode.Forbidden, (await ben.PatchJsonAsync(P($"projects/{sid}"), new { view = "board", name = "Meins" })).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await ben.PatchJsonAsync(P($"projects/{sid}"), new { isFavorite = true })).StatusCode);
+        Assert.Equal("calendar", (string)(await OkAsync(await anna.GetAsync(P("changes"))))["projects"]!.AsArray().Single(p => (string)p!["id"]! == sid)!["view"]!);
+    }
+
+    [DbFact]
+    public async Task The_page_switches_the_view_and_draws_the_board_and_the_calendar()
+    {
+        var (api, browser) = await PersonAsync("v-anna2@example.com", "Anna");
+        var project = await OkAsync(await api.PostJsonAsync(P("projects"), new { name = "Garten", sections = new[] { "Frühling", "Sommer" } }), HttpStatusCode.Created);
+        var pid = (string)project["id"]!;
+        var spring = (string)project["sections"]![0]!["id"]!;
+        var today = DateOnly.FromDateTime(DateTime.UtcNow);
+        await OkAsync(await api.PostJsonAsync(P("tasks"), new { content = "Beet umgraben", projectId = pid, sectionId = spring, priority = 1 }), HttpStatusCode.Created);
+        await OkAsync(await api.PostJsonAsync(P("tasks"), new { content = "Rasen mähen", projectId = pid, dueDate = today.ToString("yyyy-MM-dd"), recurrence = "d:1" }), HttpStatusCode.Created);
+        await OkAsync(await api.PostJsonAsync(P("tasks"), new { content = "Samen kaufen", projectId = pid }), HttpStatusCode.Created);
+
+        var list = await browser.GetAsync($"/Projects/View?id={pid}");
+        var html = await list.Content.ReadAsStringAsync();
+        Assert.Contains("md-viewswitch", html);
+        Assert.DoesNotContain("data-board", html);
+
+        var switched = await browser.PostAsync($"/Projects/View?id={pid}&handler=View", new Dictionary<string, string>
+        {
+            ["__RequestVerificationToken"] = Browser.Antiforgery(html),
+            ["view"] = "board",
+        });
+        Assert.Equal(HttpStatusCode.Redirect, switched.StatusCode);
+        var boardHtml = await (await browser.GetAsync($"/Projects/View?id={pid}")).Content.ReadAsStringAsync();
+        Assert.Contains("data-board", boardHtml);
+        Assert.Equal(3, System.Text.RegularExpressions.Regex.Matches(boardHtml, "data-board-col").Count);
+        Assert.Contains("data-drag-task=\"board\"", boardHtml);
+        Assert.Contains(">P1<", boardHtml.Replace("</svg>", string.Empty));
+        Assert.DoesNotContain("data-drag-task=\"\"", boardHtml);
+
+        // an unknown view is refused by the page, the project stays as it was
+        await browser.PostAsync($"/Projects/View?id={pid}&handler=View", new Dictionary<string, string> { ["__RequestVerificationToken"] = Browser.Antiforgery(boardHtml), ["view"] = "gantt" });
+        Assert.Equal("board", (string)(await OkAsync(await api.GetAsync(P("changes"))))["projects"]!.AsArray().Single(p => (string)p!["id"]! == pid)!["view"]!);
+
+        await api.PatchJsonAsync(P($"projects/{pid}"), new { view = "calendar" });
+        var calHtml = await (await browser.GetAsync($"/Projects/View?id={pid}&cal=week")).Content.ReadAsStringAsync();
+        Assert.Contains("md-cal--week", calHtml);
+        Assert.Equal(7, System.Text.RegularExpressions.Regex.Matches(calHtml, "data-cal-day=").Count);
+        Assert.Contains("is-occurrence", calHtml);            // the daily task on the other days of the week
+        Assert.Contains("Samen kaufen", calHtml);             // without a date: the strip
+        var month = await (await browser.GetAsync($"/Projects/View?id={pid}&cal=month&date=2027-02-10")).Content.ReadAsStringAsync();
+        Assert.Contains("md-cal--month", month);
+        Assert.Equal(28, System.Text.RegularExpressions.Regex.Matches(month, "data-cal-list=").Count); // February 2027: a list per day of the month for the phone
+    }
+
+    [DbFact]
+    public async Task A_card_moved_into_another_column_changes_its_section_with_its_sub_tasks_and_the_order()
+    {
+        var (api, browser) = await PersonAsync("v-anna3@example.com", "Anna");
+        var project = await OkAsync(await api.PostJsonAsync(P("projects"), new { name = "Küche", sections = new[] { "Offen", "Fertig" } }), HttpStatusCode.Created);
+        var pid = (string)project["id"]!;
+        var open = long.Parse((string)project["sections"]![0]!["id"]!);
+        var done = long.Parse((string)project["sections"]![1]!["id"]!);
+        var a = long.Parse((string)(await OkAsync(await api.PostJsonAsync(P("tasks"), new { content = "Fliesen", projectId = pid, sectionId = open.ToString() }), HttpStatusCode.Created))["id"]!);
+        var a1 = long.Parse((string)(await OkAsync(await api.PostJsonAsync(P("tasks"), new { content = "Fugen", parentId = a.ToString() }), HttpStatusCode.Created))["id"]!);
+        var b = long.Parse((string)(await OkAsync(await api.PostJsonAsync(P("tasks"), new { content = "Spüle", projectId = pid, sectionId = done.ToString() }), HttpStatusCode.Created))["id"]!);
+
+        Assert.Equal(HttpStatusCode.OK, (await PostAppAsync(browser, $"/api/app/tasks/{a}/move", new { sectionId = done, ids = new[] { a, b } })).StatusCode);
+        var tasks = await kit.WithAsync(s => s.GetRequiredService<AppDbContext>().Tasks.AsNoTracking().Where(t => t.Id == a || t.Id == a1 || t.Id == b).ToDictionaryAsync(t => t.Id));
+        Assert.Equal(done, tasks[a].SectionId);
+        Assert.Equal(done, tasks[a1].SectionId);
+        Assert.True(tasks[a].SortOrder < tasks[b].SortOrder);
+
+        // a sub-task moved on its own is a card of its own; no section = the column without one
+        Assert.Equal(HttpStatusCode.OK, (await PostAppAsync(browser, $"/api/app/tasks/{a1}/move", new { sectionId = (long?)null, ids = new[] { a1 } })).StatusCode);
+        var sub = await kit.WithAsync(s => s.GetRequiredService<AppDbContext>().Tasks.AsNoTracking().SingleAsync(t => t.Id == a1));
+        Assert.Null(sub.SectionId);
+        Assert.Null(sub.ParentId);
+
+        // a section of another project, or a task another person has, is not found
+        var other = await OkAsync(await api.PostJsonAsync(P("projects"), new { name = "Bad", sections = new[] { "X" } }), HttpStatusCode.Created);
+        Assert.Equal(HttpStatusCode.NotFound, (await PostAppAsync(browser, $"/api/app/tasks/{a}/move", new { sectionId = long.Parse((string)other["sections"]![0]!["id"]!) })).StatusCode);
+        var (_, ben) = await PersonAsync("v-ben3@example.com", "Ben");
+        Assert.Equal(HttpStatusCode.NotFound, (await PostAppAsync(ben, $"/api/app/tasks/{a}/move", new { sectionId = open })).StatusCode);
+    }
+}

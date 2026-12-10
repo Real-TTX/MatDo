@@ -218,6 +218,27 @@ public sealed class Project : SoftEntity
     public bool IsArchived { get; set; }
 
     public int SortOrder { get; set; }
+
+    /// <summary>How the project is shown: <see cref="ProjectViews.List"/> (the default), <see cref="ProjectViews.Board"/> or <see cref="ProjectViews.Calendar"/> –
+    /// a property of the project, as in Todoist: every device and every member of its team sees the same view (ThixDo docs/FORMAT.md, field <c>view</c>).</summary>
+    public string View { get; set; } = ProjectViews.List;
+}
+
+/// <summary>The views of a project (<c>Project.View</c>, the field <c>view</c> of ThixDo's format).</summary>
+public static class ProjectViews
+{
+    public const string List = "list";
+
+    public const string Board = "board";
+
+    public const string Calendar = "calendar";
+
+    public static readonly IReadOnlyList<string> All = [List, Board, Calendar];
+
+    /// <summary>The view a stored or sent value means: one of <see cref="All"/>; anything else (a newer client's view) is shown as the list.</summary>
+    public static string Of(string? value) => value is Board or Calendar ? value : List;
+
+    public static bool IsKnown(string? value) => value is List or Board or Calendar;
 }
 
 public sealed class Section : SoftEntity

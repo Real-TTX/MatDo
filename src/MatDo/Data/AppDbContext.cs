@@ -112,6 +112,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options, Current
             e.HasOne<Project>().WithMany().HasForeignKey(x => x.ParentId).OnDelete(DeleteBehavior.Restrict);
             e.Property(x => x.Name).HasMaxLength(120);
             e.Property(x => x.Color).HasMaxLength(7);
+            e.Property(x => x.View).HasMaxLength(16).HasDefaultValue(ProjectViews.List);
             e.HasQueryFilter(x => x.UpdateState != SoftEntity.Deleted);
         });
 

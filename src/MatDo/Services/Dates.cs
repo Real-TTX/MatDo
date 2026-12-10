@@ -79,6 +79,12 @@ public static class Dates
         => (De ? $"{Weekdays[(int)date.DayOfWeek]}, {date.Day}. {Months[date.Month - 1]}" : $"{Weekdays[(int)date.DayOfWeek]}, {date.Day} {Months[date.Month - 1]}")
            + (withYear ? $" {date.Year}" : string.Empty);
 
+    /// <summary>"December 2026" / "Dezember 2026" (the title of a month of the calendar).</summary>
+    public static string MonthYear(DateOnly date) => $"{Months[date.Month - 1]} {date.Year}";
+
+    /// <summary>"Mon" / "Mo." (the head of a column of the calendar).</summary>
+    public static string WeekdayShort(DateOnly date) => WeekdaysShort[(int)date.DayOfWeek];
+
     /// <summary>"Mon 20 Oct" / "Mo. 20. Okt."</summary>
     public static string Short(DateOnly date) => $"{WeekdaysShort[(int)date.DayOfWeek]} {DayMonth(date)}";
 

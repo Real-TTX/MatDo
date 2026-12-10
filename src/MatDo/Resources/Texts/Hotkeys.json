@@ -10,5 +10,10 @@
   "Hotkeys.Close": { "en": "Close the open panel, then the quick add", "de": "Offenes Auswahlfeld schließen, dann die Schnelleingabe" },
   "Hotkeys.MenuKey": { "en": "Menu key", "de": "Menütaste" },
   "Hotkeys.TaskMenu": { "en": "Menu of the focused task", "de": "Menü der markierten Aufgabe" },
-  "Hotkeys.CloseMenu": { "en": "Close the menu", "de": "Menü schließen" }
+  "Hotkeys.CloseMenu": { "en": "Close the menu", "de": "Menü schließen" },
+  "Hotkeys.OnBoard": { "en": "On a board (on the handle of a card)", "de": "Im Kanban (auf dem Griff einer Karte)" },
+  "Hotkeys.PickUp": { "en": "Pick up the card, put it down", "de": "Karte aufnehmen, ablegen" },
+  "Hotkeys.MoveCard": { "en": "Move it (left and right: another column)", "de": "Bewegen (links und rechts: andere Spalte)" },
+  "Hotkeys.PutBack": { "en": "Take it back", "de": "Zurücknehmen" },
+  "Hotkeys.Space": { "en": "Space", "de": "Leertaste" }
 }

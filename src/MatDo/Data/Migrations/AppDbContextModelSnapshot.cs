@@ -246,6 +246,13 @@ namespace MatDo.Data.Migrations
                     b.Property<long?>("UpdateUserId")
                         .HasColumnType("bigint");
 
+                    b.Property<string>("View")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasDefaultValue("list");
+
                     b.HasKey("Id");
 
                     b.HasIndex("ParentId");
