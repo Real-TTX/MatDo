@@ -14,6 +14,14 @@ Selbst gehostet: ein App-Container und PostgreSQL. Port **6006**.
 
 ---
 
+## Varianten
+
+| | Repo |
+|---|---|
+| Web (Server, PWA) | **MatDo** (dieses Repo) |
+| Desktop (Windows, macOS) | [MatDoDesktop](https://github.com/Real-TTX/MatDoDesktop) |
+| iOS, später Android | [MatDoMobile](https://github.com/Real-TTX/MatDoMobile) (`ios/`, `android/`; gemeinsames Swift-Paket [MatKit](https://github.com/Real-TTX/MatKit)) |
+
 ## Auf einen Blick
 
 **Aufgaben wie in Todoist**
