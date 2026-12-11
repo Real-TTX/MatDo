@@ -28,6 +28,9 @@ public static class AppApi
 
     public sealed record PriorityBody(int Priority);
 
+    /// <summary>A task dragged onto a project of the menu (or its inbox).</summary>
+    public sealed record ProjectBody(long ProjectId);
+
     public sealed record CaptureBody(string? Text);
 
     /// <summary>The quick add as JSON: the fields of its form (Pages/Shared/_QuickAdd.cshtml).</summary>
@@ -262,6 +265,18 @@ public static class AppApi
             }
 
             return Results.Json(new { ok = true });
+        });
+
+        // a task dragged onto a project or the inbox of the menu (drag.js): into that project, its sub-tasks along
+        changes.MapPost("/tasks/{id:long}/project", async (long id, ProjectBody body, CurrentUser me, TaskService tasks, ProjectService projects) =>
+        {
+            var project = await projects.FindAsync(me.RequiredId, body.ProjectId);
+            if (project is null || !await tasks.MoveToProjectAsync(me.RequiredId, id, project))
+            {
+                return Results.NotFound();
+            }
+
+            return Results.Json(new { projectId = project.Id, project = project.IsInbox ? MatDo.Localization.Text.T("Project.Inbox") : project.Name });
         });
 
         changes.MapPost("/tasks/reorder", async (ReorderBody body, HttpContext http, CurrentUser me, TaskService tasks) =>

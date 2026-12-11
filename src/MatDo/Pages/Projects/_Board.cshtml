@@ -11,7 +11,7 @@
     @foreach (var col in Model.Board)
     {
         var name = col.Section?.Name ?? L["Board.NoSection"].Value;
-        <section class="md-board__col" aria-labelledby="h-@col.List.Id" data-board-col>
+        <section class="md-board__col" aria-labelledby="h-@col.List.Id" data-board-col data-drop-name="@name">
             <div class="md-board__head">
                 <h2 class="md-board__title" id="h-@col.List.Id">@name <span class="md-group__count" data-board-count>@col.List.Rows.Count</span></h2>
                 @if (col.Section is { } sec)

@@ -30,6 +30,7 @@ Selbst gehostet: ein App-Container und PostgreSQL. Port **6006**.
 - **Eingang**, **Heute** (mit Überfälligem und „Auf heute verschieben“), **Demnächst** (14 Tage, pro Tag ein Editor), **Filter & Suche**, **Labels**, **Erledigt**
 - **Projekte** mit **Abschnitten**, Farben, Favoriten, Archiv; **Unteraufgaben** eingerückt direkt in der Liste (beliebig tief, zum Abhaken und Zuklappen), **Kommentare**, **Fristen**, **Wiederholungen**, Prioritäten **p1–p4**
 - **Ansicht pro Projekt:** **Liste**, **Kanban** oder **Kalender**, oben auf der Projektseite umgeschaltet und mit dem Projekt gemerkt (auf jedem Gerät, in ThixDo und MatDo fürs iPhone gleich). **Kanban:** eine Spalte pro Abschnitt plus „Ohne Abschnitt“, Karten mit Datum, Priorität und Labels; eine Karte in eine andere Spalte ziehen = anderer Abschnitt, innerhalb der Spalte = Reihenfolge (auch mit der Tastatur); neue Aufgabe direkt in der Spalte, neue Spalte = neuer Abschnitt. **Kalender:** Monat oder Woche nach Fälligkeit, Wiederholungen eingeblendet; eine Aufgabe auf einen Tag ziehen verschiebt ihr Datum (Uhrzeit und Wiederholung bleiben), auf „Ohne Datum“ nimmt es ihr; ein Tag angetippt legt eine Aufgabe an diesem Tag an. Auf dem Smartphone ist der Monat kompakt mit Punkten, der gewählte Tag steht darunter
+- **Ziehen:** eine Aufgabe „in der Hand“ – eine gerade Karte folgt dem Zeiger und nennt das Ziel (→ Planung, → Morgen, → Arbeit), der alte Platz bleibt blass, eine Linie zeigt den neuen Platz, Esc legt sie zurück. Mit der Maus an jeder Zeile, mit dem Finger am Griff. Ziele: im Menü **Eingang** oder ein **Projekt** (Unteraufgaben ziehen mit) und **Heute**; in der Liste ein anderer **Abschnitt**, in „Demnächst“ ein anderer **Tag**, innerhalb der eigenen Gruppe die **Reihenfolge**
 - Abhaken ohne Neuladen; eine wiederkehrende Aufgabe springt auf den nächsten Termin; **Drag & Drop** für die Reihenfolge; auf dem Smartphone **Wischen** (rechts: erledigt, links: morgen / löschen) und **langes Drücken** für das Menü
 - **Live:** eine diktierte Aufgabe oder eine Änderung auf einem anderen Gerät erscheint sofort im offenen Fenster; kommt die App aus dem Hintergrund zurück, lädt sie nur neu, wenn sich etwas geändert hat
 - **Ruhige Listen:** eine Liste steht schon im ersten Bild fertig da (kein Aufblitzen der Wisch-Knöpfe, Projektfarben und Statusleiste sofort richtig), zwischen den Ansichten blendet der Inhalt weich über, abgehakte Aufgaben gleiten heraus
@@ -83,6 +84,10 @@ Die **Schlüsselwörter** legt jede Person unter *Einstellungen → Schlüsselw�
 | Kanban, dunkel | Kalenderwoche, dunkel |
 |---|---|
 | ![Kanban, dunkel](docs/images/board-dark.png) | ![Kalenderwoche, dunkel](docs/images/calendar-dark.png) |
+
+| Aufgabe in der Hand: in einen Abschnitt | … auf ein Projekt im Menü, dunkel |
+|---|---|
+| ![Eine Aufgabe wird in den Abschnitt Planung gezogen](docs/images/drag-light.png) | ![Eine Aufgabe wird auf das Projekt Privat gezogen](docs/images/drag-menu-dark.png) |
 
 | Schlüsselwörter mit „Ausprobieren“ | Webhook mit Anleitung |
 |---|---|

@@ -521,6 +521,61 @@ public sealed class TaskService(AppDbContext db, ProjectService projects)
         return true;
     }
 
+    /// <summary>
+    /// A task into another project (dragged onto a project or the inbox of the menu): it leaves its section and its parent, its sub-tasks go along (any depth,
+    /// without a section), it comes last in the new project; the assignee and the people of its rotation stay only when they are in the new project's team.
+    /// False when the person does not see the task.
+    /// </summary>
+    public async Task<bool> MoveToProjectAsync(long userId, long id, Project project)
+    {
+        var task = await Visible(userId).FirstOrDefaultAsync(t => t.Id == id);
+        if (task is null)
+        {
+            return false;
+        }
+
+        if (task.ProjectId == project.Id && task.ParentId is null)
+        {
+            return true;
+        }
+
+        task.ParentId = null;
+        await MoveToProjectAsync(task, project, keepSection: false);
+        await db.SaveChangesAsync();
+        return true;
+    }
+
+    /// <summary>Moves a task (and its sub-tasks, to any depth) to another project without saving; the section goes (unless kept), the assignee too when they are not in its team.</summary>
+    public async Task MoveToProjectAsync(TaskItem task, Project project, bool keepSection)
+    {
+        task.ProjectId = project.Id;
+        if (!keepSection)
+        {
+            task.SectionId = null;
+        }
+
+        task.SortOrder = await NextSortOrderAsync(project.Id);
+        var members = project.TeamId is { } team ? await db.TeamMembers.Where(m => m.TeamId == team).Select(m => m.UserId).ToListAsync() : [];
+        var descendants = await DescendantsAsync(task.Id);
+        foreach (var t in descendants.Append(task))
+        {
+            t.ProjectId = project.Id;
+            if (t != task)
+            {
+                t.SectionId = null;
+            }
+
+            if (t.AssigneeId is { } a && !members.Contains(a))
+            {
+                t.AssigneeId = null;
+            }
+        }
+
+        // the rotation ("Putzplan") keeps only people of the new team
+        var moved = descendants.Select(t => t.Id).Append(task.Id).ToList();
+        db.TaskRotations.RemoveRange(await db.TaskRotations.Where(r => moved.Contains(r.TaskId) && !members.Contains(r.UserId)).ToListAsync());
+    }
+
     /// <summary>The order of the tasks of a list after drag and drop: the ids in their new order (only the visible ones are touched).</summary>
     public async Task ReorderAsync(long userId, IReadOnlyList<long> ids)
     {

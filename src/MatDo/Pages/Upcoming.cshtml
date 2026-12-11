@@ -40,7 +40,7 @@
 
     @foreach (var (day, list, editor) in Model.Groups)
     {
-        <section class="md-group" aria-labelledby="h-@list.Id">
+        <section class="md-group" aria-labelledby="h-@list.Id" data-drop-group data-group-day="@Dates.Iso(day)" data-drop-name="@Dates.Relative(day, Model.Today)">
             <div class="md-group__head">
                 <h2 class="md-group__title @(day == Model.Today ? "md-due--today" : "")" id="h-@list.Id">
                     @Dates.Short(day) · @(day == Model.Today ? L["Common.Date.Today"].Value : day == Model.Today.AddDays(1) ? L["Common.Date.Tomorrow"].Value : Dates.WeekdayName(day.DayOfWeek))

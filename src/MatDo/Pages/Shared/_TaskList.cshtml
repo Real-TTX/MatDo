@@ -6,6 +6,7 @@
     sub-tasks, comments, labels, the person it is given to), the project at the right, and the handle for drag and drop when the list is in manual order.
     In a tree (TaskService.Tree) a sub-task stands indented under its task (data-depth, data-parent) and a task with sub-tasks has the button that folds them.
     A column of a board (Model.Board) has cards: no swipes, always the handle (board.js drags them between the columns), the priority written out.
+    Every open row can be dragged (data-drag-task, drag.js: onto the menu, another section or day, its place): data-project, data-due and data-subtasks tell it the task.
 *@
 @if (Model.Rows.Count == 0 && !Model.Board)
 {
@@ -20,7 +21,7 @@ else
         @foreach (var t in Model.Rows)
         {
             var desc = t.Description?.Split('\n', 2)[0].Trim();
-            <li class="mat-item mat-item--top md-task @(t.IsCompleted ? "is-done" : Model.Board ? "md-card" : "mat-item--sliding")" data-item-key="@(t.CompletionId ?? t.Id)" data-task="@t.Id" data-priority="@t.Priority" data-depth="@t.Depth" data-parent="@(t.Depth > 0 ? t.ParentId : null)" @Html.Raw(Model.Board && !t.IsCompleted ? "data-drag-task=\"board\"" : "")>
+            <li class="mat-item mat-item--top md-task @(t.IsCompleted ? "is-done" : Model.Board ? "md-card" : "mat-item--sliding")" data-item-key="@(t.CompletionId ?? t.Id)" data-task="@t.Id" data-priority="@t.Priority" data-depth="@t.Depth" data-parent="@(t.Depth > 0 ? t.ParentId : null)" data-project="@t.ProjectId" data-due="@(t.DueDate is { } dd ? Dates.Iso(dd) : null)" data-subtasks="@t.SubTasks" @Html.Raw(t.IsCompleted || t.Locked ? "" : Model.Board ? "data-drag-task=\"board\"" : "data-drag-task=\"list\"")>
                 <div class="mat-item__row">
                 @if (!t.IsCompleted && !Model.Board)
                 {

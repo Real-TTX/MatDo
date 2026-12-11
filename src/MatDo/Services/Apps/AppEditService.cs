@@ -211,7 +211,7 @@ public sealed partial class AppEditService(AppDbContext db, ProjectService proje
                         if (parent.ProjectId != task.ProjectId)
                         {
                             project = (await projects.FindAsync(userId, parent.ProjectId))!;
-                            await MoveAsync(task, project, keepSection: true);
+                            await tasks.MoveToProjectAsync(task, project, keepSection: true);
                         }
                     }
                 }
@@ -233,7 +233,7 @@ public sealed partial class AppEditService(AppDbContext db, ProjectService proje
                     }
 
                     project = target;
-                    await MoveAsync(task, project, keepSection: false);
+                    await tasks.MoveToProjectAsync(task, project, keepSection: false);
                     task.ParentId = null;
                 }
             }
@@ -657,36 +657,6 @@ public sealed partial class AppEditService(AppDbContext db, ProjectService proje
         return found.UpdateState == SoftEntity.Deleted || !await tasks.Visible(userId).AnyAsync(t => t.Id == found.Id)
             ? ApiOutcome.Fail(ApiFailure.NotFound())
             : new ApiOutcome(found.Id, Created: false);
-    }
-
-    /// <summary>Moves a task (and its sub-tasks, to any depth) to another project; the section goes, the assignee too when they are not in its team.</summary>
-    private async Task MoveAsync(TaskItem task, Project project, bool keepSection)
-    {
-        task.ProjectId = project.Id;
-        if (!keepSection)
-        {
-            task.SectionId = null;
-        }
-
-        task.SortOrder = await tasks.NextSortOrderAsync(project.Id);
-        var members = project.TeamId is { } team ? await db.TeamMembers.Where(m => m.TeamId == team).Select(m => m.UserId).ToListAsync() : [];
-        foreach (var t in (await tasks.DescendantsAsync(task.Id)).Append(task))
-        {
-            t.ProjectId = project.Id;
-            if (t != task)
-            {
-                t.SectionId = null;
-            }
-
-            if (t.AssigneeId is { } a && !members.Contains(a))
-            {
-                t.AssigneeId = null;
-            }
-        }
-
-        // the rotation ("Putzplan") keeps only people of the new team
-        var moved = (await tasks.DescendantsAsync(task.Id)).Select(t => t.Id).Append(task.Id).ToList();
-        db.TaskRotations.RemoveRange(await db.TaskRotations.Where(r => moved.Contains(r.TaskId) && !members.Contains(r.UserId)).ToListAsync());
     }
 
     /// <summary>

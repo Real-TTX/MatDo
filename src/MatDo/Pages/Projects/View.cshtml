@@ -57,7 +57,7 @@
     }
     else
     {
-        <section class="md-group" aria-label="@L["Projects.View.NoSection"]">
+        <section class="md-group" aria-label="@L["Projects.View.NoSection"]" data-drop-group data-group-section="" data-drop-name="@L["Board.NoSection"]">
             <partial name="_TaskList" model="Model.Loose" />
             @if (Model.LooseEditor is not null)
             {
@@ -75,7 +75,7 @@
 
         @foreach (var (sec, list, editor) in Model.Sections)
         {
-            <section class="md-group md-section" aria-labelledby="h-@list.Id">
+            <section class="md-group md-section" aria-labelledby="h-@list.Id" data-drop-group data-group-section="@sec.Id" data-drop-name="@sec.Name">
                 <div class="md-group__head">
                     <h2 class="md-group__title" id="h-@list.Id">@sec.Name <span class="md-group__count">@list.Rows.Count</span></h2>
                     <a class="mat-btn mat-btn--ghost mat-btn--icon mat-btn--sm" href="/Sections/Edit?id=@sec.Id" aria-label="@L["Sections.EditNamed", sec.Name]" data-tip="@L["Sections.Edit"]">@Ui.Icon("edit")</a>

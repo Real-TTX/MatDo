@@ -6,6 +6,7 @@
     - settings: profile, keywords, webhooks, password
     - admin:    users, connections, system (administrators only)
     A page names what it belongs to: ViewData["ActiveNav"] or ViewData["ActiveProject"] (the id of a project).
+    A task dragged onto the inbox or a project (data-drop-project) moves there, onto Today (data-drop-today) it is due today (drag.js).
 *@
 @{
     var m = Model.Menu;
@@ -26,11 +27,11 @@
 
         <li>
             @{ var inbox = project == m.InboxId || nav == "inbox"; }
-            <a class="@Cls(inbox)" href="/Inbox" aria-current="@Cur(inbox)">@Ui.Icon("inbox")<span>@L["Project.Inbox"]</span>@if (m.Inbox > 0) { <span class="mat-nav__badge mat-nav__badge--plain">@Badge(m.Inbox)</span> }</a>
+            <a class="@Cls(inbox)" href="/Inbox" aria-current="@Cur(inbox)" data-drop-project="@m.InboxId">@Ui.Icon("inbox")<span>@L["Project.Inbox"]</span>@if (m.Inbox > 0) { <span class="mat-nav__badge mat-nav__badge--plain">@Badge(m.Inbox)</span> }</a>
         </li>
         <li>
             @{ var today = nav == "today"; }
-            <a class="@Cls(today)" href="/Today" aria-current="@Cur(today)" data-due-count="@m.Today">@Ui.Icon("calendar-today")<span>@L["Today.Title"]</span>@if (m.Today > 0) { <span class="mat-nav__badge @(m.Overdue > 0 ? "" : "mat-nav__badge--plain")">@Badge(m.Today)@if (m.Overdue > 0) { <span class="mat-sr-only"> @L["Menu.OverdueCount", m.Overdue]</span> }</span> }</a>
+            <a class="@Cls(today)" href="/Today" aria-current="@Cur(today)" data-due-count="@m.Today" data-drop-today>@Ui.Icon("calendar-today")<span>@L["Today.Title"]</span>@if (m.Today > 0) { <span class="mat-nav__badge @(m.Overdue > 0 ? "" : "mat-nav__badge--plain")">@Badge(m.Today)@if (m.Overdue > 0) { <span class="mat-sr-only"> @L["Menu.OverdueCount", m.Overdue]</span> }</span> }</a>
         </li>
         <li>
             @{ var upcoming = nav == "upcoming"; }
@@ -54,7 +55,7 @@
             <li class="mat-nav__group" role="presentation">@L["Menu.Favorites"]</li>
             @foreach (var p in m.Favorites)
             {
-                <li><a class="@Cls(project == p.Id)" href="/Projects/View?id=@p.Id" aria-current="@Cur(project == p.Id)">@Ui.Icon("hash", null, p.Color)<span>@p.Name</span>@if (p.Open > 0) { <span class="mat-nav__badge mat-nav__badge--plain">@Badge(p.Open)</span> }</a></li>
+                <li><a class="@Cls(project == p.Id)" href="/Projects/View?id=@p.Id" aria-current="@Cur(project == p.Id)" data-drop-project="@p.Id">@Ui.Icon("hash", null, p.Color)<span>@p.Name</span>@if (p.Open > 0) { <span class="mat-nav__badge mat-nav__badge--plain">@Badge(p.Open)</span> }</a></li>
             }
         }
 
@@ -64,7 +65,7 @@
         </li>
         @foreach (var p in m.Personal)
         {
-            <li><a class="@Cls(project == p.Id)" href="/Projects/View?id=@p.Id" aria-current="@Cur(project == p.Id)">@Ui.Icon("hash", null, p.Color)<span>@p.Name</span>@if (p.Open > 0) { <span class="mat-nav__badge mat-nav__badge--plain">@Badge(p.Open)</span> }</a></li>
+            <li><a class="@Cls(project == p.Id)" href="/Projects/View?id=@p.Id" aria-current="@Cur(project == p.Id)" data-drop-project="@p.Id">@Ui.Icon("hash", null, p.Color)<span>@p.Name</span>@if (p.Open > 0) { <span class="mat-nav__badge mat-nav__badge--plain">@Badge(p.Open)</span> }</a></li>
         }
         @if (m.Personal.Count == 0)
         {
@@ -79,7 +80,7 @@
             </li>
             @foreach (var p in team.Projects)
             {
-                <li><a class="@Cls(project == p.Id)" href="/Projects/View?id=@p.Id" aria-current="@Cur(project == p.Id)">@Ui.Icon("hash", null, p.Color)<span>@p.Name</span>@if (p.Open > 0) { <span class="mat-nav__badge mat-nav__badge--plain">@Badge(p.Open)</span> }</a></li>
+                <li><a class="@Cls(project == p.Id)" href="/Projects/View?id=@p.Id" aria-current="@Cur(project == p.Id)" data-drop-project="@p.Id">@Ui.Icon("hash", null, p.Color)<span>@p.Name</span>@if (p.Open > 0) { <span class="mat-nav__badge mat-nav__badge--plain">@Badge(p.Open)</span> }</a></li>
             }
             @if (team.Projects.Count == 0)
             {

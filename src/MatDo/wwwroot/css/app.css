@@ -476,11 +476,26 @@ html[lang="de"] .md-offline-page [lang="en"], html[lang="en"] .md-offline-page [
 .md-card .mat-item__row { padding-left: var(--mat-space-2); }
 .md-card .md-task__aside .mat-item__handle { opacity: 1; touch-action: none; cursor: grab; }
 .md-prio { color: var(--md-prio); font-weight: 600; }
-.md-card.is-drag-source { opacity: .35; }
 .md-card.is-picked { outline: 2px solid var(--mat-accent); outline-offset: 1px; }
-.md-drag-ghost { position: fixed; left: 0; top: 0; z-index: 1000; pointer-events: none; margin: 0; list-style: none; box-shadow: var(--mat-shadow-3); cursor: grabbing; opacity: .95; }
-.md-drag-ghost.md-cal__task { background: var(--mat-surface); }
+/* a task in the hand (drag.js): a straight card below and right of the pointer that names where it would go; the place it left stays faded, a line shows
+   where it lands in a list in manual order, a target of the menu, a group, a column or a day lights up */
+.md-drag-ghost { position: fixed; left: 0; top: 0; z-index: 1000; pointer-events: none; display: flex; flex-direction: column; gap: 4px; box-sizing: border-box; min-width: 180px; max-width: 340px;
+  padding: var(--mat-space-2) var(--mat-space-3); border: 1.5px solid var(--mat-accent); border-radius: var(--mat-radius); background: var(--mat-surface); color: var(--mat-text);
+  box-shadow: var(--mat-shadow-3); opacity: .96; font-size: var(--mat-fs-sm); }
+.md-drag-ghost__row { display: flex; align-items: center; gap: var(--mat-space-2); min-width: 0; }
+.md-drag-ghost .md-check { flex: none; cursor: grabbing; }
+.md-drag-ghost__title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.md-drag-ghost__sub { padding-left: 24px; color: var(--mat-text-muted); font-size: var(--mat-fs-xs); }
+.md-drag-ghost__hint { display: flex; align-items: center; gap: 4px; padding-left: 24px; color: var(--mat-accent-text, var(--mat-accent)); font-size: var(--mat-fs-xs); font-weight: 600; }
+.md-drag-ghost__hint[hidden] { display: none; }
+.md-drag-ghost__hint .mat-icon { width: 14px; height: 14px; }
+.md-drag-line { position: fixed; left: 0; top: 0; z-index: 999; height: 3px; border-radius: 2px; background: var(--mat-accent); pointer-events: none; }
+.md-task.is-drag-source, .md-card.is-drag-source, .md-cal__task.is-drag-source { opacity: .35; }
+.mat-nav__item.is-drop, .md-group.is-drop { background: var(--mat-accent-soft); box-shadow: inset 0 0 0 2px var(--mat-accent); }
+.md-group.is-drop { border-radius: var(--mat-radius); }
+.md-board__col.is-drop { background: var(--mat-accent-soft); box-shadow: inset 0 0 0 2px var(--mat-accent); }
 body[data-md-dragging] { user-select: none; -webkit-user-select: none; cursor: grabbing; }
+body[data-md-dragging] * { cursor: grabbing !important; }
 
 /* the calendar: a bar (pages, the period, month or week), the grid of the days, the tasks without a date */
 .md-cal { display: flex; flex-direction: column; gap: var(--mat-space-3); }
@@ -510,7 +525,6 @@ body[data-md-dragging] { user-select: none; -webkit-user-select: none; cursor: g
 .md-cal__tasks { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; list-style: none; min-width: 0; }
 .md-cal__task { display: flex; align-items: flex-start; text-align: start; gap: 4px; min-width: 0; padding: 1px 4px; border-radius: var(--mat-radius-sm); background: color-mix(in srgb, var(--md-prio) 9%, var(--mat-surface)); border: 1px solid color-mix(in srgb, var(--md-prio) 26%, transparent); cursor: grab; }
 .md-cal__task.is-occurrence { opacity: .62; border-style: dashed; cursor: pointer; }
-.md-cal__task.is-drag-source { opacity: .35; }
 .md-cal__task.is-leaving { overflow: hidden; pointer-events: none; }
 .md-cal .md-cal__check { display: inline-flex; padding: 0; margin-top: 2px; }
 .md-check--sm { width: 16px; height: 16px; }

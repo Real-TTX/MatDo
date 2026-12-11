@@ -149,4 +149,41 @@ public sealed class ProjectViewTests(MatDoFactory site) : IClassFixture<MatDoFac
         var (_, ben) = await PersonAsync("v-ben3@example.com", "Ben");
         Assert.Equal(HttpStatusCode.NotFound, (await PostAppAsync(ben, $"/api/app/tasks/{a}/move", new { sectionId = open })).StatusCode);
     }
+
+    [DbFact]
+    public async Task A_task_dragged_onto_a_project_of_the_menu_moves_there_with_its_sub_tasks()
+    {
+        var (api, browser) = await PersonAsync("v-anna4@example.com", "Anna");
+        var home = await OkAsync(await api.PostJsonAsync(P("projects"), new { name = "Haus", sections = new[] { "Keller" } }), HttpStatusCode.Created);
+        var garden = await OkAsync(await api.PostJsonAsync(P("projects"), new { name = "Garten" }), HttpStatusCode.Created);
+        var cellar = (string)home["sections"]![0]!["id"]!;
+        var a = long.Parse((string)(await OkAsync(await api.PostJsonAsync(P("tasks"), new { content = "Regale", projectId = (string)home["id"]!, sectionId = cellar }), HttpStatusCode.Created))["id"]!);
+        var a1 = long.Parse((string)(await OkAsync(await api.PostJsonAsync(P("tasks"), new { content = "Schrauben", parentId = a.ToString() }), HttpStatusCode.Created))["id"]!);
+        var gid = long.Parse((string)garden["id"]!);
+
+        // the menu of every page names the projects as targets
+        var html = await (await browser.GetAsync("/Today")).Content.ReadAsStringAsync();
+        Assert.Contains($"data-drop-project=\"{gid}\"", html);
+        Assert.Contains("data-drop-today", html);
+
+        var moved = await PostAppAsync(browser, $"/api/app/tasks/{a}/project", new { projectId = gid });
+        Assert.Equal(HttpStatusCode.OK, moved.StatusCode);
+        Assert.Contains("Garten", await moved.Content.ReadAsStringAsync());
+        var tasks = await kit.WithAsync(s => s.GetRequiredService<AppDbContext>().Tasks.AsNoTracking().Where(t => t.Id == a || t.Id == a1).ToDictionaryAsync(t => t.Id));
+        Assert.Equal(gid, tasks[a].ProjectId);
+        Assert.Equal(gid, tasks[a1].ProjectId);
+        Assert.Null(tasks[a].SectionId);
+        Assert.Equal(a, tasks[a1].ParentId);
+
+        // a sub-task dragged on its own leaves its parent
+        Assert.Equal(HttpStatusCode.OK, (await PostAppAsync(browser, $"/api/app/tasks/{a1}/project", new { projectId = long.Parse((string)home["id"]!) })).StatusCode);
+        var sub = await kit.WithAsync(s => s.GetRequiredService<AppDbContext>().Tasks.AsNoTracking().SingleAsync(t => t.Id == a1));
+        Assert.Null(sub.ParentId);
+
+        // a project or a task of another person is not found
+        var (benApi, ben) = await PersonAsync("v-ben4@example.com", "Ben");
+        var bens = await OkAsync(await benApi.PostJsonAsync(P("projects"), new { name = "Bens" }), HttpStatusCode.Created);
+        Assert.Equal(HttpStatusCode.NotFound, (await PostAppAsync(browser, $"/api/app/tasks/{a}/project", new { projectId = long.Parse((string)bens["id"]!) })).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await PostAppAsync(ben, $"/api/app/tasks/{a}/project", new { projectId = long.Parse((string)bens["id"]!) })).StatusCode);
+    }
 }

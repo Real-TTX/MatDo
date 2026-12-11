@@ -6,7 +6,7 @@
    - Calendar: a task is dragged onto a day (a mouse at once, a finger after holding it still for a moment) – POST /api/app/tasks/{id}/due: the day changes,
      its time and repetition stay (a repeating task moves only this date) – or onto "No date" (the date goes). The later dates of a repeating task are only
      shown. The number of a day opens the quick add with that day; on a phone the month is compact: a tap chooses the day, whose list stands under it.
-   - While something is dragged <body data-md-dragging>: live.js waits with a reload. */
+   - The pointer (the card in the hand, the menu as a target) is drag.js's: it uses MatDoBoard and MatDoCalendar from here. */
 (function () {
   'use strict';
 
@@ -165,7 +165,6 @@
 
   if (cal) {
     cal.addEventListener('click', function (e) {
-      if (suppressClick) { return; }
       var add = e.target.closest('[data-cal-add]');
       if (add) { e.preventDefault(); addOn(add.getAttribute('data-cal-add')); return; }
       var day = e.target.closest('[data-cal-day]');
@@ -186,121 +185,14 @@
 
   function dropCalendar(el, iso) {
     var current = el.closest('[data-drop-day]');
-    if (!current || current.getAttribute('data-drop-day') === iso) { return; }
-    post('/api/app/tasks/' + el.getAttribute('data-task') + '/due', { date: iso }).then(function (data) {
+    if (!current || current.getAttribute('data-drop-day') === iso) { return Promise.resolve(); }
+    return post('/api/app/tasks/' + el.getAttribute('data-task') + '/due', { date: iso }).then(function (data) {
       // the page is drawn anew: the day, the dots of the month and the later dates of a repeating task follow
       toastAfterReload(data.dueText ? t('Js.Task.Due', data.dueText) : t('Js.NoDate'));
     }, function () { toast(t('Js.Task.Failed'), 'danger'); });
   }
 
-  // ---- dragging with a pointer (board and calendar) ---------------------------------------------------------------
-  var drag = null;
-  var suppressClick = false;
-  var HOLD = 350;
-
-  function begin(d) {
-    d.started = true;
-    var r = d.el.getBoundingClientRect();
-    d.dx = d.x - r.left; d.dy = d.y - r.top;
-    d.ghost = d.el.cloneNode(true);
-    d.ghost.removeAttribute('id');
-    d.ghost.classList.add('md-drag-ghost');
-    d.ghost.setAttribute('aria-hidden', 'true');
-    d.ghost.style.width = r.width + 'px';
-    document.body.appendChild(d.ghost);
-    d.el.classList.add('is-drag-source');
-    document.body.setAttribute('data-md-dragging', '');
-    d.from = { list: d.el.parentNode, next: d.el.nextElementSibling };
-    if (navigator.vibrate && d.touch) { navigator.vibrate(10); }
-    follow(d.x, d.y);
-    tick();
-  }
-
-  function follow(x, y) {
-    drag.x = x; drag.y = y;
-    drag.ghost.style.transform = 'translate(' + (x - drag.dx) + 'px,' + (y - drag.dy) + 'px)';
-    if (drag.kind === 'board') { placeCard(drag.el, x, y); return; }
-    var under = document.elementFromPoint(x, y);
-    var day = under && under.closest ? under.closest('[data-drop-day]') : null;
-    if (drag.over !== day) {
-      if (drag.over) { drag.over.classList.remove('is-drop'); }
-      drag.over = day;
-      if (day) { day.classList.add('is-drop'); }
-    }
-  }
-
-  // near an edge the board scrolls sideways and the page up or down
-  function tick() {
-    if (!drag || !drag.started) { return; }
-    var edge = 48, step = 12;
-    if (board && drag.kind === 'board') {
-      var b = board.getBoundingClientRect();
-      if (drag.x < b.left + edge) { board.scrollLeft -= step; } else if (drag.x > b.right - edge) { board.scrollLeft += step; }
-    }
-    if (drag.y < edge) { window.scrollBy(0, -step); } else if (drag.y > window.innerHeight - edge) { window.scrollBy(0, step); }
-    if (drag.kind === 'board') { placeCard(drag.el, drag.x, drag.y); }
-    requestAnimationFrame(tick);
-  }
-
-  function finish(cancel) {
-    var d = drag;
-    drag = null;
-    clearTimeout(d.timer);
-    document.removeEventListener('touchmove', stopScroll, { passive: false });
-    if (!d.started) { return; }
-    d.ghost.remove();
-    d.el.classList.remove('is-drag-source');
-    document.body.removeAttribute('data-md-dragging');
-    if (d.over) { d.over.classList.remove('is-drop'); }
-    // the click that ends a drag does not open the task
-    suppressClick = true;
-    setTimeout(function () { suppressClick = false; }, 0);
-    if (d.kind === 'board') {
-      if (cancel) { restoreCard(d.el, d.from); } else { commitCard(d.el, d.from); }
-    } else if (!cancel && d.over) {
-      dropCalendar(d.el, d.over.getAttribute('data-drop-day'));
-    }
-  }
-
-  function stopScroll(e) { if (drag && drag.started) { e.preventDefault(); } }
-
-  document.addEventListener('pointerdown', function (e) {
-    if (drag || e.button !== 0) { return; }
-    var el = e.target.closest && e.target.closest('[data-drag-task]');
-    if (!el || e.target.closest('form, .md-task__fold, input, textarea')) { return; }
-    var kind = el.getAttribute('data-drag-task');
-    if (kind !== 'board' && kind !== 'calendar') { return; }
-    var onHandle = !!e.target.closest('[data-board-handle]');
-    var mouse = e.pointerType === 'mouse';
-    // a finger on a card scrolls (and its long press opens the menu); a finger moves a card by its handle and a task of the calendar after a hold
-    if (kind === 'board' && !onHandle && !mouse) { return; }
-    drag = { el: el, kind: kind, x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, started: false, touch: !mouse, now: onHandle };
-    if (kind === 'calendar' && !mouse) {
-      drag.timer = setTimeout(function () { if (drag && !drag.started) { begin(drag); } }, HOLD);
-    }
-    if (!mouse) { document.addEventListener('touchmove', stopScroll, { passive: false }); }
-    if (onHandle) { e.preventDefault(); }
-  });
-
-  document.addEventListener('pointermove', function (e) {
-    if (!drag) { return; }
-    var far = Math.abs(e.clientX - drag.sx) > 5 || Math.abs(e.clientY - drag.sy) > 5;
-    if (!drag.started) {
-      if (!far) { return; }
-      // a finger that moves before the hold is up scrolls the page
-      if (drag.kind === 'calendar' && drag.touch) { finish(true); return; }
-      drag.x = e.clientX; drag.y = e.clientY;
-      begin(drag);
-      return;
-    }
-    e.preventDefault();
-    follow(e.clientX, e.clientY);
-  });
-
-  document.addEventListener('pointerup', function () { if (drag) { finish(false); } });
-  document.addEventListener('pointercancel', function () { if (drag) { finish(true); } });
-  document.addEventListener('keydown', function (e) { if (drag && e.key === 'Escape') { e.preventDefault(); finish(true); } });
-  document.addEventListener('click', function (e) { if (suppressClick) { e.preventDefault(); e.stopPropagation(); } }, true);
-  // the browser's own dragging of a link or a picture never starts
-  document.addEventListener('dragstart', function (e) { if (e.target.closest && e.target.closest('[data-drag-task]')) { e.preventDefault(); } });
+  // ---- for drag.js: the pointer moves a card through the board, puts it down or back, and drops a task of the calendar on a day ----------------
+  window.MatDoBoard = { place: placeCard, commit: commitCard, restore: restoreCard };
+  window.MatDoCalendar = { drop: dropCalendar };
 })();

@@ -20,7 +20,7 @@
     {
         var t = item.Row;
         var label = (t.DueTime is { } tm ? Dates.Time(tm) + " · " : "") + t.Content;
-        <li class="md-cal__task @Ui.PriorityClass(t.Priority) @(item.Occurrence ? "is-occurrence" : "")" data-priority="@t.Priority"
+        <li class="md-cal__task @Ui.PriorityClass(t.Priority) @(item.Occurrence ? "is-occurrence" : "")" data-priority="@t.Priority" data-project="@t.ProjectId" data-due="@(t.DueDate is { } dd ? Dates.Iso(dd) : null)" data-subtasks="@t.SubTasks"
             @Html.Raw(item.Occurrence ? "" : $"data-task=\"{t.Id}\"") @Html.Raw(drag && !item.Occurrence ? "data-drag-task=\"calendar\"" : "") @Html.Raw(t.Recurrence is null ? "" : "data-repeats")>
             @if (item.Occurrence)
             {
@@ -86,7 +86,7 @@
                     var iso = Dates.Iso(d.Date);
                     var dayName = Dates.Long(d.Date, withYear: true);
                     <div class="md-cal__day @(d.IsToday ? "is-today" : "") @(d.InPeriod ? "" : "is-outside") @(d.Date == c.Selected ? "is-selected" : "") @(d.Date < Model.Today ? "is-past" : "")"
-                         role="gridcell" data-drop-day="@iso" data-day="@iso" @Html.Raw(d.Date == c.Selected ? "aria-selected=\"true\"" : "")>
+                         role="gridcell" data-drop-day="@iso" data-drop-name="@Dates.Relative(d.Date, Model.Today)" data-day="@iso" @Html.Raw(d.Date == c.Selected ? "aria-selected=\"true\"" : "")>
                         <div class="md-cal__dayhead">
                             <button type="button" class="md-cal__num" data-cal-day="@iso" data-cal-name="@dayName" aria-current="@(d.IsToday ? "date" : null)"
                                     aria-label="@L["Calendar.AddOn", dayName]@(d.Items.Count > 0 ? ", " + L["Calendar.Count", d.Items.Count].Value : "")">
@@ -131,7 +131,7 @@
         </div>
     }
 
-    <section class="md-cal__undated" data-drop-day="" aria-labelledby="h-undated">
+    <section class="md-cal__undated" data-drop-day="" data-drop-name="@L["Calendar.Undated"]" aria-labelledby="h-undated">
         <div class="md-group__head">
             <h2 class="md-group__title" id="h-undated">@Ui.Icon("calendar")@L["Calendar.Undated"] <span class="md-group__count">@c.Undated.Count</span></h2>
             <button type="button" class="mat-btn mat-btn--ghost mat-btn--sm md-btn-collapse" data-cal-add="" aria-label="@L["Calendar.AddUndated"]" data-tip="@L["Calendar.AddUndated"]">@Ui.Icon("plus")<span>@L["Calendar.Add"]</span></button>

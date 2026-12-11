@@ -38,13 +38,13 @@ src/MatDo
                                 gives them to the shell (MatUi 0.13.0 with MatUi.appMenu, MatDesign PR #7), MatPlatform's MatAppMenuTagHelper adds data-app-shell from MAT_FRAME_ANCESTORS
   Services/QuickAddService.cs   ParseContext of a person (projects, labels, sections, keywords) + CreateAsync (editor and webhook); manual choices win over the text, Default* lose
   Services/ProjectService.cs    visibility: personal (owner) or team (members) – every task query starts with Visible()
-  Services/TaskService.cs       rows of lists (TaskRow), complete/reopen/delete/reorder, MoveToSectionAsync (a card of the board), labels
+  Services/TaskService.cs       rows of lists (TaskRow), complete/reopen/delete/reorder, MoveToSectionAsync (a card of the board), MoveToProjectAsync (the menu, the API), labels
   Services/ProjectCalendar.cs   the calendar of a project (pure): a month (its weeks from Monday) or a week, paging, the later dates of a repeating task (Occurrences)
   Localization/                 TextCatalog + CatalogLocalizer (L, Text.T), Languages (en/de, provider, cookie), ClientTexts (html attributes, Js.* block)
   Resources/Texts/*.json        the texts, EN and DE
   Services/TeamService.cs, MenuService.cs (menus of the switcher), Dates.cs (German formatting, user time zone), Ui.cs, TaskTools.cs (toolbar of task lists), QuickAddEditor.cs (editors of a page)
   Api/WebhookApi.cs             POST /api/v1/webhook/{token} (+ Bearer variant): JSON / form / text → task, 201 JSON with message
-  Api/AppApi.cs                 /api/app/parse (live parse), repeat (presets, days of a month, a rule read back), tasks/{id}/complete|reopen, tasks/reorder (cookie + RequestVerificationToken header)
+  Api/AppApi.cs                 /api/app/parse (live parse), repeat (presets, days of a month, a rule read back), tasks/{id}/complete|reopen|due|priority|delete|move|project, tasks/reorder (cookie + RequestVerificationToken header)
   Api/AppsApi.cs                THE API for apps /api/apps/v1 (ThixDo desktop + iOS; contract ThixDo docs/MATDO-API.md, notes docs/APP-API.md): device/start|poll,
                                 me, changes, tasks (+quick, complete, reopen, reorder, comments, rotation), projects (+sections, members, teamId), labels, teams (+members, plan), parse, events; thin, its rate
                                 limits "appsignin"/"apps" and their JSON 429
@@ -65,7 +65,8 @@ src/MatDo
                                 Account/ (profile, Keywords/, Webhooks/, Apps/ = Verbundene Apps + Apps/Link = the code of a device, Password, Login, Register, Logout), Admin/ (Users/, Connections = <mat-connections />, System)
   wwwroot/js/quickadd.js        the editor: mirror with <mark>s behind a transparent textarea, chips, pops, Enter/Esc, Q opens the dialog
   wwwroot/js/tasks.js           checks in the background, mat:reorder → order
-  wwwroot/js/views.js           the board and the calendar of a project: dragging (pointer and keyboard), a day opens the quick add (MatDoQuick.open in quickadd.js)
+  wwwroot/js/views.js           the board and the calendar of a project: the keyboard of the board, a day opens the quick add (MatDoQuick.open in quickadd.js); MatDoBoard/MatDoCalendar for drag.js
+  wwwroot/js/drag.js            a task in the hand: every drag of a task with a pointer (rows, cards, the calendar), its card, the line, the targets of the menu, the groups and the columns
   wwwroot/css/app.css           accent + md- classes only, tokens of the toolkit
   wwwroot/robots.txt, llms.txt, manifest.webmanifest, favicon.svg, img/logo/ (logo in detail levels)
 ```
@@ -99,6 +100,16 @@ src/MatDo
   `day`), repeating tasks rolled forward as dimmed occurrences that are not dragged (only the task moves, `/api/app/tasks/{id}/due` keeps time and rule = this
   date only, as iOS `Schedule.resolve`), the tasks without a date in a strip (a drop there clears the date). `data-*` attributes are always written by Razor, even
   null: write the optional ones with `Html.Raw` (views.js and live.js look for `[data-drag-task]`, `[data-md-dragging]`).
+- **Dragging** (drag.js, as ThixDo's `TaskDrag`): every drag of a task with a pointer shows "a task in the hand" – a straight card (priority, title, its
+  sub-tasks counted) below and right of the pointer names the target (→ Planung, → Morgen, → Arbeit), the place it left is faded (`is-drag-source`), a line
+  (`md-drag-line`) shows the place where an order counts, the target lights up (`is-drop`), Escape puts it back. Targets: the menu's inbox and projects
+  (`data-drop-project`, `POST /api/app/tasks/{id}/project` → `TaskService.MoveToProjectAsync`, sub-tasks along, a sub-task leaves its parent; its own project
+  is none) and Today (`data-drop-today`, `/due`; not a task due today); in a list (`data-drag-task="list"` on every open row) a group with
+  `data-drop-group`: another section (`data-group-section`, `/move`), another day (`data-group-day`: Upcoming, Today's group, `/due`), its own group = the
+  order (only a list with `data-reorder`; the rows move, then `mat:reorder` as the toolkit's). The board and the calendar keep their targets (views.js).
+  A mouse drags by any place of a row but its buttons (a mouse swipe gives way: drag.js sends the toolkit a `pointercancel`), a finger only by the handle
+  (drag.js takes the pointer from the toolkit's reordering in the capture phase; its keyboard reordering stays). A new group a task may go to gets
+  `data-drop-group` and `data-drop-name` (the hint).
 - **Sub-tasks**: a project (and the inbox) shows them as a tree under their task (`TaskService.Tree`, `data-depth`/`data-parent`, fold in tasks.js); with a tool in effect the list is flat. Complete, delete and moving to another project take the sub-tasks along to any depth (`DescendantsAsync`).
 - **Look (MatUi `COLOR-12`)**: `data-look` on `<html>` is the installation's choice, not the user's: `SystemSetting.Look` (`airy` by default, `depth`, `standard` = the flat look), chosen on `/Admin/System`, held in memory by the singleton `AppLook` (read at the first need by `InstanceService.LookAsync`, set by `SaveLookAsync`). Both layouts (`_Layout`, `_LayoutAuth`) write it with `AppLook.Attribute`; a new layout must too. The person still chooses light or dark and the colour scheme (`/Account`).
 - **API for apps** (`/api/apps/v1`, docs/APP-API.md): only the bearer token of `AppTokenHandler` (never the cookie; the token never opens a page). Errors

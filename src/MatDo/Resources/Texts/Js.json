@@ -59,5 +59,7 @@
   "Js.Board.Picked": { "en": "“{0}” picked up. Arrow keys move it, Space puts it down, Escape takes it back.", "de": "„{0}“ aufgenommen. Pfeiltasten bewegen, Leertaste legt ab, Esc nimmt zurück." },
   "Js.Board.Where": { "en": "{0}, place {1}", "de": "{0}, Platz {1}" },
   "Js.Board.Cancelled": { "en": "Not moved", "de": "Nicht verschoben" },
-  "Js.Board.Failed": { "en": "The card could not be moved.", "de": "Die Karte konnte nicht verschoben werden." }
+  "Js.Board.Failed": { "en": "The card could not be moved.", "de": "Die Karte konnte nicht verschoben werden." },
+  "Js.Drag.SubTasks": { "en": "with {0} sub-tasks", "de": "mit {0} Unteraufgaben" },
+  "Js.Drag.Moved": { "en": "“{0}” → {1}", "de": "„{0}“ → {1}" }
 }
