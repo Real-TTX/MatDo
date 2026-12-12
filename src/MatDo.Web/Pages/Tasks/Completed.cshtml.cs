@@ -9,6 +9,7 @@ namespace MatDo.Pages.Tasks;
 /// <summary>
 /// What was done, newest first: one row for each check-off (a repeating task has a row for each time it was done), with who did it and when. The newest check-off of a
 /// task can be taken back from here (a completed task is open again, a repeating task goes back to that date); the older ones of a repeating task are fixed.
+/// Sorted by the time of the check-off, the rows stand under a heading for each day (in the person's zone).
 /// </summary>
 public sealed class CompletedModel(ProjectService projects, TaskService tasks) : AppPageModel
 {
@@ -19,6 +20,13 @@ public sealed class CompletedModel(ProjectService projects, TaskService tasks) :
     public TaskListModel List { get; private set; } = null!;
 
     public PagerModel Pager { get; private set; } = null!;
+
+    /// <summary>The rows of the page by the day of their check-off (only while they are sorted by it); empty: one list.</summary>
+    public List<(DateOnly Day, TaskListModel List)> Days { get; } = [];
+
+    /// <summary>The heading of a day: Today, Yesterday, else the date (with the year when it is another).</summary>
+    public string DayTitle(DateOnly day)
+        => day == Today ? Text.T("Common.Date.Today") : day == Today.AddDays(-1) ? Text.T("Common.Date.Yesterday") : Dates.Long(day, withYear: day.Year != Today.Year);
 
     public async Task OnGetAsync()
     {
@@ -59,6 +67,14 @@ public sealed class CompletedModel(ProjectService projects, TaskService tasks) :
 
         var page = ListQuery.Page(Request);
         List = new TaskListModel { Id = "done-list", Rows = ListQuery.Slice(rows, page, PageSize).ToList(), Today = Today, ReturnUrl = Here };
+        if (q.Sort == "completed")
+        {
+            // the rows come in the order of their check-offs, so each day is one run of them
+            foreach (var day in List.Rows.GroupBy(r => DateOnly.FromDateTime(Dates.Local(r.CompletedDate!.Value, Me.TimeZone))))
+            {
+                Days.Add((day.Key, new TaskListModel { Id = $"done-{Dates.Iso(day.Key)}", Rows = day.ToList(), Today = Today, ReturnUrl = Here }));
+            }
+        }
         Pager = new PagerModel { Page = page, PageSize = PageSize, Total = rows.Count, Url = Toolbar.UrlWithPage };
     }
 

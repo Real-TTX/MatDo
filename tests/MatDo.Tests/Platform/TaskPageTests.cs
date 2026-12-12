@@ -154,6 +154,37 @@ public sealed class TaskPageTests(MatDoFactory site) : IClassFixture<MatDoFactor
         Assert.Equal([10000, 10000], lengths);
     }
 
+    [DbFact]
+    public async Task What_was_done_stands_under_a_heading_for_each_day()
+    {
+        var (anna, browser) = await kit.PersonAsync("tp-anna5@example.com", "Anna");
+        await kit.WithAsync(async s =>
+        {
+            var db = s.GetRequiredService<MatDoDb>();
+            var inbox = await s.GetRequiredService<ProjectService>().InboxAsync(anna);
+            var now = DateTime.UtcNow;
+            foreach (var (name, at) in new[] { ("Gestern erledigt", now.AddDays(-1)), ("Heute erledigt", now), ("Vor einer Woche", now.AddDays(-8)) })
+            {
+                var t = new TaskItem { ProjectId = inbox.Id, Content = name, IsCompleted = true, CompletedDate = at };
+                db.Tasks.Add(t);
+                await db.SaveChangesAsync();
+                db.TaskCompletions.Add(new TaskCompletion { TaskId = t.Id, UserId = anna, CompletedAt = at });
+            }
+
+            await db.SaveChangesAsync();
+        });
+
+        var html = await (await browser.GetAsync("/Tasks/Completed")).Content.ReadAsStringAsync();
+        var today = html.IndexOf(">Today <", StringComparison.Ordinal);
+        var yesterday = html.IndexOf(">Yesterday <", StringComparison.Ordinal);
+        Assert.True(today > 0 && today < html.IndexOf("Heute erledigt", StringComparison.Ordinal), "today first");
+        Assert.True(yesterday > html.IndexOf("Heute erledigt", StringComparison.Ordinal) && yesterday < html.IndexOf("Gestern erledigt", StringComparison.Ordinal));
+        Assert.Equal(3, System.Text.RegularExpressions.Regex.Matches(html, "id=\"h-done-").Count);
+
+        // sorted by name: one list without headings
+        Assert.DoesNotContain("id=\"h-done-", await (await browser.GetAsync("/Tasks/Completed?sort=name")).Content.ReadAsStringAsync());
+    }
+
     private Task<Dictionary<long, TaskItem>> TasksAsync(params long[] ids)
         => kit.WithAsync(s => s.GetRequiredService<MatDoDb>().Tasks.AsNoTracking().Where(t => ids.Contains(t.Id)).ToDictionaryAsync(t => t.Id));
 }
