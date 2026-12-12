@@ -25,7 +25,7 @@
     else
     {
         <form class="mat-form" method="post" novalidate>
-            <partial name="_FormSummary" model="ViewData.ModelState" />
+            <partial name="_DoFormSummary" model="ViewData.ModelState" />
             <md-field name="DisplayName" label="@L["Account.Name"]" required autocomplete="name" value="@Model.DisplayName" maxlength="120" autofocus msg-required="@L["Account.Name.Required"]" />
             <md-field name="Email" kind="email" label="@L["Account.Email"]" required autocomplete="email" inputmode="email" value="@Model.Email" msg-required="@L["Account.Login.Email.Required"]" />
             <md-field name="Password" kind="password" label="@L["Account.Password"]" required autocomplete="new-password" minlength="@PasswordService.MinLength" hint="@L["Account.Password.Hint", PasswordService.MinLength]" msg-required="@L["Account.Password.Required"]" />

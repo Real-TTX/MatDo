@@ -59,7 +59,7 @@
             @if (Model.IsOwner)
             {
                 <form class="mat-form md-inline-form" method="post" asp-page-handler="Add" asp-route-id="@Model.Id" novalidate>
-                    <partial name="_FormSummary" model="ViewData.ModelState" />
+                    <partial name="_DoFormSummary" model="ViewData.ModelState" />
                     <md-field name="Email" kind="email" label="@L["Teams.AddMember"]" value="@Model.Email" placeholder="@L["Teams.AddMember.Placeholder"]" autocomplete="off" required
                               hint="@L["Teams.AddMember.Hint"]" msg-required="@L["Teams.AddMember.Required"]" />
                     <div class="mat-btn-row mat-btn-row--plain">

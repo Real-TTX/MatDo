@@ -7,7 +7,7 @@
 }
 
 <form class="mat-form" method="post" novalidate>
-    <partial name="_FormSummary" model="ViewData.ModelState" />
+    <partial name="_DoFormSummary" model="ViewData.ModelState" />
     <div class="mat-card">
         <div class="mat-card__body mat-form">
             <md-field name="DisplayName" label="@L["Account.Name"]" required value="@Model.DisplayName" maxlength="120" msg-required="@L["Account.Name.Required"]" />

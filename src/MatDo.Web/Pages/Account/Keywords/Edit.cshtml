@@ -8,7 +8,7 @@
 }
 
 <form class="mat-form" method="post" novalidate>
-    <partial name="_FormSummary" model="ViewData.ModelState" />
+    <partial name="_DoFormSummary" model="ViewData.ModelState" />
     <div class="mat-card">
         <div class="mat-card__body mat-form">
             <md-field name="Word" label="@L["Keywords.Col.Word"]" required value="@Model.Word" maxlength="40" autofocus hint="@L["Keywords.Word.Hint"]" msg-required="@L["Keywords.Word.Required"]" />

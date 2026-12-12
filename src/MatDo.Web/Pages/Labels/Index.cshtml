@@ -5,11 +5,11 @@
 }
 
 <div class="mat-list">
-    <partial name="_Toolbar" model="Model.Toolbar" />
+    <partial name="_DoToolbar" model="Model.Toolbar" />
 
     @if (Model.Items.Count == 0)
     {
-        <partial name="_Empty" model="@(new EmptyStateModel("tag", L[Model.Toolbar.Total == 0 ? "Labels.Empty.Title" : "Labels.NoMatch"].Value, L[Model.Toolbar.Total == 0 ? "Labels.Empty.Text" : "Lists.ChangeTools"].Value, Model.Toolbar.Total == 0, Url.Page("/Labels/Edit"), L["Labels.New"].Value, Model.Toolbar.UrlReset()))" />
+        <partial name="_DoEmpty" model="@(new EmptyStateModel("tag", L[Model.Toolbar.Total == 0 ? "Labels.Empty.Title" : "Labels.NoMatch"].Value, L[Model.Toolbar.Total == 0 ? "Labels.Empty.Text" : "Lists.ChangeTools"].Value, Model.Toolbar.Total == 0, Url.Page("/Labels/Edit"), L["Labels.New"].Value, Model.Toolbar.UrlReset()))" />
     }
     else
     {
@@ -31,7 +31,7 @@
         </md-table>
     }
 
-    <partial name="_Pager" model="Model.Pager" />
+    <partial name="_DoPager" model="Model.Pager" />
 
     <div class="mat-actions">
         <a class="mat-btn mat-btn--primary" asp-page="/Labels/Edit">@Ui.Icon("plus")<span>@L["Labels.New"]</span></a>

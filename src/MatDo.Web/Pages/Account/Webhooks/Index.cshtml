@@ -9,11 +9,11 @@
 <p class="mat-muted md-intro">@L["Webhooks.Intro"]</p>
 
 <div class="mat-list">
-    <partial name="_Toolbar" model="Model.Toolbar" />
+    <partial name="_DoToolbar" model="Model.Toolbar" />
 
     @if (Model.Items.Count == 0)
     {
-        <partial name="_Empty" model="@(new EmptyStateModel("webhook", L[Model.Toolbar.Total == 0 ? "Webhooks.Empty.Title" : "Webhooks.NoMatch"].Value, L[Model.Toolbar.Total == 0 ? "Webhooks.Empty.Text" : "Lists.ChangeTools"].Value, Model.Toolbar.Total == 0, Url.Page("/Account/Webhooks/Edit"), L["Webhooks.New"].Value, Model.Toolbar.UrlReset()))" />
+        <partial name="_DoEmpty" model="@(new EmptyStateModel("webhook", L[Model.Toolbar.Total == 0 ? "Webhooks.Empty.Title" : "Webhooks.NoMatch"].Value, L[Model.Toolbar.Total == 0 ? "Webhooks.Empty.Text" : "Lists.ChangeTools"].Value, Model.Toolbar.Total == 0, Url.Page("/Account/Webhooks/Edit"), L["Webhooks.New"].Value, Model.Toolbar.UrlReset()))" />
     }
     else
     {
@@ -37,7 +37,7 @@
         </md-table>
     }
 
-    <partial name="_Pager" model="Model.Pager" />
+    <partial name="_DoPager" model="Model.Pager" />
 
     <div class="mat-actions">
         <a class="mat-btn mat-btn--primary" asp-page="/Account/Webhooks/Edit">@Ui.Icon("plus")<span>@L["Webhooks.New"]</span></a>

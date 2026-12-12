@@ -50,7 +50,7 @@
 
     <form class="mat-form" method="post" novalidate id="login-form">
         <input type="hidden" name="ReturnUrl" value="@Model.ReturnUrl" />
-        <partial name="_FormSummary" model="ViewData.ModelState" />
+        <partial name="_DoFormSummary" model="ViewData.ModelState" />
         <md-field name="Email" kind="email" label="@L["Account.Email"]" required autocomplete="username" inputmode="email" value="@Model.Email" autofocus msg-required="@L["Account.Login.Email.Required"]" />
         <md-field name="Password" kind="password" label="@L["Account.Password"]" required autocomplete="current-password" msg-required="@L["Account.Login.Password.Required"]" />
         <md-field name="Remember" kind="check" label="@L["Account.Login.Remember"]" value="@Model.Remember.ToString()" />

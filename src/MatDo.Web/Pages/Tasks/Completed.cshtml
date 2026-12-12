@@ -11,7 +11,7 @@
 }
 
 <div class="mat-list md-view">
-    <partial name="_Toolbar" model="Model.Toolbar" />
+    <partial name="_DoToolbar" model="Model.Toolbar" />
 
     @if (Model.List.Rows.Count == 0)
     {
@@ -29,5 +29,5 @@
         <partial name="_TaskList" model="Model.List" />
     }
 
-    <partial name="_Pager" model="Model.Pager" />
+    <partial name="_DoPager" model="Model.Pager" />
 </div>
