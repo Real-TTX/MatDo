@@ -1,5 +1,6 @@
 @page "/Teams/Putzplan"
 @model MatDo.Pages.Teams.PutzplanModel
+@{ Layout = "_MatDoLayout"; }
 @{
     ViewData["Title"] = Model.Team.Name;
     ViewData["PageSub"] = L["Teams.Putzplan.Range", Dates.Short(Model.WeekStart), Dates.Short(Model.WeekEnd)].Value;

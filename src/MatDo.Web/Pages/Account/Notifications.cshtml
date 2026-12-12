@@ -1,6 +1,7 @@
 @page "/Account/Notifications"
 @inject MatDo.Hosting.IDoHost Host
 @model MatDo.Pages.Account.NotificationsModel
+@{ Layout = "_MatDoLayout"; }
 @{
     ViewData["Title"] = L["Notifications.Title"].Value;
     ViewData["Crumbs"] = new List<(string, string?)> { (L["Settings.Title"].Value, Host.SettingsUrl), (L["Notifications.Title"].Value, null) };

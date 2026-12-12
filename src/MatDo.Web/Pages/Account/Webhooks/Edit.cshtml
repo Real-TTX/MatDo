@@ -1,6 +1,7 @@
 @page "/Account/Webhooks/Edit"
 @inject MatDo.Hosting.IDoHost Host
 @model MatDo.Pages.Account.Webhooks.EditModel
+@{ Layout = "_MatDoLayout"; }
 @{
     ViewData["Title"] = Model.IsNew ? L["Webhooks.New"].Value : Model.Name;
     ViewData["Crumbs"] = new List<(string, string?)> { (L["Settings.Title"].Value, Host.SettingsUrl), (L["Webhooks.Title"].Value, Url.Page("/Account/Webhooks/Index")), (Model.IsNew ? L["Common.New"].Value : Model.Name, null) };

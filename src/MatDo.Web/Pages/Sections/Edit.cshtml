@@ -1,5 +1,6 @@
 @page "/Sections/Edit"
 @model MatDo.Pages.Sections.EditModel
+@{ Layout = "_MatDoLayout"; }
 @{
     ViewData["Title"] = L["Sections.Edit"].Value;
     ViewData["Crumbs"] = new List<(string, string?)> { (Model.Project.IsInbox ? L["Project.Inbox"].Value : Model.Project.Name, Url.Page("/Projects/View", new { id = Model.Project.Id })), (Model.Name, null) };

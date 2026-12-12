@@ -1,6 +1,7 @@
 @page "/Account/Hotkeys"
 @inject MatDo.Hosting.IDoHost Host
 @model MatDo.Pages.Account.HotkeysModel
+@{ Layout = "_MatDoLayout"; }
 @{
     ViewData["Title"] = L["Hotkeys.Title"].Value;
     ViewData["Crumbs"] = new List<(string, string?)> { (L["Settings.Title"].Value, Host.SettingsUrl), (L["Hotkeys.Title"].Value, null) };

@@ -1,5 +1,6 @@
 @page "/Upcoming"
 @model MatDo.Pages.UpcomingModel
+@{ Layout = "_MatDoLayout"; }
 @{
     ViewData["Title"] = L["Upcoming.Title"].Value;
     ViewData["PageSub"] = L["Upcoming.Range", Dates.Short(Model.From), Dates.Short(Model.From.AddDays(UpcomingModel.Days - 1))].Value;

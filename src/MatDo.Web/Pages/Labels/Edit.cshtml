@@ -1,5 +1,6 @@
 @page "/Labels/Edit"
 @model MatDo.Pages.Labels.EditModel
+@{ Layout = "_MatDoLayout"; }
 @{
     ViewData["Title"] = L[Model.IsNew ? "Labels.New" : "Labels.Edit"].Value;
     ViewData["Crumbs"] = new List<(string, string?)> { (L["Labels.Title"].Value, Url.Page("/Labels/Index")), (Model.IsNew ? L["Common.New"].Value : Model.Name, null) };

@@ -1,5 +1,6 @@
 @page "/Teams/Members"
 @model MatDo.Pages.Teams.MembersModel
+@{ Layout = "_MatDoLayout"; }
 @{
     ViewData["Title"] = Model.Team.Name;
     ViewData["PageSub"] = Model.Team.Description ?? L["Teams.Summary", Model.Members.Count, Model.Projects.Count].Value;

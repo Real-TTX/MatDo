@@ -131,6 +131,23 @@ public sealed partial class ArchitectureTests
         Assert.Empty(shell.Intersect(product));
     }
 
+    /// <summary>
+    /// A host's own _ViewStart at /Pages/_ViewStart.cshtml hides a library's at the same path (MatCloud has one; its rule-2 test refuses a product's), so
+    /// MatDo.Web has none: every page names MatDo's layout itself, which sits inside the host's (IDoHost.Layout).
+    /// </summary>
+    [Fact]
+    public void Every_page_of_the_product_names_its_layout_and_the_product_has_no_ViewStart()
+    {
+        var pages = Path.Combine(Repo.Root, "src", "MatDo.Web", "Pages");
+        Assert.Empty(Directory.EnumerateFiles(pages, "_ViewStart.cshtml", SearchOption.AllDirectories));
+        var missing = Directory.EnumerateFiles(pages, "*.cshtml", SearchOption.AllDirectories)
+            .Where(p => File.ReadLines(p).FirstOrDefault()?.StartsWith("@page", StringComparison.Ordinal) == true)
+            .Where(p => !File.ReadAllText(p).Contains("Layout = \"_MatDoLayout\";", StringComparison.Ordinal))
+            .Select(p => Path.GetRelativePath(pages, p))
+            .ToList();
+        Assert.Empty(missing);
+    }
+
     private static IEnumerable<string> SourceFiles(string root, params string[] extensions)
         => Directory.EnumerateFiles(root, "*.*", SearchOption.AllDirectories)
             .Where(f => extensions.Contains(Path.GetExtension(f), StringComparer.OrdinalIgnoreCase)

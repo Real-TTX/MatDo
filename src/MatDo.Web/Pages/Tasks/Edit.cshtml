@@ -1,6 +1,7 @@
 @page "/Tasks/Edit"
 @model MatDo.Pages.Tasks.EditModel
 @inject CurrentPerson Me
+@{ Layout = "_MatDoLayout"; }
 @{
     var t = Model.Item;
     ViewData["Title"] = t.Content;

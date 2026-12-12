@@ -1,5 +1,6 @@
 @page "/Today"
 @model MatDo.Pages.TodayModel
+@{ Layout = "_MatDoLayout"; }
 @{
     ViewData["Title"] = L["Today.Title"].Value;
     ViewData["PageSub"] = Dates.Long(Model.Today) + " · " + Model.Toolbar.Counted(Model.Toolbar.Matching);

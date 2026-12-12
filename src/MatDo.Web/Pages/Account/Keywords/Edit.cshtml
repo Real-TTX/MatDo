@@ -1,6 +1,7 @@
 @page "/Account/Keywords/Edit"
 @inject MatDo.Hosting.IDoHost Host
 @model MatDo.Pages.Account.Keywords.EditModel
+@{ Layout = "_MatDoLayout"; }
 @{
     ViewData["Title"] = L[Model.IsNew ? "Keywords.New" : "Keywords.Edit"].Value;
     ViewData["Crumbs"] = new List<(string, string?)> { (L["Settings.Title"].Value, Host.SettingsUrl), (L["Keywords.Title"].Value, Url.Page("/Account/Keywords/Index")), (Model.IsNew ? L["Common.New"].Value : Model.Word, null) };
