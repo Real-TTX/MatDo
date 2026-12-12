@@ -2,7 +2,7 @@
 
   <!-- The adapter of MatDo for MatCloud (MatDesign docs/PRODUCT-MODULES.md): DoModule : ICloudModule translates MatCloud's accounts, routes and housekeeping
        into MatDo.Web. It compiles against the contract MatCloud.Modules only (PrivateAssets="all": MatCloud supplies the assembly) and against the product;
-       never MatCloud.Core. Not in MatDo.slnx: it is built and packed by the workflow module.yml once MatCloud.Modules is published. -->
+       never MatCloud.Core. Packed with MatDo.Web under one version by the workflow module.yml (tag MatDo.Module/v<version>). -->
   <PropertyGroup>
     <RootNamespace>MatDo.CloudModule</RootNamespace>
     <AssemblyName>MatDo.CloudModule</AssemblyName>
@@ -18,7 +18,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="MatCloud.Modules" Version="1.0.0" PrivateAssets="all" />
+    <PackageReference Include="MatCloud.Modules" Version="$(MatCloudModulesVersion)" PrivateAssets="all" />
   </ItemGroup>
 
   <ItemGroup>

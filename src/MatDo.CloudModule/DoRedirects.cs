@@ -16,7 +16,9 @@ public static class DoRedirects
         var old = routes.MapGroup(DoModule.HomePath).RequireAuthorization().ExcludeFromDescription();
         old.MapGet(string.Empty, (LinkGenerator links, HttpContext http) => To(links, http, "/Today"));
         old.MapGet("/Search", (string? q, LinkGenerator links, HttpContext http) => To(links, http, "/Tasks/Index", new { q }));
-        old.MapGet("/Completed", (int? page, LinkGenerator links, HttpContext http) => To(links, http, "/Tasks/Completed", new { page }));
+        // "page" is the route value of Razor Pages itself: the pager's query is written by hand
+        old.MapGet("/Completed", (int? page, LinkGenerator links, HttpContext http)
+            => Results.Redirect(links.GetPathByPage(http, "/Tasks/Completed") + (page is > 1 ? "?page=" + page.Value.ToString(System.Globalization.CultureInfo.InvariantCulture) : string.Empty)));
         old.MapGet("/Add", (LinkGenerator links, HttpContext http) => To(links, http, "/Today", new { qa = "qa-today" }, "qa-today"));
         old.MapGet("/Act", (LinkGenerator links, HttpContext http) => To(links, http, "/Today"));
         old.MapGet("/Task", (string? id, HttpContext http) => ByIdAsync(http, LegacyKind.Task, id, "/Tasks/Edit", "/Today"));
@@ -42,7 +44,12 @@ public static class DoRedirects
             return To(links, http, fallback);
         }
 
-        var values = new RouteValueDictionary(more) { ["id"] = newId };
+        var values = new RouteValueDictionary { ["id"] = newId };
+        foreach (var (key, value) in new RouteValueDictionary(more))
+        {
+            values[key] = value;
+        }
+
         return Results.Redirect(links.GetPathByPage(http, page, values: values) ?? "/");
     }
 }

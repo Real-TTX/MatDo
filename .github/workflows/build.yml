@@ -57,7 +57,10 @@ jobs:
             echo "build=${GITHUB_RUN_NUMBER}"
           } >> "$GITHUB_OUTPUT"
 
+      # MatCloud's contract MatCloud.Modules for the adapter comes from GitHub Packages (nuget.config): the token reads it
       - name: Restore
+        env:
+          NUGET_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: dotnet restore MatDo.slnx
 
       - name: Build

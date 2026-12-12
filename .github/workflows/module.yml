@@ -46,8 +46,6 @@ jobs:
           dotnet-version: '10.0.x'
           source-url: https://nuget.pkg.github.com/${{ github.repository_owner }}/index.json
 
-      - name: Build the adapter against the contract
-        run: dotnet build src/MatDo.CloudModule/MatDo.CloudModule.csproj -c Release
 
       - name: Test
         env:

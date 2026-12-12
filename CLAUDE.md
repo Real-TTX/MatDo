@@ -31,6 +31,13 @@ administration, MatPlatform, the layout with MatDo's brand, the PWA at `/`). Mat
 - **Texts**: MatDo.Web's own files hold every key it uses (`TextCatalogTests`); the shell adds its own (`TextCatalog.AddSource`).
 - **The shell has no line for MatCloud**; what only MatCloud needs is in the adapter.
 - The standalone MatDo takes MatDo.Web as a project (the product of the same commit), MatCloud as a package.
+- **The adapter** `src/MatDo.CloudModule` (`DoModule : ICloudModule`) compiles against MatCloud's contract `MatCloud.Modules` only (`$(MatCloudModulesVersion)`,
+  PrivateAssets="all", GitHub Packages through `nuget.config`: set `NUGET_AUTH_TOKEN` to a token with read:packages) and the product: `CloudDoHost` (MatCloud's
+  Actor → DoActor, accounts → people, `FindToShareWithAsync` → the team's lookup), pages under `/Do` (`PrefixPages`), app API `/api/v1/do`, browser API
+  `/live/do`, webhook `/api/v1/do/webhook`, `DoPersonFilter` (person and the move of the old `/Do` items at the first visit, `DoImport` → `ListImportService`),
+  `DoRedirects` (old `/Do/...` addresses through `matdo."LegacyId"`). Tests: `tests/MatDo.CloudModule.Tests` (the host's services as fakes of the contract).
+  Workflow `module.yml` publishes `MatDo.Web` + `MatDo.CloudModule` with one version (`MatDoModuleVersion`) and tags `MatDo.Module/v<version>`; a change of the
+  module needs a new version.
 
 ## Build / run / test
 
