@@ -206,6 +206,10 @@ public sealed class DoModuleTests
             Assert.Equal("/Do/Tasks/Completed?page=2", await Where("/Do/Completed?page=2"));
             Assert.Equal("/Do/Today?qa=qa-today#qa-today", await Where("/Do/Add?returnUrl=%2FDo"));
 
+            // MatDo speaks the host's language (MatCloud: German) on its endpoints
+            var parse = await client.GetStringAsync("/live/do/parse?text=" + Uri.EscapeDataString("Steuer morgen p1"));
+            Assert.Contains("Morgen", parse);
+
             // the app API under /api/v1/do with MatDo's own rate limit registered by the adapter (a host without it would answer 500)
             cloud.Current = new Actor(7, false, DeviceId: 1, DeviceName: "ANNA-PC", App: "do");
             Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/api/v1/do/me")).StatusCode);

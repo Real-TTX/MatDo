@@ -52,6 +52,7 @@ public sealed class DoModule : ICloudModule
         services.Configure<Microsoft.AspNetCore.RateLimiting.RateLimiterOptions>(o => o.AddMatDoRateLimits());
         services.AddScoped<DoImport>();
         services.AddScoped<DoPersonFilter>();
+        services.AddScoped<DoCulture>();
     }
 
     public void ConfigurePages(PageConventionCollection conventions)
@@ -61,6 +62,7 @@ public sealed class DoModule : ICloudModule
         {
             if (MatDoWeb.PageNames.Contains(model.ViewEnginePath))
             {
+                model.Filters.Add(new Microsoft.AspNetCore.Mvc.ServiceFilterAttribute(typeof(DoCulture)));
                 model.Filters.Add(new Microsoft.AspNetCore.Mvc.ServiceFilterAttribute(typeof(DoPersonFilter)));
             }
         });
@@ -68,9 +70,11 @@ public sealed class DoModule : ICloudModule
 
     public void MapEndpoints(IEndpointRouteBuilder routes)
     {
-        routes.MapMatDoWeb();
+        // MatDo's endpoints in the host's language (DoCulture); the app API answers in it too unless the person chose another
+        var mine = routes.MapGroup(string.Empty).AddEndpointFilter(DoCulture.EndpointAsync);
+        mine.MapMatDoWeb();
         var devices = routes.ServiceProvider.GetRequiredService<IDeviceRoutes>();
-        routes.AppsGroup().MapAppsApi(group => devices.ForApp(group, Id).AddEndpointFilter(DoPersonFilter.EndpointAsync));
+        mine.AppsGroup().MapAppsApi(group => devices.ForApp(group, Id).AddEndpointFilter(DoPersonFilter.EndpointAsync));
         DoRedirects.Map(routes);
     }
 
