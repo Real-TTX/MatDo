@@ -105,7 +105,7 @@ public sealed class QuickAddService(MatDoDb db, ProjectService projects, TaskSer
             return (null, Text.T("Tasks.NameRequired"));
         }
 
-        // the project: chosen by hand, else what the text says, else where the editor stands, else the inbox
+        // the project: chosen by hand, else what the text says, else where the editor stands (not an archived one), else the inbox
         Project? project = null;
         if (input.ProjectId is { } chosen)
         {
@@ -125,7 +125,8 @@ public sealed class QuickAddService(MatDoDb db, ProjectService projects, TaskSer
 
         if (project is null && input.DefaultProjectId is { } fallback)
         {
-            project = await projects.FindAsync(user.Id, fallback);
+            // an archived project takes no new task from where the editor stands (or from a webhook): it goes into the inbox
+            project = await projects.FindAsync(user.Id, fallback) is { IsArchived: false } found ? found : null;
         }
 
         TaskItem? parent = null;

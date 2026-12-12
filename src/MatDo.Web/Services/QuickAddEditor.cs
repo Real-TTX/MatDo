@@ -61,7 +61,8 @@ public sealed class QuickAddEditor(MatDoDb db, CurrentPerson me, ProjectService 
         {
             Id = id,
             ReturnUrl = returnUrl,
-            DefaultProjectId = projectId ?? _projects.FirstOrDefault(p => p.IsInbox)?.Id,
+            // an archived project (not in the list) is no default: the inbox (QuickAddService does the same)
+            DefaultProjectId = projectId is { } pid && (parentId is not null || _projects.Any(p => p.Id == pid)) ? pid : _projects.FirstOrDefault(p => p.IsInbox)?.Id,
             DefaultSectionId = sectionId,
             DefaultDueDate = due,
             DefaultLabels = labels is null ? [] : labels.Where(l => _labels.Any(x => string.Equals(x.Name, l, StringComparison.OrdinalIgnoreCase))).ToList(),
