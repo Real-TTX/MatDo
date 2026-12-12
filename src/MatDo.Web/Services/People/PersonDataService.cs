@@ -113,6 +113,8 @@ public sealed class PersonDataService(MatDoDb db)
                 .Select(w => new { w.Name, w.IsActive, w.UseCount, w.LastUsedDate, w.CreateDate }).ToListAsync(ct)),
             new("notificationDevices", await db.PushDevices.AsNoTracking().Where(d => d.UserId == userId)
                 .Select(d => new { d.Name, d.Language, d.CreateDate, d.LastSentDate }).ToListAsync(ct)),
+            new("movedLists", await db.Imports.AsNoTracking().Where(i => i.PersonId == userId)
+                .Select(i => new { i.Source, Moved = i.CreateDate, i.Counts }).ToListAsync(ct)),
         ];
 
         return new PersonExport(user, parts);

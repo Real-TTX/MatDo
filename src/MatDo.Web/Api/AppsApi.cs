@@ -42,6 +42,16 @@ public static class AppsApi
 
         my.MapGet("me", async (CurrentPerson me, AppSyncService sync, CancellationToken ct) => Results.Json(await sync.MeAsync(me.RequiredId, ct), Json));
 
+        // the keys the person's records had in the store their list was moved from (MatDesign docs/PRODUCT-MODULES.md section 5): a device renames its local
+        // copy once and replays what it had not sent yet; ids as strings, as everywhere in this API; empty when nothing was moved or after 90 days
+        my.MapGet("legacy-ids", async (CurrentPerson me, Services.Import.ListImportService imports, CancellationToken ct) =>
+            Results.Json((await imports.LegacyIdsAsync(me.RequiredId, ct)).Select(l => new
+            {
+                kind = l.Kind.ToString().ToLowerInvariant(),
+                old = l.OldKey,
+                id = l.NewId.ToString(CultureInfo.InvariantCulture),
+            }), Json));
+
         my.MapGet("changes", async (string? since, CurrentPerson me, AppSyncService sync, CancellationToken ct)
             => Results.Json(await sync.ChangesAsync(me.RequiredId, since, ct), Json));
 

@@ -50,6 +50,10 @@ public sealed class MatDoDb(DbContextOptions<MatDoDb> options, CurrentPerson? cu
 
     public DbSet<DoSetting> Settings => Set<DoSetting>();
 
+    public DbSet<ListImport> Imports => Set<ListImport>();
+
+    public DbSet<LegacyId> LegacyIds => Set<LegacyId>();
+
     public DbSet<PushDevice> PushDevices => Set<PushDevice>();
 
 
@@ -82,6 +86,24 @@ public sealed class MatDoDb(DbContextOptions<MatDoDb> options, CurrentPerson? cu
             e.HasOne<Person>().WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
             e.Property(x => x.Word).HasMaxLength(40);
             e.HasQueryFilter(x => x.UpdateState != SoftEntity.Deleted);
+        });
+
+        b.Entity<ListImport>(e =>
+        {
+            e.ToTable("ListImport");
+            e.HasIndex(x => new { x.PersonId, x.Source }).IsUnique();
+            e.HasOne<Person>().WithMany().HasForeignKey(x => x.PersonId).OnDelete(DeleteBehavior.Cascade);
+            e.Property(x => x.Source).HasMaxLength(40);
+        });
+
+        b.Entity<LegacyId>(e =>
+        {
+            e.ToTable("LegacyId");
+            e.HasIndex(x => new { x.PersonId, x.Source, x.Kind, x.OldKey }).IsUnique();
+            e.HasIndex(x => x.CreateDate);
+            e.HasOne<Person>().WithMany().HasForeignKey(x => x.PersonId).OnDelete(DeleteBehavior.Cascade);
+            e.Property(x => x.Source).HasMaxLength(40);
+            e.Property(x => x.OldKey).HasMaxLength(100);
         });
 
         b.Entity<Team>(e =>

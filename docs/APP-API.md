@@ -39,6 +39,7 @@ sees, too: `projectId`, `sectionId`, `parentId`, `labels`, `assigneeId`); a proj
 | Call | Answer |
 |---|---|
 | `GET me` | `{ id, name, email, timeZone, language, today, keywords, features: ["quick","parse","teams","comments","events","teamAdmin","rotation","reorder"] }` (`teamAdmin`: the calls of `teams…`; `rotation`: the field `rotation` of a task; `reorder`: `tasks/reorder`) |
+| `GET legacy-ids` | `[{ kind: "project"\|"section"\|"label"\|"task", old, id }]`: the keys the person's records had in the store their list was moved from (MatCloud's general sync of `do`, MatDesign docs/PRODUCT-MODULES.md section 5), with their MatDo ids as strings; a client renames its local copy once and replays what it had not sent yet. Empty when nothing was moved, and after 90 days |
 | `GET changes?since=<cursor>` | the change feed (below) |
 | `GET tasks/completed?before=<ISO moment>&limit=100` | completed tasks completed before the moment (default now), newest first, at most 500 |
 | `POST projects` `{ name, color?, parentId?, teamId?, isFavorite?, isArchived?, sortOrder?, view?, sections?: ["Planung" \| { name, sortOrder }] }` | 201 the project (personal, or of a team of the person: `teamId`, else 422 `teamId`) |

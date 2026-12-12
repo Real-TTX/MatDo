@@ -363,3 +363,44 @@ public sealed class DoSetting : Entity
 
     public string? VapidPrivateKey { get; set; }
 }
+
+/// <summary>
+/// A list that was moved into MatDo from another store, once per person and source (MatDesign docs/PRODUCT-MODULES.md section 5): when, and what came over
+/// (<see cref="Counts"/>, JSON). Its row makes the import run once; a failed one leaves none and is tried again.
+/// </summary>
+public sealed class ListImport : Entity
+{
+    public long PersonId { get; set; }
+
+    /// <summary>Where the list came from (named by the host: <c>cloud</c> for the items of the general sync).</summary>
+    public string Source { get; set; } = string.Empty;
+
+    /// <summary>What was moved, skipped and could not be kept (JSON of <see cref="Services.Import.ImportCounts"/>).</summary>
+    public string Counts { get; set; } = "{}";
+}
+
+/// <summary>The kinds of records whose keys of another store MatDo remembers (<see cref="LegacyId"/>).</summary>
+public enum LegacyKind
+{
+    Project = 0,
+    Section = 1,
+    Label = 2,
+    Task = 3,
+}
+
+/// <summary>
+/// The key a moved record had in the store it came from, and its id in MatDo: a device renames its local copy once (<c>GET legacy-ids</c> of the API for apps)
+/// and replays what it had not sent yet without duplicates; the host's old addresses are redirected by it. Kept for 90 days (<see cref="Services.Import.ListImportService.ForgetAsync"/>).
+/// </summary>
+public sealed class LegacyId : Entity
+{
+    public long PersonId { get; set; }
+
+    public string Source { get; set; } = string.Empty;
+
+    public LegacyKind Kind { get; set; }
+
+    public string OldKey { get; set; } = string.Empty;
+
+    public long NewId { get; set; }
+}

@@ -41,9 +41,11 @@ public sealed class MigrationTests
                 await accounts.Database.MigrateAsync();
             }
 
+            // after the move MatDo.Web's history has its Initial; its later migrations run as in any host
             await using (var db = ProductDb(shell))
             {
-                Assert.Empty(await db.Database.GetPendingMigrationsAsync());
+                Assert.Contains(MoveToMatdo.ProductInitial, await db.Database.GetAppliedMigrationsAsync());
+                await db.Database.MigrateAsync();
                 Assert.Equal(await AppliedAsync(product), await AppliedAsync(shell));
             }
 
@@ -107,9 +109,14 @@ public sealed class MigrationTests
         Assert.Contains("public.UserSession -> public.User", references);
         Assert.Contains("public.AppDevice -> public.User", references);
         Assert.Contains("public.AppDeviceCode -> public.User", references);
-        Assert.Equal(11, references.Count(r => r.EndsWith("-> matdo.Person", StringComparison.Ordinal)));
+        Assert.Equal(11, references.Count(r => Tables.Any(t => r.StartsWith($"matdo.{t} ->", StringComparison.Ordinal)) && r.EndsWith("-> matdo.Person", StringComparison.Ordinal)));
 
-        // and back (the emergency): the tables and the columns of the accounts as they were
+        // and back (the emergency): MatDo.Web's later migrations first, then the move; the tables and the columns of the accounts as they were
+        await using (var db = ProductDb(database))
+        {
+            await db.GetService<IMigrator>().MigrateAsync(MoveToMatdo.ProductInitial);
+        }
+
         await using (var accounts = ShellDb(database))
         {
             await accounts.GetService<IMigrator>().MigrateAsync(BeforeMove);

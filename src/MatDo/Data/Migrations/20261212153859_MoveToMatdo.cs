@@ -10,7 +10,8 @@ namespace MatDo.Data.Migrations
     /// same id (name, address, zone, language, the automatic projects and labels, reminders, digest – the columns leave <c>"User"</c>), the key pair of the push moves
     /// to <c>matdo."Setting"</c>, every reference to a person points to <c>matdo."Person"</c>, and MatDo.Web's own migration history starts in
     /// <c>matdo."__EFMigrationsHistory"</c> with its <c>Initial</c> as done: from here on both hosts run the same migrations of MatDo.Web. The accounts, sessions and
-    /// devices stay in <c>public</c>. The tests compare the result with what MatDo.Web's <c>Initial</c> makes on an empty database (MigrationTests).
+    /// devices stay in <c>public</c>. The tests compare the result with what MatDo.Web's <c>Initial</c> makes on an empty database (MigrationTests). Going back (an
+    /// emergency) first takes MatDo.Web's own later migrations back to its <c>Initial</c>, then this one.
     /// </summary>
     public partial class MoveToMatdo : Migration
     {
