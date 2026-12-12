@@ -5,10 +5,13 @@
   var shell = document.getElementById('md-shell');
   var base = ((shell && shell.getAttribute('data-matdo-base')) || '/').replace(/\/+$/, '');
   var api = ((shell && shell.getAttribute('data-matdo-api')) || '/api/app').replace(/\/+$/, '');
+  var person = (shell && shell.getAttribute('data-matdo-person')) || '';
   window.MatDoHost = {
     /** The address of a page of MatDo: page('/Today') */
     page: function (path) { return base + path; },
     /** The address of a call of the browser API: api('/tasks/5/complete') */
-    api: function (path) { return api + path; }
+    api: function (path) { return api + path; },
+    /** The person of the page ('' on a page without one, such as the offline page) */
+    person: person
   };
 })();

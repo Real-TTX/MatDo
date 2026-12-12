@@ -9,7 +9,7 @@
 
   var NOTES = 'md-notes', USER = 'md-user', LANG = 'md-lang';
   var root = document.documentElement;
-  var user = root.getAttribute('data-user') || '';
+  var user = window.MatDoHost ? window.MatDoHost.person : '';
   var TEXTS = (function () { try { return JSON.parse(document.getElementById('md-texts').textContent); } catch (e) { return {}; } })();
   function t(key, a) { return (TEXTS[key] || key).replace('{0}', a === undefined ? '' : a); }
   function newId() { return (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now()) + String(Math.random()).slice(2); }

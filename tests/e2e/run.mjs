@@ -32,7 +32,7 @@ try {
     check(page.url().endsWith('/Today'), 'signed in, on Today');
     if (process.env.MATDO_E2E_SHOTS) { await page.waitForTimeout(1500); await page.screenshot({ path: `${process.env.MATDO_E2E_SHOTS}/today-${width}-${scheme}.png` }); }
     check(await page.locator('#md-shell[data-matdo-base="/"][data-matdo-api="/api/app"]').count() === 1, 'the shell names the base and the API of MatDo');
-    check(await page.evaluate(() => typeof window.MatDoHost === 'object' && window.MatDoHost.api('/x') === '/api/app/x'), 'the scripts build their addresses from the shell');
+    check(await page.evaluate(() => typeof window.MatDoHost === 'object' && window.MatDoHost.api('/x') === '/api/app/x' && window.MatDoHost.person !== ''), 'the scripts build their addresses and know the person from the shell');
 
     // the quick add dialog (Q) adds a task due today
     const title = `E2E ${width} ${Date.now()}`;

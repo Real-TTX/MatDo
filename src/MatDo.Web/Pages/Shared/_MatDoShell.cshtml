@@ -1,6 +1,7 @@
 @inject QuickAddEditor Editors
 @inject MatDo.Hosting.IDoHost Host
 @inject MatDo.Hosting.DoAddresses Addresses
+@inject CurrentPerson Me
 @*
     MatDo in the body of the host's layout, after MatUi's script (MatDesign docs/PRODUCT-MODULES.md section 1): where its pages and its API are (#md-shell,
     read by js/shell.js), the menu of a task, the quick add dialog with what the page is about (QuickAddDefaults of the page: a project, today, a label), the
@@ -13,7 +14,7 @@
         labels: qa?.Label is { } label ? [label] : null);
     var basePath = (Context.Request.PathBase + Host.BasePath.TrimEnd('/')).ToString();
 }
-<div id="md-shell" hidden data-matdo-base="@(basePath.Length == 0 ? "/" : basePath)" data-matdo-api="@(Context.Request.PathBase + Addresses.BrowserApi)"></div>
+<div id="md-shell" hidden data-matdo-base="@(basePath.Length == 0 ? "/" : basePath)" data-matdo-api="@(Context.Request.PathBase + Addresses.BrowserApi)" data-matdo-person="@Me.Id"></div>
 
 <partial name="_TaskMenu" />
 

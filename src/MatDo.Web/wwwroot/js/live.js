@@ -6,7 +6,7 @@
 (function () {
   'use strict';
 
-  if (!window.EventSource || !document.documentElement.getAttribute('data-user')) { return; }
+  if (!window.EventSource || !window.MatDoHost || !window.MatDoHost.person) { return; }
   // only pages that show tasks
   if (!document.querySelector('.md-tasks, .md-view')) { return; }
 
