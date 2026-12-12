@@ -7,6 +7,10 @@
     <RootNamespace>MatDo</RootNamespace>
     <AssemblyName>MatDo.Web</AssemblyName>
     <AddRazorSupportForMvc>true</AddRazorSupportForMvc>
+    <Version>$(MatDoModuleVersion)</Version>
+    <IsPackable>true</IsPackable>
+    <PackageId>$(AssemblyName)</PackageId>
+    <RepositoryUrl>https://github.com/Real-TTX/MatDo</RepositoryUrl>
     <GenerateEmbeddedFilesManifest>false</GenerateEmbeddedFilesManifest>
   </PropertyGroup>
 

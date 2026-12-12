@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+
+  <!-- The adapter of MatDo for MatCloud (MatDesign docs/PRODUCT-MODULES.md): DoModule : ICloudModule translates MatCloud's accounts, routes and housekeeping
+       into MatDo.Web. It compiles against the contract MatCloud.Modules only (PrivateAssets="all": MatCloud supplies the assembly) and against the product;
+       never MatCloud.Core. Not in MatDo.slnx: it is built and packed by the workflow module.yml once MatCloud.Modules is published. -->
+  <PropertyGroup>
+    <RootNamespace>MatDo.CloudModule</RootNamespace>
+    <AssemblyName>MatDo.CloudModule</AssemblyName>
+    <AddRazorSupportForMvc>true</AddRazorSupportForMvc>
+    <Version>$(MatDoModuleVersion)</Version>
+    <IsPackable>true</IsPackable>
+    <PackageId>$(AssemblyName)</PackageId>
+    <RepositoryUrl>https://github.com/Real-TTX/MatDo</RepositoryUrl>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="MatCloud.Modules" Version="1.0.0" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Microsoft.AspNetCore.Builder" />
+    <Using Include="Microsoft.AspNetCore.Http" />
+    <Using Include="Microsoft.AspNetCore.Routing" />
+    <Using Include="Microsoft.Extensions.DependencyInjection" />
+    <Using Include="Microsoft.Extensions.Logging" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\MatDo.Web\MatDo.Web.csproj" />
+  </ItemGroup>
+
+</Project>

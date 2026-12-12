@@ -1,0 +1,17 @@
+@model bool
+@*
+    The menu of MatDo in MatCloud's switcher (ICloudModule.MenuPartial; the model says whether it is the open one). The links go through Url.Page, so they
+    follow MatDo.Web's pages under /Do. MatDo's full menu (projects, teams, counts) comes with MatDo.Web's own menu partial (PRODUCT-MODULES.md, before step 4).
+*@
+<nav class="mat-nav__scroll" aria-label="@L["Tasks.Noun"]" data-nav-panel="do" hidden="@(!Model)">
+    <ul class="mat-nav__list">
+        <li><a class="mat-nav__item" href="@Url.Page("/Inbox")">@Ui.Icon("inbox")<span>@L["Project.Inbox"]</span></a></li>
+        <li><a class="mat-nav__item" href="@Url.Page("/Today")">@Ui.Icon("calendar-today")<span>@L["Today.Title"]</span></a></li>
+        <li><a class="mat-nav__item" href="@Url.Page("/Upcoming")">@Ui.Icon("calendar-days")<span>@L["Upcoming.Title"]</span></a></li>
+        <li><a class="mat-nav__item" href="@Url.Page("/Tasks/Index")">@Ui.Icon("sliders")<span>@L["Filter.Title"]</span></a></li>
+        <li><a class="mat-nav__item" href="@Url.Page("/Labels/Index")">@Ui.Icon("tag")<span>@L["Labels.Title"]</span></a></li>
+        <li><a class="mat-nav__item" href="@Url.Page("/Tasks/Completed")">@Ui.Icon("circle-check")<span>@L["Completed.Title"]</span></a></li>
+        <li><a class="mat-nav__item" href="@Url.Page("/Projects/Index")">@Ui.Icon("hash")<span>@L["Menu.MyProjects"]</span></a></li>
+        <li><a class="mat-nav__item" href="@Url.Page("/Teams/Index")">@Ui.Icon("users")<span>@L["Teams.Title"]</span></a></li>
+    </ul>
+</nav>

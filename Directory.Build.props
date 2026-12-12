@@ -19,6 +19,9 @@
     <MatDoMajor>0</MatDoMajor>
     <MatDoMinor>1</MatDoMinor>
 
+    <!-- The module MatCloud takes (MatDo.Web + MatDo.CloudModule, one version, workflow module.yml, tag MatDo.Module/v<version>): SemVer of its own. -->
+    <MatDoModuleVersion>1.0.0</MatDoModuleVersion>
+
     <BuildNumber Condition="'$(BuildNumber)' == ''">0</BuildNumber>
     <Channel Condition="'$(Channel)' == ''">local</Channel>
     <BuildDate Condition="'$(BuildDate)' == ''">$([System.DateTime]::UtcNow.ToString('yyyyMMdd'))</BuildDate>
