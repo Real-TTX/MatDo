@@ -41,10 +41,11 @@ public static class TaskRules
     }
 
     /// <summary>
-    /// Checks a task off on <paramref name="today"/>: a task without repetition is completed; a repeating one stays open and moves its date (and its deadline
-    /// by the same number of days) to <see cref="Recurrence.NextDue"/> and opens its sub-tasks again – past its end date it is completed. Every check-off
-    /// adds a completion (newest first, at most <see cref="TaskItem.MaxCompletions"/>). A completed task takes its open sub-tasks along.
-    /// Returns the task and every sub-task that changed.
+    /// Checks a task off on <paramref name="today"/>, as MatDo's server does (<c>TaskService.CompleteAsync</c>): a task without a valid repetition is
+    /// completed; a repeating one stays open and moves its date to <see cref="Recurrence.NextDue"/> (its deadline keeps the distance to the date – only
+    /// when it had a date) and opens its sub-tasks again – past its end date it is completed. Every check-off adds a completion (newest first, at most
+    /// <see cref="TaskItem.MaxCompletions"/>). A completed task takes its open sub-tasks along. Returns the task and every sub-task that changed.
+    /// The shared cases are Fixtures/taskrules.json.
     /// </summary>
     public static IReadOnlyList<TaskItem> Complete(TaskItem task, IReadOnlyList<TaskItem> allTasks, DateOnly today, DateTimeOffset now, string by)
     {
@@ -53,17 +54,16 @@ public static class TaskRules
             return [];
         }
 
-        var next = task.IsRepeating ? Recurrence.NextDue(task.Recurrence!, task.DueDate, today) : null;
+        var next = Recurrence.IsValid(task.Recurrence) ? Recurrence.NextDue(task.Recurrence!, task.DueDate, today) : null;
         var completion = new TaskCompletion { Id = Guid.NewGuid().ToString("D"), At = now, By = by, DueDate = task.DueDate, NextDue = next };
         var changed = new List<TaskItem>();
         var descendants = DescendantsOf(task.Id, allTasks);
         if (next is { } nextDue)
         {
-            var shift = nextDue.DayNumber - (task.DueDate ?? today).DayNumber;
             changed.Add(task with
             {
                 DueDate = nextDue,
-                DeadlineDate = task.DeadlineDate?.AddDays(shift),
+                DeadlineDate = task.DeadlineDate is { } deadline && task.DueDate is { } old ? deadline.AddDays(nextDue.DayNumber - old.DayNumber) : task.DeadlineDate,
                 Completions = Add(task.Completions, completion),
             });
 
@@ -83,26 +83,31 @@ public static class TaskRules
     }
 
     /// <summary>
-    /// Takes back the newest check-off: a completed task opens again; a repeating task that moved goes back to the date it had (and its deadline with it).
-    /// Null when there is nothing to take back.
+    /// Takes back the newest check-off, as MatDo's server does (<c>TaskService.ReopenAsync</c>, <c>CanUndo</c>): a completed task opens again (the
+    /// check-off that completed it leaves the history); a repeating task goes back to the date of that check-off (its deadline with it) as long as it still
+    /// stands on the date the check-off moved it to – nobody moved it since. Null when there is nothing to take back.
     /// </summary>
     public static TaskItem? Reopen(TaskItem task)
     {
         var newest = task.Completions.FirstOrDefault();
-        if (!task.IsCompleted && newest?.NextDue is null)
+        var rest = task.Completions.Skip(1).ToList();
+        if (task.IsCompleted)
+        {
+            return task with { IsCompleted = false, CompletedAt = null, Completions = newest is { NextDue: null } ? rest : task.Completions };
+        }
+
+        if (newest?.NextDue is not { } after || task.DueDate != after)
         {
             return null;
         }
 
-        var rest = task.Completions.Skip(1).ToList();
-        if (task.IsCompleted)
+        var back = newest.DueDate;
+        return task with
         {
-            return task with { IsCompleted = false, CompletedAt = null, Completions = newest is null ? task.Completions : rest };
-        }
-
-        var back = newest!.DueDate;
-        var shift = back is { } date && task.DueDate is { } due ? date.DayNumber - due.DayNumber : 0;
-        return task with { DueDate = back, DeadlineDate = task.DeadlineDate?.AddDays(shift), Completions = rest };
+            DueDate = back,
+            DeadlineDate = task.DeadlineDate is { } deadline && back is { } before ? deadline.AddDays(before.DayNumber - after.DayNumber) : task.DeadlineDate,
+            Completions = rest,
+        };
     }
 
     private static List<TaskCompletion> Add(IReadOnlyList<TaskCompletion> completions, TaskCompletion completion)
@@ -112,9 +117,11 @@ public static class TaskRules
 
     /// <summary>
     /// Merges a save (<paramref name="mine"/>, made from <paramref name="original"/>) with the newer version <paramref name="theirs"/>: what this save changed
-    /// wins, every other field comes from the newer version; when both changed a field, the later change (this save) wins. Comments and check-offs are
-    /// merged by their ids (an entry this save removed stays removed, one the other side added stays). Unknown properties of both sides are kept.
-    /// The result has the stamp of <paramref name="theirs"/>; the caller stamps the save.
+    /// wins, every other field comes from the newer version; when both changed a field, the later change (this save) wins. A missing value, null and an
+    /// empty list are the same. Comments and check-offs are merged by their ids, entry by entry the same way (an entry this save removed stays removed,
+    /// one the other side added stays, an entry both have comes from this save only when this save changed it); check-offs newest first (at most
+    /// <see cref="TaskItem.MaxCompletions"/>), comments oldest first, the id deciding between equal moments. Unknown properties of both sides are kept.
+    /// The result has the stamp of <paramref name="theirs"/>; the caller stamps the save. The shared cases are Fixtures/taskrules.json.
     /// </summary>
     public static T Merge<T>(T original, T mine, T theirs)
         where T : class
@@ -132,7 +139,7 @@ public static class TaskRules
             }
             else if (ListsById.Contains(key))
             {
-                value = MergeById(o[key] as JsonArray, m[key] as JsonArray, t[key] as JsonArray);
+                value = MergeById(key, o[key] as JsonArray, m[key] as JsonArray, t[key] as JsonArray);
             }
             else
             {
@@ -158,45 +165,51 @@ public static class TaskRules
             .Where(key => !StampFields.Contains(key) && !Same(a[key], b[key]))];
     }
 
-    private static JsonArray? MergeById(JsonArray? original, JsonArray? mine, JsonArray? theirs)
+    private static JsonArray MergeById(string key, JsonArray? original, JsonArray? mine, JsonArray? theirs)
     {
         static string? IdOf(JsonNode? node) => node is JsonObject entry && entry["id"] is JsonValue id && id.TryGetValue<string>(out var text) ? text : null;
-
-        var originalIds = (original ?? []).Select(IdOf).OfType<string>().ToHashSet(StringComparer.Ordinal);
-        var mineIds = (mine ?? []).Select(IdOf).OfType<string>().ToHashSet(StringComparer.Ordinal);
-        var theirIds = (theirs ?? []).Select(IdOf).OfType<string>().ToHashSet(StringComparer.Ordinal);
-        var merged = new List<JsonNode>();
-        var taken = new HashSet<string>(StringComparer.Ordinal);
-
-        // the entries of both, minus what one side removed; mine first where both have it (the order of the newer side otherwise)
-        foreach (var entry in (mine ?? []).Concat(theirs ?? []))
+        static Dictionary<string, JsonNode> ById(JsonArray? list)
         {
-            if (entry is null || IdOf(entry) is not { } id || !taken.Add(id))
+            var result = new Dictionary<string, JsonNode>(StringComparer.Ordinal);
+            foreach (var entry in list ?? [])
+            {
+                if (entry is not null && IdOf(entry) is { } id)
+                {
+                    result.TryAdd(id, entry);
+                }
+            }
+
+            return result;
+        }
+
+        var originalById = ById(original);
+        var mineById = ById(mine);
+        var theirsById = ById(theirs);
+        var merged = new List<(string Id, JsonNode Entry)>();
+        foreach (var id in mineById.Keys.Concat(theirsById.Keys).Distinct(StringComparer.Ordinal))
+        {
+            var removedByMe = originalById.ContainsKey(id) && !mineById.ContainsKey(id);
+            var removedByThem = originalById.ContainsKey(id) && !theirsById.ContainsKey(id);
+            if (removedByMe || removedByThem)
             {
                 continue;
             }
 
-            var removedByMe = originalIds.Contains(id) && !mineIds.Contains(id);
-            var removedByThem = originalIds.Contains(id) && !theirIds.Contains(id);
-            if (!removedByMe && !removedByThem)
-            {
-                merged.Add(entry);
-            }
+            // an entry both have: this save's only when it changed it
+            var entry = mineById.TryGetValue(id, out var my) && theirsById.TryGetValue(id, out var their)
+                ? (originalById.TryGetValue(id, out var before) && Same(before, my) ? their : my)
+                : mineById.GetValueOrDefault(id) ?? theirsById[id];
+            merged.Add((id, entry));
         }
 
-        // newest first when the entries carry a moment (check-offs: at, comments: createdAt)
-        var ordered = merged
-            .OrderByDescending(entry => Moment(entry, "at") ?? Moment(entry, "createdAt") ?? DateTimeOffset.MinValue)
-            .ToList();
-        if (merged.Any(entry => entry["createdAt"] is not null) && merged.All(entry => entry["at"] is null))
-        {
-            ordered.Reverse(); // comments read oldest first
-        }
-
+        // check-offs newest first (at most MaxCompletions), comments oldest first; the id decides between equal moments
+        var ordered = key == "completions"
+            ? merged.OrderByDescending(item => Moment(item.Entry, "at") ?? DateTimeOffset.MinValue).ThenBy(item => item.Id, StringComparer.Ordinal).Take(TaskItem.MaxCompletions)
+            : merged.OrderBy(item => Moment(item.Entry, "createdAt") ?? DateTimeOffset.MinValue).ThenBy(item => item.Id, StringComparer.Ordinal);
         var array = new JsonArray();
-        foreach (var entry in ordered.Take(TaskItem.MaxCompletions * 10))
+        foreach (var item in ordered)
         {
-            array.Add(entry.DeepClone());
+            array.Add(item.Entry.DeepClone());
         }
 
         return array;

@@ -39,8 +39,9 @@ src/MatDo.Domain                THE domain, a package for the whole family (MatD
   Texts/Dates.cs, Text.cs       dates in words, the texts of the domain (EN/DE, the same as the catalog: DomainTextTests); Languages.Resolver = the request's
                                 language (Localization/Languages.cs, a module initializer); MatDo uses Dates through a global alias (MatDo.csproj)
   Records/                      the records of the format (ThixDo docs/FORMAT.md: a folder list, MatCloud's general sync), RecordFormat (source-generated JSON),
-                                TaskRules (check-off, reopen, merge per field) – MatDo's own API keeps its bodies (Services/Apps/AppRecords.cs)
-  Fixtures/*.json               the shared cases (quickadd, recurrence, calendar): MatDo.Domain.Tests checks them (MATDO_WRITE_FIXTURES=1 writes them anew), MatDo for iOS
+                                TaskRules (check-off and reopen as TaskService.CompleteAsync/ReopenAsync, merge per field; Fixtures/taskrules.json) – MatDo's
+                                own API keeps its bodies (Services/Apps/AppRecords.cs); a change of the check-off rules in TaskService goes into TaskRules too
+  Fixtures/*.json               the shared cases (quickadd, recurrence, calendar, taskrules): MatDo.Domain.Tests checks them (MATDO_WRITE_FIXTURES=1 writes them anew), MatDo for iOS
                                 passes them too (Swift package MatDoFixtures of Package.swift, taken by the commit of a tag MatDo.Domain/v*)
 src/MatDo
   Program.cs                    composition root (cookie auth with DB sessions, MatIdentity sign-in, the bearer scheme of the apps, platform contract, razor conventions, rate limits "webhook"/"signin"/"appsignin"/"apps", /health, APIs)

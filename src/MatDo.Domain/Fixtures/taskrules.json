@@ -1,0 +1,2516 @@
+{
+  "about": "The rules of tasks of MatDo (MatDo.Domain TaskRules, as MatDo's server: TaskService.CompleteAsync/ReopenAsync): checking off, taking the newest check-off back, and the merge per field of a save (mine, made from original) that meets a newer version (theirs). Records are the format's JSON. complete/reopen answer the fields that changed of every task that changed (a check-off made here has no fixed id: its id is left out); merge answers the record, where a missing value and null are the same. Written by MatDo's tests (TaskRulesFixtureTests); every port must give the same answers.",
+  "now": "2026-12-12T09:30:00+00:00",
+  "by": "Anna",
+  "complete": [
+    {
+      "name": "a task without repetition is completed",
+      "today": "2026-12-12",
+      "taskId": "a",
+      "tasks": [
+        {
+          "id": "a",
+          "revision": 0,
+          "updatedAt": "0001-01-01T00:00:00+00:00",
+          "updatedBy": "",
+          "createdAt": "0001-01-01T00:00:00+00:00",
+          "projectId": "p",
+          "content": "Einkaufen",
+          "priority": 4,
+          "dueDate": "2026-12-12",
+          "labels": [],
+          "isCompleted": false,
+          "sortOrder": 0,
+          "source": "App",
+          "comments": [],
+          "completions": []
+        }
+      ],
+      "changed": [
+        {
+          "id": "a",
+          "dueDate": "2026-12-12",
+          "deadlineDate": null,
+          "isCompleted": true,
+          "completedAt": "2026-12-12T09:30:00+00:00",
+          "completions": [
+            {
+              "id": null,
+              "at": "2026-12-12T09:30:00+00:00",
+              "by": "Anna",
+              "dueDate": "2026-12-12",
+              "nextDue": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a completed task takes its open sub-tasks along, at any depth; a completed sub-task stays as it is",
+      "today": "2026-12-12",
+      "taskId": "a",
+      "tasks": [
+        {
+          "id": "a",
+          "revision": 0,
+          "updatedAt": "0001-01-01T00:00:00+00:00",
+          "updatedBy": "",
+          "createdAt": "0001-01-01T00:00:00+00:00",
+          "projectId": "p",
+          "content": "Umzug",
+          "priority": 4,
+          "dueDate": "2026-12-14",
+          "labels": [],
+          "isCompleted": false,
+          "sortOrder": 0,
+          "source": "App",
+          "comments": [],
+          "completions": []
+        },
+        {
+          "id": "b",
+          "revision": 0,
+          "updatedAt": "0001-01-01T00:00:00+00:00",
+          "updatedBy": "",
+          "createdAt": "0001-01-01T00:00:00+00:00",
+          "projectId": "p",
+          "parentId": "a",
+          "content": "Kartons",
+          "priority": 4,
+          "dueDate": "2026-12-13",
+          "labels": [],
+          "isCompleted": false,
+          "sortOrder": 0,
+          "source": "App",
+          "comments": [],
+          "completions": []
+        },
+        {
+          "id": "c",
+          "revision": 0,
+          "updatedAt": "0001-01-01T00:00:00+00:00",
+          "updatedBy": "",
+          "createdAt": "0001-01-01T00:00:00+00:00",
+          "projectId": "p",
+          "parentId": "b",
+          "content": "Klebeband",
+          "priority": 4,
+          "labels": [],
+          "isCompleted": false,
+          "sortOrder": 0,
+          "source": "App",
+          "comments": [],
+          "completions": []
+        },
+        {
+          "id": "d",
+          "revision": 0,
+          "updatedAt": "0001-01-01T00:00:00+00:00",
+          "updatedBy": "",
+          "createdAt": "0001-01-01T00:00:00+00:00",
+          "projectId": "p",
+          "parentId": "a",
+          "content": "Schon erledigt",
+          "priority": 4,
+          "labels": [],
+          "isCompleted": true,
+          "completedAt": "2026-12-01T08:00:00+00:00",
+          "sortOrder": 0,
+          "source": "App",
+          "comments": [],
+          "completions": [
+            {
+              "id": "d1",
+              "at": "2026-12-01T08:00:00+00:00",
+              "by": "Anna"
+            }
+          ]
+        },
+        {
+          "id": "e",
+          "revision": 0,
+          "updatedAt": "0001-01-01T00:00:00+00:00",
+          "updatedBy": "",
+          "createdAt": "0001-01-01T00:00:00+00:00",
+          "projectId": "p",
+          "content": "Andere Aufgabe",
+          "priority": 4,
+          "labels": [],
+          "isCompleted": false,
+          "sortOrder": 0,
+          "source": "App",
+          "comments": [],
+          "completions": []
+        }
+      ],
+      "changed": [
+        {
+          "id": "a",
+          "dueDate": "2026-12-14",
+          "deadlineDate": null,
+          "isCompleted": true,
+          "completedAt": "2026-12-12T09:30:00+00:00",
+          "completions": [
+            {
+              "id": null,
+              "at": "2026-12-12T09:30:00+00:00",
+              "by": "Anna",
+              "dueDate": "2026-12-14",
+              "nextDue": null
+            }
+          ]
+        },
+        {
+          "id": "b",
+          "dueDate": "2026-12-13",
+          "deadlineDate": null,
+          "isCompleted": true,
+          "completedAt": "2026-12-12T09:30:00+00:00",
+          "completions": [
+            {
+              "id": null,
+              "at": "2026-12-12T09:30:00+00:00",
+              "by": "Anna",
+              "dueDate": "2026-12-13",
+              "nextDue": null
+            }
+          ]
+        },
+        {
+          "id": "c",
+          "dueDate": null,
+          "deadlineDate": null,
+          "isCompleted": true,
+          "completedAt": "2026-12-12T09:30:00+00:00",
+          "completions": [
+            {
+              "id": null,
+              "at": "2026-12-12T09:30:00+00:00",
+              "by": "Anna",
+              "dueDate": null,
+              "nextDue": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a repeating task moves on: its deadline keeps the distance, its completed sub-tasks open again",
+      "today": "2026-12-12",
+      "taskId": "a",
+      "tasks": [
+        {
+          "id": "a",
+          "revision": 0,
+          "updatedAt": "0001-01-01T00:00:00+00:00",
+          "updatedBy": "",
+          "createdAt": "0001-01-01T00:00:00+00:00",
+          "projectId": "p",
+          "content": "Müll",
+          "priority": 4,
+          "dueDate": "2026-12-10",
+          "recurrence": "w:1",
+          "deadlineDate": "2026-12-12",
+          "labels": [],
+          "isCompleted": false,
+          "sortOrder": 0,
+          "source": "App",
+          "comments": [],
+          "completions": [
+            {
+              "id": "a1",
+              "at": "2026-12-03T08:00:00+00:00",
+              "by": "Anna",
+              "dueDate": "2026-12-03",
+              "nextDue": "2026-12-10"
+            }
+          ]
+        },
+        {
+          "id": "b",
+          "revision": 0,
+          "updatedAt": "0001-01-01T00:00:00+00:00",
+          "updatedBy": "",
+          "createdAt": "0001-01-01T00:00:00+00:00",
+          "projectId": "p",
+          "parentId": "a",
+          "content": "Tonne raus",
+          "priority": 4,
+          "labels": [],
+          "isCompleted": true,
+          "completedAt": "2026-12-01T08:00:00+00:00",
+          "sortOrder": 0,
+          "source": "App",
+          "comments": [],
+          "completions": []
+        },
+        {
+          "id": "c",
+          "revision": 0,
+          "updatedAt": "0001-01-01T00:00:00+00:00",
+          "updatedBy": "",
+          "createdAt": "0001-01-01T00:00:00+00:00",
+          "projectId": "p",
+          "parentId": "a",
+          "content": "Noch offen",
+          "priority": 4,
+          "labels": [],
+          "isCompleted": false,
+          "sortOrder": 0,
+          "source": "App",
+          "comments": [],
+          "completions": []
+        }
+      ],
+      "changed": [
+        {
+          "id": "a",
+          "dueDate": "2026-12-17",
+          "deadlineDate": "2026-12-19",
+          "isCompleted": false,
+          "completedAt": null,
+          "completions": [
+            {
+              "id": null,
+              "at": "2026-12-12T09:30:00+00:00",
+              "by": "Anna",
+              "dueDate": "2026-12-10",
+              "nextDue": "2026-12-17"
+            },
+            {
+              "id": "a1",
+              "at": "2026-12-03T08:00:00+00:00",
+              "by": "Anna",
+              "dueDate": "2026-12-03",
+              "nextDue": "2026-12-10"
+            }
+          ]
+        },
+        {
+          "id": "b",
+          "dueDate": null,
+          "deadlineDate": null,
+          "isCompleted": false,
+          "completedAt": null,
+          "completions": []
+        }
+      ]
+    },
+    {
+      "name": "a repeating task without a date moves from today; its deadline stays",
+      "today": "2026-12-12",
+      "taskId": "a",
+      "tasks": [
+        {
+          "id": "a",
+          "revision": 0,
+          "updatedAt": "0001-01-01T00:00:00+00:00",
+          "updatedBy": "",
+          "createdAt": "0001-01-01T00:00:00+00:00",
+          "projectId": "p",
+          "content": "Gießen",
+          "priority": 4,
+          "recurrence": "d:3",
+          "deadlineDate": "2026-12-20",
+          "labels": [],
+          "isCompleted": false,
+          "sortOrder": 0,
+          "source": "App",
+          "comments": [],
+          "completions": []
+        }
+      ],
+      "changed": [
+        {
+          "id": "a",
+          "dueDate": "2026-12-15",
+          "deadlineDate": "2026-12-20",
+          "isCompleted": false,
+          "completedAt": null,
+          "completions": [
+            {
+              "id": null,
+              "at": "2026-12-12T09:30:00+00:00",
+              "by": "Anna",
+              "dueDate": null,
+              "nextDue": "2026-12-15"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a repeating task counted from the check-off moves from today",
+      "today": "2026-12-12",
+      "taskId": "a",
+      "tasks": [
+        {
+          "id": "a",
+          "revision": 0,
+          "updatedAt": "0001-01-01T00:00:00+00:00",
+          "updatedBy": "",
+          "createdAt": "0001-01-01T00:00:00+00:00",
+          "projectId": "p",
+          "content": "Haare schneiden",
+          "priority": 4,
+          "dueDate": "2026-11-01",
+          "recurrence": "d:14;c",
+          "labels": [],
+          "isCompleted": false,
+          "sortOrder": 0,
+          "source": "App",
+          "comments": [],
+          "completions": []
+        }
+      ],
+      "changed": [
+        {
+          "id": "a",
+          "dueDate": "2026-12-26",
+          "deadlineDate": null,
+          "isCompleted": false,
+          "completedAt": null,
+          "completions": [
+            {
+              "id": null,
+              "at": "2026-12-12T09:30:00+00:00",
+              "by": "Anna",
+              "dueDate": "2026-11-01",
+              "nextDue": "2026-12-26"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a repeating task past its end date is completed",
+      "today": "2026-12-12",
+      "taskId": "a",
+      "tasks": [
+        {
+          "id": "a",
+          "revision": 0,
+          "updatedAt": "0001-01-01T00:00:00+00:00",
+          "updatedBy": "",
+          "createdAt": "0001-01-01T00:00:00+00:00",
+          "projectId": "p",
+          "content": "Adventskalender",
+          "priority": 4,
+          "dueDate": "2026-12-24",
+          "recurrence": "d:1;u=2026-12-24",
+          "labels": [],
+          "isCompleted": false,
+          "sortOrder": 0,
+          "source": "App",
+          "comments": [],
+          "completions": []
+        }
+      ],
+      "changed": [
+        {
+          "id": "a",
+          "dueDate": "2026-12-24",
+          "deadlineDate": null,
+          "isCompleted": true,
+          "completedAt": "2026-12-12T09:30:00+00:00",
+          "completions": [
+            {
+              "id": null,
+              "at": "2026-12-12T09:30:00+00:00",
+              "by": "Anna",
+              "dueDate": "2026-12-24",
+              "nextDue": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a task with a rule that is not valid is completed like any other",
+      "today": "2026-12-12",
+      "taskId": "a",
+      "tasks": [
+        {
+          "id": "a",
+          "revision": 0,
+          "updatedAt": "0001-01-01T00:00:00+00:00",
+          "updatedBy": "",
+          "createdAt": "0001-01-01T00:00:00+00:00",
+          "projectId": "p",
+          "content": "Kaputte Regel",
+          "priority": 4,
+          "dueDate": "2026-12-12",
+          "recurrence": "x:1",
+          "labels": [],
+          "isCompleted": false,
+          "sortOrder": 0,
+          "source": "App",
+          "comments": [],
+          "completions": []
+        }
+      ],
+      "changed": [
+        {
+          "id": "a",
+          "dueDate": "2026-12-12",
+          "deadlineDate": null,
+          "isCompleted": true,
+          "completedAt": "2026-12-12T09:30:00+00:00",
+          "completions": [
+            {
+              "id": null,
+              "at": "2026-12-12T09:30:00+00:00",
+              "by": "Anna",
+              "dueDate": "2026-12-12",
+              "nextDue": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a completed task does not change",
+      "today": "2026-12-12",
+      "taskId": "a",
+      "tasks": [
+        {
+          "id": "a",
+          "revision": 0,
+          "updatedAt": "0001-01-01T00:00:00+00:00",
+          "updatedBy": "",
+          "createdAt": "0001-01-01T00:00:00+00:00",
+          "projectId": "p",
+          "content": "Fertig",
+          "priority": 4,
+          "labels": [],
+          "isCompleted": true,
+          "completedAt": "2026-12-01T08:00:00+00:00",
+          "sortOrder": 0,
+          "source": "App",
+          "comments": [],
+          "completions": []
+        },
+        {
+          "id": "b",
+          "revision": 0,
+          "updatedAt": "0001-01-01T00:00:00+00:00",
+          "updatedBy": "",
+          "createdAt": "0001-01-01T00:00:00+00:00",
+          "projectId": "p",
+          "parentId": "a",
+          "content": "Offen",
+          "priority": 4,
+          "labels": [],
+          "isCompleted": false,
+          "sortOrder": 0,
+          "source": "App",
+          "comments": [],
+          "completions": []
+        }
+      ],
+      "changed": []
+    }
+  ],
+  "reopen": [
+    {
+      "name": "a completed task opens; the check-off that completed it leaves the history",
+      "task": {
+        "id": "a",
+        "revision": 0,
+        "updatedAt": "0001-01-01T00:00:00+00:00",
+        "updatedBy": "",
+        "createdAt": "0001-01-01T00:00:00+00:00",
+        "projectId": "",
+        "content": "x",
+        "priority": 4,
+        "dueDate": "2026-12-12",
+        "labels": [],
+        "isCompleted": true,
+        "completedAt": "2026-12-12T09:30:00+00:00",
+        "sortOrder": 0,
+        "source": "App",
+        "comments": [],
+        "completions": [
+          {
+            "id": "c2",
+            "at": "2026-12-12T09:30:00+00:00",
+            "by": "Anna",
+            "dueDate": "2026-12-12"
+          },
+          {
+            "id": "c1",
+            "at": "2026-12-01T08:00:00+00:00",
+            "by": "Ben",
+            "dueDate": "2026-12-01",
+            "nextDue": "2026-12-12"
+          }
+        ]
+      },
+      "expect": {
+        "id": "a",
+        "dueDate": "2026-12-12",
+        "deadlineDate": null,
+        "isCompleted": false,
+        "completedAt": null,
+        "completions": [
+          {
+            "id": "c1",
+            "at": "2026-12-01T08:00:00+00:00",
+            "by": "Ben",
+            "dueDate": "2026-12-01",
+            "nextDue": "2026-12-12"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a completed task without a check-off opens",
+      "task": {
+        "id": "a",
+        "revision": 0,
+        "updatedAt": "0001-01-01T00:00:00+00:00",
+        "updatedBy": "",
+        "createdAt": "0001-01-01T00:00:00+00:00",
+        "projectId": "",
+        "content": "x",
+        "priority": 4,
+        "labels": [],
+        "isCompleted": true,
+        "completedAt": "2026-12-12T09:30:00+00:00",
+        "sortOrder": 0,
+        "source": "App",
+        "comments": [],
+        "completions": []
+      },
+      "expect": {
+        "id": "a",
+        "dueDate": null,
+        "deadlineDate": null,
+        "isCompleted": false,
+        "completedAt": null,
+        "completions": []
+      }
+    },
+    {
+      "name": "a completed task whose newest check-off moved it keeps its history",
+      "task": {
+        "id": "a",
+        "revision": 0,
+        "updatedAt": "0001-01-01T00:00:00+00:00",
+        "updatedBy": "",
+        "createdAt": "0001-01-01T00:00:00+00:00",
+        "projectId": "",
+        "content": "x",
+        "priority": 4,
+        "dueDate": "2026-12-19",
+        "labels": [],
+        "isCompleted": true,
+        "completedAt": "2026-12-12T09:30:00+00:00",
+        "sortOrder": 0,
+        "source": "App",
+        "comments": [],
+        "completions": [
+          {
+            "id": "c1",
+            "at": "2026-12-12T09:30:00+00:00",
+            "by": "Anna",
+            "dueDate": "2026-12-12",
+            "nextDue": "2026-12-19"
+          }
+        ]
+      },
+      "expect": {
+        "id": "a",
+        "dueDate": "2026-12-19",
+        "deadlineDate": null,
+        "isCompleted": false,
+        "completedAt": null,
+        "completions": [
+          {
+            "id": "c1",
+            "at": "2026-12-12T09:30:00+00:00",
+            "by": "Anna",
+            "dueDate": "2026-12-12",
+            "nextDue": "2026-12-19"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a repeating task goes back to the date of its newest check-off, its deadline with it",
+      "task": {
+        "id": "a",
+        "revision": 0,
+        "updatedAt": "0001-01-01T00:00:00+00:00",
+        "updatedBy": "",
+        "createdAt": "0001-01-01T00:00:00+00:00",
+        "projectId": "",
+        "content": "x",
+        "priority": 4,
+        "dueDate": "2026-12-17",
+        "recurrence": "w:1",
+        "deadlineDate": "2026-12-19",
+        "labels": [],
+        "isCompleted": false,
+        "sortOrder": 0,
+        "source": "App",
+        "comments": [],
+        "completions": [
+          {
+            "id": "c2",
+            "at": "2026-12-12T09:30:00+00:00",
+            "by": "Anna",
+            "dueDate": "2026-12-10",
+            "nextDue": "2026-12-17"
+          },
+          {
+            "id": "c1",
+            "at": "2026-12-03T08:00:00+00:00",
+            "by": "Ben",
+            "dueDate": "2026-12-03",
+            "nextDue": "2026-12-10"
+          }
+        ]
+      },
+      "expect": {
+        "id": "a",
+        "dueDate": "2026-12-10",
+        "deadlineDate": "2026-12-12",
+        "isCompleted": false,
+        "completedAt": null,
+        "completions": [
+          {
+            "id": "c1",
+            "at": "2026-12-03T08:00:00+00:00",
+            "by": "Ben",
+            "dueDate": "2026-12-03",
+            "nextDue": "2026-12-10"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a repeating task that was moved since its newest check-off stays",
+      "task": {
+        "id": "a",
+        "revision": 0,
+        "updatedAt": "0001-01-01T00:00:00+00:00",
+        "updatedBy": "",
+        "createdAt": "0001-01-01T00:00:00+00:00",
+        "projectId": "",
+        "content": "x",
+        "priority": 4,
+        "dueDate": "2026-12-18",
+        "recurrence": "w:1",
+        "labels": [],
+        "isCompleted": false,
+        "sortOrder": 0,
+        "source": "App",
+        "comments": [],
+        "completions": [
+          {
+            "id": "c1",
+            "at": "2026-12-12T09:30:00+00:00",
+            "by": "Anna",
+            "dueDate": "2026-12-10",
+            "nextDue": "2026-12-17"
+          }
+        ]
+      },
+      "expect": null
+    },
+    {
+      "name": "a repeating task checked off without a date goes back to none; its deadline stays",
+      "task": {
+        "id": "a",
+        "revision": 0,
+        "updatedAt": "0001-01-01T00:00:00+00:00",
+        "updatedBy": "",
+        "createdAt": "0001-01-01T00:00:00+00:00",
+        "projectId": "",
+        "content": "x",
+        "priority": 4,
+        "dueDate": "2026-12-15",
+        "recurrence": "d:3",
+        "deadlineDate": "2026-12-20",
+        "labels": [],
+        "isCompleted": false,
+        "sortOrder": 0,
+        "source": "App",
+        "comments": [],
+        "completions": [
+          {
+            "id": "c1",
+            "at": "2026-12-12T09:30:00+00:00",
+            "by": "Anna",
+            "nextDue": "2026-12-15"
+          }
+        ]
+      },
+      "expect": {
+        "id": "a",
+        "dueDate": null,
+        "deadlineDate": "2026-12-20",
+        "isCompleted": false,
+        "completedAt": null,
+        "completions": []
+      }
+    },
+    {
+      "name": "an open task without a check-off has nothing to take back",
+      "task": {
+        "id": "a",
+        "revision": 0,
+        "updatedAt": "0001-01-01T00:00:00+00:00",
+        "updatedBy": "",
+        "createdAt": "0001-01-01T00:00:00+00:00",
+        "projectId": "",
+        "content": "x",
+        "priority": 4,
+        "dueDate": "2026-12-12",
+        "labels": [],
+        "isCompleted": false,
+        "sortOrder": 0,
+        "source": "App",
+        "comments": [],
+        "completions": []
+      },
+      "expect": null
+    },
+    {
+      "name": "an open task whose newest check-off did not move it has nothing to take back",
+      "task": {
+        "id": "a",
+        "revision": 0,
+        "updatedAt": "0001-01-01T00:00:00+00:00",
+        "updatedBy": "",
+        "createdAt": "0001-01-01T00:00:00+00:00",
+        "projectId": "",
+        "content": "x",
+        "priority": 4,
+        "dueDate": "2026-12-12",
+        "labels": [],
+        "isCompleted": false,
+        "sortOrder": 0,
+        "source": "App",
+        "comments": [],
+        "completions": [
+          {
+            "id": "c1",
+            "at": "2026-12-01T08:00:00+00:00",
+            "by": "Anna",
+            "dueDate": "2026-12-01"
+          }
+        ]
+      },
+      "expect": null
+    }
+  ],
+  "merge": [
+    {
+      "name": "what this save changed wins, every other field comes from the newer version",
+      "original": {
+        "id": "t",
+        "revision": 3,
+        "updatedAt": "2026-12-10T10:00:00+00:00",
+        "updatedBy": "pc",
+        "createdAt": "2026-12-01T08:00:00+00:00",
+        "projectId": "p",
+        "content": "Steuer",
+        "description": "Belege",
+        "priority": 4,
+        "dueDate": "2026-12-20",
+        "labels": [
+          "l1"
+        ],
+        "isCompleted": false,
+        "sortOrder": 2,
+        "source": "App",
+        "comments": [
+          {
+            "id": "k1",
+            "author": "Anna",
+            "text": "Erster",
+            "createdAt": "2026-12-02T08:00:00+00:00"
+          },
+          {
+            "id": "k2",
+            "author": "Ben",
+            "text": "Zweiter",
+            "createdAt": "2026-12-03T08:00:00+00:00"
+          }
+        ],
+        "completions": [
+          {
+            "id": "c1",
+            "at": "2026-12-05T08:00:00+00:00",
+            "by": "Anna",
+            "dueDate": "2026-12-05",
+            "nextDue": "2026-12-20"
+          }
+        ]
+      },
+      "mine": {
+        "id": "t",
+        "revision": 3,
+        "updatedAt": "2026-12-10T10:00:00+00:00",
+        "updatedBy": "pc",
+        "createdAt": "2026-12-01T08:00:00+00:00",
+        "projectId": "p",
+        "content": "Steuer",
+        "description": "Belege",
+        "priority": 1,
+        "dueDate": "2026-12-20",
+        "labels": [
+          "l1"
+        ],
+        "isCompleted": false,
+        "sortOrder": 2,
+        "source": "App",
+        "comments": [
+          {
+            "id": "k1",
+            "author": "Anna",
+            "text": "Erster",
+            "createdAt": "2026-12-02T08:00:00+00:00"
+          },
+          {
+            "id": "k2",
+            "author": "Ben",
+            "text": "Zweiter",
+            "createdAt": "2026-12-03T08:00:00+00:00"
+          }
+        ],
+        "completions": [
+          {
+            "id": "c1",
+            "at": "2026-12-05T08:00:00+00:00",
+            "by": "Anna",
+            "dueDate": "2026-12-05",
+            "nextDue": "2026-12-20"
+          }
+        ]
+      },
+      "theirs": {
+        "id": "t",
+        "revision": 4,
+        "updatedAt": "2026-12-11T10:00:00+00:00",
+        "updatedBy": "iphone",
+        "createdAt": "2026-12-01T08:00:00+00:00",
+        "projectId": "p",
+        "content": "Steuer",
+        "description": "Belege, Quittungen",
+        "priority": 4,
+        "dueDate": "2026-12-20",
+        "labels": [
+          "l1"
+        ],
+        "isCompleted": false,
+        "sortOrder": 2,
+        "source": "App",
+        "comments": [
+          {
+            "id": "k1",
+            "author": "Anna",
+            "text": "Erster",
+            "createdAt": "2026-12-02T08:00:00+00:00"
+          },
+          {
+            "id": "k2",
+            "author": "Ben",
+            "text": "Zweiter",
+            "createdAt": "2026-12-03T08:00:00+00:00"
+          }
+        ],
+        "completions": [
+          {
+            "id": "c1",
+            "at": "2026-12-05T08:00:00+00:00",
+            "by": "Anna",
+            "dueDate": "2026-12-05",
+            "nextDue": "2026-12-20"
+          }
+        ]
+      },
+      "expect": {
+        "id": "t",
+        "revision": 4,
+        "updatedAt": "2026-12-11T10:00:00+00:00",
+        "updatedBy": "iphone",
+        "createdAt": "2026-12-01T08:00:00+00:00",
+        "projectId": "p",
+        "content": "Steuer",
+        "description": "Belege, Quittungen",
+        "priority": 1,
+        "dueDate": "2026-12-20",
+        "labels": [
+          "l1"
+        ],
+        "isCompleted": false,
+        "sortOrder": 2,
+        "source": "App",
+        "comments": [
+          {
+            "id": "k1",
+            "author": "Anna",
+            "text": "Erster",
+            "createdAt": "2026-12-02T08:00:00+00:00"
+          },
+          {
+            "id": "k2",
+            "author": "Ben",
+            "text": "Zweiter",
+            "createdAt": "2026-12-03T08:00:00+00:00"
+          }
+        ],
+        "completions": [
+          {
+            "id": "c1",
+            "at": "2026-12-05T08:00:00+00:00",
+            "by": "Anna",
+            "dueDate": "2026-12-05",
+            "nextDue": "2026-12-20"
+          }
+        ]
+      }
+    },
+    {
+      "name": "both changed the same field: this save wins",
+      "original": {
+        "id": "t",
+        "revision": 3,
+        "updatedAt": "2026-12-10T10:00:00+00:00",
+        "updatedBy": "pc",
+        "createdAt": "2026-12-01T08:00:00+00:00",
+        "projectId": "p",
+        "content": "Steuer",
+        "description": "Belege",
+        "priority": 4,
+        "dueDate": "2026-12-20",
+        "labels": [
+          "l1"
+        ],
+        "isCompleted": false,
+        "sortOrder": 2,
+        "source": "App",
+        "comments": [
+          {
+            "id": "k1",
+            "author": "Anna",
+            "text": "Erster",
+            "createdAt": "2026-12-02T08:00:00+00:00"
+          },
+          {
+            "id": "k2",
+            "author": "Ben",
+            "text": "Zweiter",
+            "createdAt": "2026-12-03T08:00:00+00:00"
+          }
+        ],
+        "completions": [
+          {
+            "id": "c1",
+            "at": "2026-12-05T08:00:00+00:00",
+            "by": "Anna",
+            "dueDate": "2026-12-05",
+            "nextDue": "2026-12-20"
+          }
+        ]
+      },
+      "mine": {
+        "id": "t",
+        "revision": 3,
+        "updatedAt": "2026-12-10T10:00:00+00:00",
+        "updatedBy": "pc",
+        "createdAt": "2026-12-01T08:00:00+00:00",
+        "projectId": "p",
+        "content": "Steuer 2026",
+        "description": "Belege",
+        "priority": 4,
+        "dueDate": "2026-12-20",
+        "labels": [
+          "l1"
+        ],
+        "isCompleted": false,
+        "sortOrder": 2,
+        "source": "App",
+        "comments": [
+          {
+            "id": "k1",
+            "author": "Anna",
+            "text": "Erster",
+            "createdAt": "2026-12-02T08:00:00+00:00"
+          },
+          {
+            "id": "k2",
+            "author": "Ben",
+            "text": "Zweiter",
+            "createdAt": "2026-12-03T08:00:00+00:00"
+          }
+        ],
+        "completions": [
+          {
+            "id": "c1",
+            "at": "2026-12-05T08:00:00+00:00",
+            "by": "Anna",
+            "dueDate": "2026-12-05",
+            "nextDue": "2026-12-20"
+          }
+        ]
+      },
+      "theirs": {
+        "id": "t",
+        "revision": 4,
+        "updatedAt": "2026-12-10T10:00:00+00:00",
+        "updatedBy": "pc",
+        "createdAt": "2026-12-01T08:00:00+00:00",
+        "projectId": "p",
+        "content": "Steuererklärung",
+        "description": "Belege",
+        "priority": 4,
+        "dueDate": "2026-12-20",
+        "labels": [
+          "l1"
+        ],
+        "isCompleted": false,
+        "sortOrder": 2,
+        "source": "App",
+        "comments": [
+          {
+            "id": "k1",
+            "author": "Anna",
+            "text": "Erster",
+            "createdAt": "2026-12-02T08:00:00+00:00"
+          },
+          {
+            "id": "k2",
+            "author": "Ben",
+            "text": "Zweiter",
+            "createdAt": "2026-12-03T08:00:00+00:00"
+          }
+        ],
+        "completions": [
+          {
+            "id": "c1",
+            "at": "2026-12-05T08:00:00+00:00",
+            "by": "Anna",
+            "dueDate": "2026-12-05",
+            "nextDue": "2026-12-20"
+          }
+        ]
+      },
+      "expect": {
+        "id": "t",
+        "revision": 4,
+        "updatedAt": "2026-12-10T10:00:00+00:00",
+        "updatedBy": "pc",
+        "createdAt": "2026-12-01T08:00:00+00:00",
+        "projectId": "p",
+        "content": "Steuer 2026",
+        "description": "Belege",
+        "priority": 4,
+        "dueDate": "2026-12-20",
+        "labels": [
+          "l1"
+        ],
+        "isCompleted": false,
+        "sortOrder": 2,
+        "source": "App",
+        "comments": [
+          {
+            "id": "k1",
+            "author": "Anna",
+            "text": "Erster",
+            "createdAt": "2026-12-02T08:00:00+00:00"
+          },
+          {
+            "id": "k2",
+            "author": "Ben",
+            "text": "Zweiter",
+            "createdAt": "2026-12-03T08:00:00+00:00"
+          }
+        ],
+        "completions": [
+          {
+            "id": "c1",
+            "at": "2026-12-05T08:00:00+00:00",
+            "by": "Anna",
+            "dueDate": "2026-12-05",
+            "nextDue": "2026-12-20"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a field this save did not change takes the newer version, even back to empty",
+      "original": {
+        "id": "t",
+        "revision": 3,
+        "updatedAt": "2026-12-10T10:00:00+00:00",
+        "updatedBy": "pc",
+        "createdAt": "2026-12-01T08:00:00+00:00",
+        "projectId": "p",
+        "content": "Steuer",
+        "description": "Belege",
+        "priority": 4,
+        "dueDate": "2026-12-20",
+        "labels": [
+          "l1"
+        ],
+        "isCompleted": false,
+        "sortOrder": 2,
+        "source": "App",
+        "comments": [
+          {
+            "id": "k1",
+            "author": "Anna",
+            "text": "Erster",
+            "createdAt": "2026-12-02T08:00:00+00:00"
+          },
+          {
+            "id": "k2",
+            "author": "Ben",
+            "text": "Zweiter",
+            "createdAt": "2026-12-03T08:00:00+00:00"
+          }
+        ],
+        "completions": [
+          {
+            "id": "c1",
+            "at": "2026-12-05T08:00:00+00:00",
+            "by": "Anna",
+            "dueDate": "2026-12-05",
+            "nextDue": "2026-12-20"
+          }
+        ]
+      },
+      "mine": {
+        "id": "t",
+        "revision": 3,
+        "updatedAt": "2026-12-10T10:00:00+00:00",
+        "updatedBy": "pc",
+        "createdAt": "2026-12-01T08:00:00+00:00",
+        "projectId": "p",
+        "content": "Steuer",
+        "description": "Belege",
+        "priority": 2,
+        "dueDate": "2026-12-20",
+        "labels": [
+          "l1"
+        ],
+        "isCompleted": false,
+        "sortOrder": 2,
+        "source": "App",
+        "comments": [
+          {
+            "id": "k1",
+            "author": "Anna",
+            "text": "Erster",
+            "createdAt": "2026-12-02T08:00:00+00:00"
+          },
+          {
+            "id": "k2",
+            "author": "Ben",
+            "text": "Zweiter",
+            "createdAt": "2026-12-03T08:00:00+00:00"
+          }
+        ],
+        "completions": [
+          {
+            "id": "c1",
+            "at": "2026-12-05T08:00:00+00:00",
+            "by": "Anna",
+            "dueDate": "2026-12-05",
+            "nextDue": "2026-12-20"
+          }
+        ]
+      },
+      "theirs": {
+        "id": "t",
+        "revision": 4,
+        "updatedAt": "2026-12-10T10:00:00+00:00",
+        "updatedBy": "pc",
+        "createdAt": "2026-12-01T08:00:00+00:00",
+        "projectId": "p",
+        "content": "Steuer",
+        "priority": 4,
+        "dueDate": "2026-12-20",
+        "labels": [],
+        "isCompleted": false,
+        "sortOrder": 2,
+        "source": "App",
+        "comments": [
+          {
+            "id": "k1",
+            "author": "Anna",
+            "text": "Erster",
+            "createdAt": "2026-12-02T08:00:00+00:00"
+          },
+          {
+            "id": "k2",
+            "author": "Ben",
+            "text": "Zweiter",
+            "createdAt": "2026-12-03T08:00:00+00:00"
+          }
+        ],
+        "completions": [
+          {
+            "id": "c1",
+            "at": "2026-12-05T08:00:00+00:00",
+            "by": "Anna",
+            "dueDate": "2026-12-05",
+            "nextDue": "2026-12-20"
+          }
+        ]
+      },
+      "expect": {
+        "id": "t",
+        "revision": 4,
+        "updatedAt": "2026-12-10T10:00:00+00:00",
+        "updatedBy": "pc",
+        "createdAt": "2026-12-01T08:00:00+00:00",
+        "projectId": "p",
+        "content": "Steuer",
+        "priority": 2,
+        "dueDate": "2026-12-20",
+        "labels": [],
+        "isCompleted": false,
+        "sortOrder": 2,
+        "source": "App",
+        "comments": [
+          {
+            "id": "k1",
+            "author": "Anna",
+            "text": "Erster",
+            "createdAt": "2026-12-02T08:00:00+00:00"
+          },
+          {
+            "id": "k2",
+            "author": "Ben",
+            "text": "Zweiter",
+            "createdAt": "2026-12-03T08:00:00+00:00"
+          }
+        ],
+        "completions": [
+          {
+            "id": "c1",
+            "at": "2026-12-05T08:00:00+00:00",
+            "by": "Anna",
+            "dueDate": "2026-12-05",
+            "nextDue": "2026-12-20"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a list is one field: this save's labels win as a whole",
+      "original": {
+        "id": "t",
+        "revision": 3,
+        "updatedAt": "2026-12-10T10:00:00+00:00",
+        "updatedBy": "pc",
+        "createdAt": "2026-12-01T08:00:00+00:00",
+        "projectId": "p",
+        "content": "Steuer",
+        "description": "Belege",
+        "priority": 4,
+        "dueDate": "2026-12-20",
+        "labels": [
+          "l1"
+        ],
+        "isCompleted": false,
+        "sortOrder": 2,
+        "source": "App",
+        "comments": [
+          {
+            "id": "k1",
+            "author": "Anna",
+            "text": "Erster",
+            "createdAt": "2026-12-02T08:00:00+00:00"
+          },
+          {
+            "id": "k2",
+            "author": "Ben",
+            "text": "Zweiter",
+            "createdAt": "2026-12-03T08:00:00+00:00"
+          }
+        ],
+        "completions": [
+          {
+            "id": "c1",
+            "at": "2026-12-05T08:00:00+00:00",
+            "by": "Anna",
+            "dueDate": "2026-12-05",
+            "nextDue": "2026-12-20"
+          }
+        ]
+      },
+      "mine": {
+        "id": "t",
+        "revision": 3,
+        "updatedAt": "2026-12-10T10:00:00+00:00",
+        "updatedBy": "pc",
+        "createdAt": "2026-12-01T08:00:00+00:00",
+        "projectId": "p",
+        "content": "Steuer",
+        "description": "Belege",
+        "priority": 4,
+        "dueDate": "2026-12-20",
+        "labels": [
+          "l1",
+          "l2"
+        ],
+        "isCompleted": false,
+        "sortOrder": 2,
+        "source": "App",
+        "comments": [
+          {
+            "id": "k1",
+            "author": "Anna",
+            "text": "Erster",
+            "createdAt": "2026-12-02T08:00:00+00:00"
+          },
+          {
+            "id": "k2",
+            "author": "Ben",
+            "text": "Zweiter",
+            "createdAt": "2026-12-03T08:00:00+00:00"
+          }
+        ],
+        "completions": [
+          {
+            "id": "c1",
+            "at": "2026-12-05T08:00:00+00:00",
+            "by": "Anna",
+            "dueDate": "2026-12-05",
+            "nextDue": "2026-12-20"
+          }
+        ]
+      },
+      "theirs": {
+        "id": "t",
+        "revision": 4,
+        "updatedAt": "2026-12-10T10:00:00+00:00",
+        "updatedBy": "pc",
+        "createdAt": "2026-12-01T08:00:00+00:00",
+        "projectId": "p",
+        "content": "Steuer",
+        "description": "Belege",
+        "priority": 4,
+        "dueDate": "2026-12-20",
+        "labels": [
+          "l3"
+        ],
+        "isCompleted": false,
+        "sortOrder": 2,
+        "source": "App",
+        "comments": [
+          {
+            "id": "k1",
+            "author": "Anna",
+            "text": "Erster",
+            "createdAt": "2026-12-02T08:00:00+00:00"
+          },
+          {
+            "id": "k2",
+            "author": "Ben",
+            "text": "Zweiter",
+            "createdAt": "2026-12-03T08:00:00+00:00"
+          }
+        ],
+        "completions": [
+          {
+            "id": "c1",
+            "at": "2026-12-05T08:00:00+00:00",
+            "by": "Anna",
+            "dueDate": "2026-12-05",
+            "nextDue": "2026-12-20"
+          }
+        ]
+      },
+      "expect": {
+        "id": "t",
+        "revision": 4,
+        "updatedAt": "2026-12-10T10:00:00+00:00",
+        "updatedBy": "pc",
+        "createdAt": "2026-12-01T08:00:00+00:00",
+        "projectId": "p",
+        "content": "Steuer",
+        "description": "Belege",
+        "priority": 4,
+        "dueDate": "2026-12-20",
+        "labels": [
+          "l1",
+          "l2"
+        ],
+        "isCompleted": false,
+        "sortOrder": 2,
+        "source": "App",
+        "comments": [
+          {
+            "id": "k1",
+            "author": "Anna",
+            "text": "Erster",
+            "createdAt": "2026-12-02T08:00:00+00:00"
+          },
+          {
+            "id": "k2",
+            "author": "Ben",
+            "text": "Zweiter",
+            "createdAt": "2026-12-03T08:00:00+00:00"
+          }
+        ],
+        "completions": [
+          {
+            "id": "c1",
+            "at": "2026-12-05T08:00:00+00:00",
+            "by": "Anna",
+            "dueDate": "2026-12-05",
+            "nextDue": "2026-12-20"
+          }
+        ]
+      }
+    },
+    {
+      "name": "this save cleared a field: it stays cleared",
+      "original": {
+        "id": "t",
+        "revision": 3,
+        "updatedAt": "2026-12-10T10:00:00+00:00",
+        "updatedBy": "pc",
+        "createdAt": "2026-12-01T08:00:00+00:00",
+        "projectId": "p",
+        "content": "Steuer",
+        "description": "Belege",
+        "priority": 4,
+        "dueDate": "2026-12-20",
+        "labels": [
+          "l1"
+        ],
+        "isCompleted": false,
+        "sortOrder": 2,
+        "source": "App",
+        "comments": [
+          {
+            "id": "k1",
+            "author": "Anna",
+            "text": "Erster",
+            "createdAt": "2026-12-02T08:00:00+00:00"
+          },
+          {
+            "id": "k2",
+            "author": "Ben",
+            "text": "Zweiter",
+            "createdAt": "2026-12-03T08:00:00+00:00"
+          }
+        ],
+        "completions": [
+          {
+            "id": "c1",
+            "at": "2026-12-05T08:00:00+00:00",
+            "by": "Anna",
+            "dueDate": "2026-12-05",
+            "nextDue": "2026-12-20"
+          }
+        ]
+      },
+      "mine": {
+        "id": "t",
+        "revision": 3,
+        "updatedAt": "2026-12-10T10:00:00+00:00",
+        "updatedBy": "pc",
+        "createdAt": "2026-12-01T08:00:00+00:00",
+        "projectId": "p",
+        "content": "Steuer",
+        "priority": 4,
+        "labels": [
+          "l1"
+        ],
+        "isCompleted": false,
+        "sortOrder": 2,
+        "source": "App",
+        "comments": [
+          {
+            "id": "k1",
+            "author": "Anna",
+            "text": "Erster",
+            "createdAt": "2026-12-02T08:00:00+00:00"
+          },
+          {
+            "id": "k2",
+            "author": "Ben",
+            "text": "Zweiter",
+            "createdAt": "2026-12-03T08:00:00+00:00"
+          }
+        ],
+        "completions": [
+          {
+            "id": "c1",
+            "at": "2026-12-05T08:00:00+00:00",
+            "by": "Anna",
+            "dueDate": "2026-12-05",
+            "nextDue": "2026-12-20"
+          }
+        ]
+      },
+      "theirs": {
+        "id": "t",
+        "revision": 4,
+        "updatedAt": "2026-12-10T10:00:00+00:00",
+        "updatedBy": "pc",
+        "createdAt": "2026-12-01T08:00:00+00:00",
+        "projectId": "p",
+        "content": "Steuer",
+        "description": "Belege",
+        "priority": 4,
+        "dueDate": "2026-12-20",
+        "labels": [
+          "l1"
+        ],
+        "isCompleted": false,
+        "sortOrder": 5,
+        "source": "App",
+        "comments": [
+          {
+            "id": "k1",
+            "author": "Anna",
+            "text": "Erster",
+            "createdAt": "2026-12-02T08:00:00+00:00"
+          },
+          {
+            "id": "k2",
+            "author": "Ben",
+            "text": "Zweiter",
+            "createdAt": "2026-12-03T08:00:00+00:00"
+          }
+        ],
+        "completions": [
+          {
+            "id": "c1",
+            "at": "2026-12-05T08:00:00+00:00",
+            "by": "Anna",
+            "dueDate": "2026-12-05",
+            "nextDue": "2026-12-20"
+          }
+        ]
+      },
+      "expect": {
+        "id": "t",
+        "revision": 4,
+        "updatedAt": "2026-12-10T10:00:00+00:00",
+        "updatedBy": "pc",
+        "createdAt": "2026-12-01T08:00:00+00:00",
+        "projectId": "p",
+        "content": "Steuer",
+        "priority": 4,
+        "labels": [
+          "l1"
+        ],
+        "isCompleted": false,
+        "sortOrder": 5,
+        "source": "App",
+        "comments": [
+          {
+            "id": "k1",
+            "author": "Anna",
+            "text": "Erster",
+            "createdAt": "2026-12-02T08:00:00+00:00"
+          },
+          {
+            "id": "k2",
+            "author": "Ben",
+            "text": "Zweiter",
+            "createdAt": "2026-12-03T08:00:00+00:00"
+          }
+        ],
+        "completions": [
+          {
+            "id": "c1",
+            "at": "2026-12-05T08:00:00+00:00",
+            "by": "Anna",
+            "dueDate": "2026-12-05",
+            "nextDue": "2026-12-20"
+          }
+        ]
+      }
+    },
+    {
+      "name": "missing, null and an empty list are the same: an older record without labels, this save with none – the newer labels stay",
+      "original": {
+        "id": "t",
+        "revision": 3,
+        "updatedAt": "2026-12-10T10:00:00+00:00",
+        "updatedBy": "pc",
+        "createdAt": "2026-12-01T08:00:00+00:00",
+        "projectId": "p",
+        "content": "Steuer",
+        "description": "Belege",
+        "priority": 4,
+        "dueDate": "2026-12-20",
+        "isCompleted": false,
+        "sortOrder": 2,
+        "source": "App",
+        "comments": [
+          {
+            "id": "k1",
+            "author": "Anna",
+            "text": "Erster",
+            "createdAt": "2026-12-02T08:00:00+00:00"
+          },
+          {
+            "id": "k2",
+            "author": "Ben",
+            "text": "Zweiter",
+            "createdAt": "2026-12-03T08:00:00+00:00"
+          }
+        ],
+        "completions": [
+          {
+            "id": "c1",
+            "at": "2026-12-05T08:00:00+00:00",
+            "by": "Anna",
+            "dueDate": "2026-12-05",
+            "nextDue": "2026-12-20"
+          }
+        ]
+      },
+      "mine": {
+        "id": "t",
+        "revision": 3,
+        "updatedAt": "2026-12-10T10:00:00+00:00",
+        "updatedBy": "pc",
+        "createdAt": "2026-12-01T08:00:00+00:00",
+        "projectId": "p",
+        "content": "Steuer",
+        "description": "Belege",
+        "priority": 3,
+        "dueDate": "2026-12-20",
+        "labels": [],
+        "isCompleted": false,
+        "sortOrder": 2,
+        "source": "App",
+        "comments": [
+          {
+            "id": "k1",
+            "author": "Anna",
+            "text": "Erster",
+            "createdAt": "2026-12-02T08:00:00+00:00"
+          },
+          {
+            "id": "k2",
+            "author": "Ben",
+            "text": "Zweiter",
+            "createdAt": "2026-12-03T08:00:00+00:00"
+          }
+        ],
+        "completions": [
+          {
+            "id": "c1",
+            "at": "2026-12-05T08:00:00+00:00",
+            "by": "Anna",
+            "dueDate": "2026-12-05",
+            "nextDue": "2026-12-20"
+          }
+        ]
+      },
+      "theirs": {
+        "id": "t",
+        "revision": 4,
+        "updatedAt": "2026-12-10T10:00:00+00:00",
+        "updatedBy": "pc",
+        "createdAt": "2026-12-01T08:00:00+00:00",
+        "projectId": "p",
+        "content": "Steuer",
+        "description": "Belege",
+        "priority": 4,
+        "dueDate": "2026-12-20",
+        "labels": [
+          "l1",
+          "l9"
+        ],
+        "isCompleted": false,
+        "sortOrder": 2,
+        "source": "App",
+        "comments": [
+          {
+            "id": "k1",
+            "author": "Anna",
+            "text": "Erster",
+            "createdAt": "2026-12-02T08:00:00+00:00"
+          },
+          {
+            "id": "k2",
+            "author": "Ben",
+            "text": "Zweiter",
+            "createdAt": "2026-12-03T08:00:00+00:00"
+          }
+        ],
+        "completions": [
+          {
+            "id": "c1",
+            "at": "2026-12-05T08:00:00+00:00",
+            "by": "Anna",
+            "dueDate": "2026-12-05",
+            "nextDue": "2026-12-20"
+          }
+        ]
+      },
+      "expect": {
+        "id": "t",
+        "revision": 4,
+        "updatedAt": "2026-12-10T10:00:00+00:00",
+        "updatedBy": "pc",
+        "createdAt": "2026-12-01T08:00:00+00:00",
+        "projectId": "p",
+        "content": "Steuer",
+        "description": "Belege",
+        "priority": 3,
+        "dueDate": "2026-12-20",
+        "labels": [
+          "l1",
+          "l9"
+        ],
+        "isCompleted": false,
+        "sortOrder": 2,
+        "source": "App",
+        "comments": [
+          {
+            "id": "k1",
+            "author": "Anna",
+            "text": "Erster",
+            "createdAt": "2026-12-02T08:00:00+00:00"
+          },
+          {
+            "id": "k2",
+            "author": "Ben",
+            "text": "Zweiter",
+            "createdAt": "2026-12-03T08:00:00+00:00"
+          }
+        ],
+        "completions": [
+          {
+            "id": "c1",
+            "at": "2026-12-05T08:00:00+00:00",
+            "by": "Anna",
+            "dueDate": "2026-12-05",
+            "nextDue": "2026-12-20"
+          }
+        ]
+      }
+    },
+    {
+      "name": "comments by their ids: removed here stays removed, added on both sides stays, an entry changed there comes from there",
+      "original": {
+        "id": "t",
+        "revision": 3,
+        "updatedAt": "2026-12-10T10:00:00+00:00",
+        "updatedBy": "pc",
+        "createdAt": "2026-12-01T08:00:00+00:00",
+        "projectId": "p",
+        "content": "Steuer",
+        "description": "Belege",
+        "priority": 4,
+        "dueDate": "2026-12-20",
+        "labels": [
+          "l1"
+        ],
+        "isCompleted": false,
+        "sortOrder": 2,
+        "source": "App",
+        "comments": [
+          {
+            "id": "k1",
+            "author": "Anna",
+            "text": "Erster",
+            "createdAt": "2026-12-02T08:00:00+00:00"
+          },
+          {
+            "id": "k2",
+            "author": "Ben",
+            "text": "Zweiter",
+            "createdAt": "2026-12-03T08:00:00+00:00"
+          }
+        ],
+        "completions": [
+          {
+            "id": "c1",
+            "at": "2026-12-05T08:00:00+00:00",
+            "by": "Anna",
+            "dueDate": "2026-12-05",
+            "nextDue": "2026-12-20"
+          }
+        ]
+      },
+      "mine": {
+        "id": "t",
+        "revision": 3,
+        "updatedAt": "2026-12-10T10:00:00+00:00",
+        "updatedBy": "pc",
+        "createdAt": "2026-12-01T08:00:00+00:00",
+        "projectId": "p",
+        "content": "Steuer",
+        "description": "Belege",
+        "priority": 4,
+        "dueDate": "2026-12-20",
+        "labels": [
+          "l1"
+        ],
+        "isCompleted": false,
+        "sortOrder": 2,
+        "source": "App",
+        "comments": [
+          {
+            "id": "k2",
+            "author": "Ben",
+            "text": "Zweiter",
+            "createdAt": "2026-12-03T08:00:00+00:00"
+          },
+          {
+            "id": "k3",
+            "author": "Anna",
+            "text": "Von hier",
+            "createdAt": "2026-12-11T08:00:00+00:00"
+          }
+        ],
+        "completions": [
+          {
+            "id": "c1",
+            "at": "2026-12-05T08:00:00+00:00",
+            "by": "Anna",
+            "dueDate": "2026-12-05",
+            "nextDue": "2026-12-20"
+          }
+        ]
+      },
+      "theirs": {
+        "id": "t",
+        "revision": 4,
+        "updatedAt": "2026-12-10T10:00:00+00:00",
+        "updatedBy": "pc",
+        "createdAt": "2026-12-01T08:00:00+00:00",
+        "projectId": "p",
+        "content": "Steuer",
+        "description": "Belege",
+        "priority": 4,
+        "dueDate": "2026-12-20",
+        "labels": [
+          "l1"
+        ],
+        "isCompleted": false,
+        "sortOrder": 2,
+        "source": "App",
+        "comments": [
+          {
+            "id": "k1",
+            "author": "Anna",
+            "text": "Erster",
+            "createdAt": "2026-12-02T08:00:00+00:00"
+          },
+          {
+            "id": "k2",
+            "author": "Ben",
+            "text": "Zweiter (bearbeitet)",
+            "createdAt": "2026-12-03T08:00:00+00:00"
+          },
+          {
+            "id": "k4",
+            "author": "Ben",
+            "text": "Von dort",
+            "createdAt": "2026-12-10T08:00:00+00:00"
+          }
+        ],
+        "completions": [
+          {
+            "id": "c1",
+            "at": "2026-12-05T08:00:00+00:00",
+            "by": "Anna",
+            "dueDate": "2026-12-05",
+            "nextDue": "2026-12-20"
+          }
+        ]
+      },
+      "expect": {
+        "id": "t",
+        "revision": 4,
+        "updatedAt": "2026-12-10T10:00:00+00:00",
+        "updatedBy": "pc",
+        "createdAt": "2026-12-01T08:00:00+00:00",
+        "projectId": "p",
+        "content": "Steuer",
+        "description": "Belege",
+        "priority": 4,
+        "dueDate": "2026-12-20",
+        "labels": [
+          "l1"
+        ],
+        "isCompleted": false,
+        "sortOrder": 2,
+        "source": "App",
+        "comments": [
+          {
+            "id": "k2",
+            "author": "Ben",
+            "text": "Zweiter (bearbeitet)",
+            "createdAt": "2026-12-03T08:00:00+00:00"
+          },
+          {
+            "id": "k4",
+            "author": "Ben",
+            "text": "Von dort",
+            "createdAt": "2026-12-10T08:00:00+00:00"
+          },
+          {
+            "id": "k3",
+            "author": "Anna",
+            "text": "Von hier",
+            "createdAt": "2026-12-11T08:00:00+00:00"
+          }
+        ],
+        "completions": [
+          {
+            "id": "c1",
+            "at": "2026-12-05T08:00:00+00:00",
+            "by": "Anna",
+            "dueDate": "2026-12-05",
+            "nextDue": "2026-12-20"
+          }
+        ]
+      }
+    },
+    {
+      "name": "an entry changed here comes from here; equal moments go by the id",
+      "original": {
+        "id": "t",
+        "revision": 3,
+        "updatedAt": "2026-12-10T10:00:00+00:00",
+        "updatedBy": "pc",
+        "createdAt": "2026-12-01T08:00:00+00:00",
+        "projectId": "p",
+        "content": "Steuer",
+        "description": "Belege",
+        "priority": 4,
+        "dueDate": "2026-12-20",
+        "labels": [
+          "l1"
+        ],
+        "isCompleted": false,
+        "sortOrder": 2,
+        "source": "App",
+        "comments": [
+          {
+            "id": "k1",
+            "author": "Anna",
+            "text": "Erster",
+            "createdAt": "2026-12-02T08:00:00+00:00"
+          },
+          {
+            "id": "k2",
+            "author": "Ben",
+            "text": "Zweiter",
+            "createdAt": "2026-12-03T08:00:00+00:00"
+          }
+        ],
+        "completions": [
+          {
+            "id": "c1",
+            "at": "2026-12-05T08:00:00+00:00",
+            "by": "Anna",
+            "dueDate": "2026-12-05",
+            "nextDue": "2026-12-20"
+          }
+        ]
+      },
+      "mine": {
+        "id": "t",
+        "revision": 3,
+        "updatedAt": "2026-12-10T10:00:00+00:00",
+        "updatedBy": "pc",
+        "createdAt": "2026-12-01T08:00:00+00:00",
+        "projectId": "p",
+        "content": "Steuer",
+        "description": "Belege",
+        "priority": 4,
+        "dueDate": "2026-12-20",
+        "labels": [
+          "l1"
+        ],
+        "isCompleted": false,
+        "sortOrder": 2,
+        "source": "App",
+        "comments": [
+          {
+            "id": "k1",
+            "author": "Anna",
+            "text": "Erster (bearbeitet)",
+            "createdAt": "2026-12-02T08:00:00+00:00"
+          },
+          {
+            "id": "k2",
+            "author": "Ben",
+            "text": "Zweiter",
+            "createdAt": "2026-12-03T08:00:00+00:00"
+          },
+          {
+            "id": "kb",
+            "author": "Anna",
+            "text": "Gleichzeitig b",
+            "createdAt": "2026-12-11T08:00:00+00:00"
+          }
+        ],
+        "completions": [
+          {
+            "id": "c1",
+            "at": "2026-12-05T08:00:00+00:00",
+            "by": "Anna",
+            "dueDate": "2026-12-05",
+            "nextDue": "2026-12-20"
+          }
+        ]
+      },
+      "theirs": {
+        "id": "t",
+        "revision": 4,
+        "updatedAt": "2026-12-10T10:00:00+00:00",
+        "updatedBy": "pc",
+        "createdAt": "2026-12-01T08:00:00+00:00",
+        "projectId": "p",
+        "content": "Steuer",
+        "description": "Belege",
+        "priority": 4,
+        "dueDate": "2026-12-20",
+        "labels": [
+          "l1"
+        ],
+        "isCompleted": false,
+        "sortOrder": 2,
+        "source": "App",
+        "comments": [
+          {
+            "id": "k1",
+            "author": "Anna",
+            "text": "Erster",
+            "createdAt": "2026-12-02T08:00:00+00:00"
+          },
+          {
+            "id": "k2",
+            "author": "Ben",
+            "text": "Zweiter",
+            "createdAt": "2026-12-03T08:00:00+00:00"
+          },
+          {
+            "id": "ka",
+            "author": "Ben",
+            "text": "Gleichzeitig a",
+            "createdAt": "2026-12-11T08:00:00+00:00"
+          }
+        ],
+        "completions": [
+          {
+            "id": "c1",
+            "at": "2026-12-05T08:00:00+00:00",
+            "by": "Anna",
+            "dueDate": "2026-12-05",
+            "nextDue": "2026-12-20"
+          }
+        ]
+      },
+      "expect": {
+        "id": "t",
+        "revision": 4,
+        "updatedAt": "2026-12-10T10:00:00+00:00",
+        "updatedBy": "pc",
+        "createdAt": "2026-12-01T08:00:00+00:00",
+        "projectId": "p",
+        "content": "Steuer",
+        "description": "Belege",
+        "priority": 4,
+        "dueDate": "2026-12-20",
+        "labels": [
+          "l1"
+        ],
+        "isCompleted": false,
+        "sortOrder": 2,
+        "source": "App",
+        "comments": [
+          {
+            "id": "k1",
+            "author": "Anna",
+            "text": "Erster (bearbeitet)",
+            "createdAt": "2026-12-02T08:00:00+00:00"
+          },
+          {
+            "id": "k2",
+            "author": "Ben",
+            "text": "Zweiter",
+            "createdAt": "2026-12-03T08:00:00+00:00"
+          },
+          {
+            "id": "ka",
+            "author": "Ben",
+            "text": "Gleichzeitig a",
+            "createdAt": "2026-12-11T08:00:00+00:00"
+          },
+          {
+            "id": "kb",
+            "author": "Anna",
+            "text": "Gleichzeitig b",
+            "createdAt": "2026-12-11T08:00:00+00:00"
+          }
+        ],
+        "completions": [
+          {
+            "id": "c1",
+            "at": "2026-12-05T08:00:00+00:00",
+            "by": "Anna",
+            "dueDate": "2026-12-05",
+            "nextDue": "2026-12-20"
+          }
+        ]
+      }
+    },
+    {
+      "name": "check-offs by their ids, newest first: one taken back here stays gone, one made there stays",
+      "original": {
+        "id": "t",
+        "revision": 3,
+        "updatedAt": "2026-12-10T10:00:00+00:00",
+        "updatedBy": "pc",
+        "createdAt": "2026-12-01T08:00:00+00:00",
+        "projectId": "p",
+        "content": "Steuer",
+        "description": "Belege",
+        "priority": 4,
+        "dueDate": "2026-12-20",
+        "labels": [
+          "l1"
+        ],
+        "isCompleted": false,
+        "sortOrder": 2,
+        "source": "App",
+        "comments": [
+          {
+            "id": "k1",
+            "author": "Anna",
+            "text": "Erster",
+            "createdAt": "2026-12-02T08:00:00+00:00"
+          },
+          {
+            "id": "k2",
+            "author": "Ben",
+            "text": "Zweiter",
+            "createdAt": "2026-12-03T08:00:00+00:00"
+          }
+        ],
+        "completions": [
+          {
+            "id": "c1",
+            "at": "2026-12-05T08:00:00+00:00",
+            "by": "Anna",
+            "dueDate": "2026-12-05",
+            "nextDue": "2026-12-20"
+          }
+        ]
+      },
+      "mine": {
+        "id": "t",
+        "revision": 3,
+        "updatedAt": "2026-12-10T10:00:00+00:00",
+        "updatedBy": "pc",
+        "createdAt": "2026-12-01T08:00:00+00:00",
+        "projectId": "p",
+        "content": "Steuer",
+        "description": "Belege",
+        "priority": 4,
+        "dueDate": "2026-12-05",
+        "labels": [
+          "l1"
+        ],
+        "isCompleted": false,
+        "sortOrder": 2,
+        "source": "App",
+        "comments": [
+          {
+            "id": "k1",
+            "author": "Anna",
+            "text": "Erster",
+            "createdAt": "2026-12-02T08:00:00+00:00"
+          },
+          {
+            "id": "k2",
+            "author": "Ben",
+            "text": "Zweiter",
+            "createdAt": "2026-12-03T08:00:00+00:00"
+          }
+        ],
+        "completions": []
+      },
+      "theirs": {
+        "id": "t",
+        "revision": 4,
+        "updatedAt": "2026-12-10T10:00:00+00:00",
+        "updatedBy": "pc",
+        "createdAt": "2026-12-01T08:00:00+00:00",
+        "projectId": "p",
+        "content": "Steuer",
+        "description": "Belege",
+        "priority": 4,
+        "dueDate": "2027-01-20",
+        "labels": [
+          "l1"
+        ],
+        "isCompleted": false,
+        "sortOrder": 2,
+        "source": "App",
+        "comments": [
+          {
+            "id": "k1",
+            "author": "Anna",
+            "text": "Erster",
+            "createdAt": "2026-12-02T08:00:00+00:00"
+          },
+          {
+            "id": "k2",
+            "author": "Ben",
+            "text": "Zweiter",
+            "createdAt": "2026-12-03T08:00:00+00:00"
+          }
+        ],
+        "completions": [
+          {
+            "id": "c2",
+            "at": "2026-12-11T08:00:00+00:00",
+            "by": "Ben",
+            "dueDate": "2026-12-20",
+            "nextDue": "2027-01-20"
+          },
+          {
+            "id": "c1",
+            "at": "2026-12-05T08:00:00+00:00",
+            "by": "Anna",
+            "dueDate": "2026-12-05",
+            "nextDue": "2026-12-20"
+          }
+        ]
+      },
+      "expect": {
+        "id": "t",
+        "revision": 4,
+        "updatedAt": "2026-12-10T10:00:00+00:00",
+        "updatedBy": "pc",
+        "createdAt": "2026-12-01T08:00:00+00:00",
+        "projectId": "p",
+        "content": "Steuer",
+        "description": "Belege",
+        "priority": 4,
+        "dueDate": "2026-12-05",
+        "labels": [
+          "l1"
+        ],
+        "isCompleted": false,
+        "sortOrder": 2,
+        "source": "App",
+        "comments": [
+          {
+            "id": "k1",
+            "author": "Anna",
+            "text": "Erster",
+            "createdAt": "2026-12-02T08:00:00+00:00"
+          },
+          {
+            "id": "k2",
+            "author": "Ben",
+            "text": "Zweiter",
+            "createdAt": "2026-12-03T08:00:00+00:00"
+          }
+        ],
+        "completions": [
+          {
+            "id": "c2",
+            "at": "2026-12-11T08:00:00+00:00",
+            "by": "Ben",
+            "dueDate": "2026-12-20",
+            "nextDue": "2027-01-20"
+          }
+        ]
+      }
+    },
+    {
+      "name": "unknown properties of both sides are kept; this save's change of one wins",
+      "original": {
+        "id": "t",
+        "revision": 3,
+        "updatedAt": "2026-12-10T10:00:00+00:00",
+        "updatedBy": "pc",
+        "createdAt": "2026-12-01T08:00:00+00:00",
+        "projectId": "p",
+        "content": "Steuer",
+        "description": "Belege",
+        "priority": 4,
+        "dueDate": "2026-12-20",
+        "labels": [
+          "l1"
+        ],
+        "isCompleted": false,
+        "sortOrder": 2,
+        "source": "App",
+        "comments": [
+          {
+            "id": "k1",
+            "author": "Anna",
+            "text": "Erster",
+            "createdAt": "2026-12-02T08:00:00+00:00"
+          },
+          {
+            "id": "k2",
+            "author": "Ben",
+            "text": "Zweiter",
+            "createdAt": "2026-12-03T08:00:00+00:00"
+          }
+        ],
+        "completions": [
+          {
+            "id": "c1",
+            "at": "2026-12-05T08:00:00+00:00",
+            "by": "Anna",
+            "dueDate": "2026-12-05",
+            "nextDue": "2026-12-20"
+          }
+        ]
+      },
+      "mine": {
+        "id": "t",
+        "revision": 3,
+        "updatedAt": "2026-12-10T10:00:00+00:00",
+        "updatedBy": "pc",
+        "createdAt": "2026-12-01T08:00:00+00:00",
+        "projectId": "p",
+        "content": "Steuer",
+        "description": "Belege",
+        "priority": 4,
+        "dueDate": "2026-12-20",
+        "labels": [
+          "l1"
+        ],
+        "isCompleted": false,
+        "sortOrder": 2,
+        "source": "App",
+        "comments": [
+          {
+            "id": "k1",
+            "author": "Anna",
+            "text": "Erster",
+            "createdAt": "2026-12-02T08:00:00+00:00"
+          },
+          {
+            "id": "k2",
+            "author": "Ben",
+            "text": "Zweiter",
+            "createdAt": "2026-12-03T08:00:00+00:00"
+          }
+        ],
+        "completions": [
+          {
+            "id": "c1",
+            "at": "2026-12-05T08:00:00+00:00",
+            "by": "Anna",
+            "dueDate": "2026-12-05",
+            "nextDue": "2026-12-20"
+          }
+        ],
+        "x-hier": "neu",
+        "x-beide": "von hier"
+      },
+      "theirs": {
+        "id": "t",
+        "revision": 4,
+        "updatedAt": "2026-12-10T10:00:00+00:00",
+        "updatedBy": "pc",
+        "createdAt": "2026-12-01T08:00:00+00:00",
+        "projectId": "p",
+        "content": "Steuer",
+        "description": "Belege",
+        "priority": 4,
+        "dueDate": "2026-12-20",
+        "labels": [
+          "l1"
+        ],
+        "isCompleted": false,
+        "sortOrder": 2,
+        "source": "App",
+        "comments": [
+          {
+            "id": "k1",
+            "author": "Anna",
+            "text": "Erster",
+            "createdAt": "2026-12-02T08:00:00+00:00"
+          },
+          {
+            "id": "k2",
+            "author": "Ben",
+            "text": "Zweiter",
+            "createdAt": "2026-12-03T08:00:00+00:00"
+          }
+        ],
+        "completions": [
+          {
+            "id": "c1",
+            "at": "2026-12-05T08:00:00+00:00",
+            "by": "Anna",
+            "dueDate": "2026-12-05",
+            "nextDue": "2026-12-20"
+          }
+        ],
+        "x-dort": {
+          "a": 1
+        },
+        "x-beide": "von dort"
+      },
+      "expect": {
+        "id": "t",
+        "revision": 4,
+        "updatedAt": "2026-12-10T10:00:00+00:00",
+        "updatedBy": "pc",
+        "createdAt": "2026-12-01T08:00:00+00:00",
+        "projectId": "p",
+        "content": "Steuer",
+        "description": "Belege",
+        "priority": 4,
+        "dueDate": "2026-12-20",
+        "labels": [
+          "l1"
+        ],
+        "isCompleted": false,
+        "sortOrder": 2,
+        "source": "App",
+        "comments": [
+          {
+            "id": "k1",
+            "author": "Anna",
+            "text": "Erster",
+            "createdAt": "2026-12-02T08:00:00+00:00"
+          },
+          {
+            "id": "k2",
+            "author": "Ben",
+            "text": "Zweiter",
+            "createdAt": "2026-12-03T08:00:00+00:00"
+          }
+        ],
+        "completions": [
+          {
+            "id": "c1",
+            "at": "2026-12-05T08:00:00+00:00",
+            "by": "Anna",
+            "dueDate": "2026-12-05",
+            "nextDue": "2026-12-20"
+          }
+        ],
+        "x-hier": "neu",
+        "x-beide": "von hier",
+        "x-dort": {
+          "a": 1
+        }
+      }
+    }
+  ]
+}
