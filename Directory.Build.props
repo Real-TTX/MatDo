@@ -20,7 +20,7 @@
     <MatDoMinor>1</MatDoMinor>
 
     <!-- The module MatCloud takes (MatDo.Web + MatDo.CloudModule, one version, workflow module.yml, tag MatDo.Module/v<version>): SemVer of its own. -->
-    <MatDoModuleVersion>1.0.0</MatDoModuleVersion>
+    <MatDoModuleVersion>1.1.0</MatDoModuleVersion>
 
     <!-- MatCloud's module contract the adapter is built against (GitHub Packages, nuget.config): its major is the one MatCloud checks at the start. -->
     <MatCloudModulesVersion>1.1.0</MatCloudModulesVersion>
