@@ -151,7 +151,8 @@ public sealed class AppDeviceService(AppDbContext db)
         db.AppDevices.Add(new AppDevice { UserId = user.Id, Client = code.Client, DeviceName = code.DeviceName, TokenHash = Hash(token), CreateUserId = user.Id });
         await db.SaveChangesAsync(ct);
         Invalidate();
-        return new DevicePoll(DevicePollState.Token, token, user.DisplayName);
+        var name = await db.People.Where(p => p.Id == user.Id).Select(p => p.DisplayName).FirstOrDefaultAsync(ct);
+        return new DevicePoll(DevicePollState.Token, token, string.IsNullOrEmpty(name) ? user.Email : name);
     }
 
     /// <summary>A sign-in that waits for the person (by the code they see); null when there is none or it expired.</summary>
@@ -243,7 +244,7 @@ public sealed class AppTokenHandler(IOptionsMonitor<AuthenticationSchemeOptions>
 
     private static readonly TimeSpan TouchEvery = TimeSpan.FromMinutes(5);
 
-    private sealed record Cached(long DeviceId, UserSnapshot User, DateTime? LastUsed);
+    private sealed record Cached(long DeviceId, UserSnapshot User, DateTime? LastUsed, string Client);
 
     protected override async Task<AuthenticateResult> HandleAuthenticateAsync()
     {
@@ -265,8 +266,8 @@ public sealed class AppTokenHandler(IOptionsMonitor<AuthenticationSchemeOptions>
         {
             // the filter of the users hides a deleted person; a switched-off one is no one either
             var row = await db.AppDevices.AsNoTracking().Where(d => d.TokenHash == hash)
-                .Select(d => new { d.Id, d.LastUsedDate, d.User }).FirstOrDefaultAsync(Context.RequestAborted);
-            found = row?.User is { IsActive: true } user ? new Cached(row.Id, SessionService.Snapshot(user), row.LastUsedDate) : null;
+                .Select(d => new { d.Id, d.LastUsedDate, d.Client, d.User, Person = db.People.FirstOrDefault(p => p.Id == d.UserId) }).FirstOrDefaultAsync(Context.RequestAborted);
+            found = row?.User is { IsActive: true } user ? new Cached(row.Id, SessionService.Snapshot(user, row.Person), row.LastUsedDate, row.Client) : null;
             cache.Set(key, found, TimeSpan.FromSeconds(20));
         }
 
@@ -286,6 +287,7 @@ public sealed class AppTokenHandler(IOptionsMonitor<AuthenticationSchemeOptions>
 
         Context.Items[CurrentUser.ItemKey] = found.User;
         Context.Items[CurrentUser.AppDeviceKey] = found.DeviceId;
+        Context.Items[CurrentUser.AppClientKey] = found.Client;
         var claims = new List<Claim>
         {
             new(ClaimTypes.NameIdentifier, found.User.Id.ToString(System.Globalization.CultureInfo.InvariantCulture)),

@@ -124,7 +124,7 @@
     var started = Date.now();
     pop(check);
     if (navigator.vibrate) { navigator.vibrate(10); }
-    return post('/api/app/tasks/' + id + '/complete').then(function (data) {
+    return post(MatDoHost.api('/tasks/') + id + '/complete').then(function (data) {
       if (data.completed) {
         // done: struck through for a moment (the filled check is seen), then the row goes
         row.classList.add('is-done');
@@ -141,19 +141,19 @@
   function reopen(row) {
     var id = row.getAttribute('data-task');
     var title = titleOf(row);
-    return post('/api/app/tasks/' + id + '/reopen').then(function () { leave(row); toast(t('Js.Task.Reopened', title)); });
+    return post(MatDoHost.api('/tasks/') + id + '/reopen').then(function () { leave(row); toast(t('Js.Task.Reopened', title)); });
   }
 
   function setDue(row, which) {
     var id = row.getAttribute('data-task');
-    return post('/api/app/tasks/' + id + '/due', { date: dayFor(which) }).then(function (data) {
+    return post(MatDoHost.api('/tasks/') + id + '/due', { date: dayFor(which) }).then(function (data) {
       toastAfterReload(data.dueText ? t('Js.Task.Due', data.dueText) : t('Js.NoDate'));
     });
   }
 
   function setPriority(row, p) {
     var id = row.getAttribute('data-task');
-    return post('/api/app/tasks/' + id + '/priority', { priority: +p }).then(function () {
+    return post(MatDoHost.api('/tasks/') + id + '/priority', { priority: +p }).then(function () {
       row.setAttribute('data-priority', p);
       var check = row.querySelector('.md-check');
       if (check) { check.className = check.className.replace(/\bmd-p[1-4]\b/, 'md-p' + p); }
@@ -164,7 +164,7 @@
   function remove(row) {
     var id = row.getAttribute('data-task');
     var title = titleOf(row);
-    return post('/api/app/tasks/' + id + '/delete').then(function () { leave(row); toast(t('Js.Task.Deleted', title)); });
+    return post(MatDoHost.api('/tasks/') + id + '/delete').then(function () { leave(row); toast(t('Js.Task.Deleted', title)); });
   }
 
   function failed(e) { var off = e && e.offline; toast(t(off ? 'Js.Offline.NoAction' : 'Js.Task.Failed'), off ? 'warning' : 'danger'); }
@@ -207,7 +207,7 @@
     var tree = list ? keepTree(list) : null;
     var order = (tree || (e.detail && e.detail.order) || []).map(function (k) { return parseInt(k, 10); }).filter(function (n) { return n > 0; });
     if (order.length === 0) { return; }
-    post('/api/app/tasks/reorder', { ids: order }).catch(function () { toast(t('Js.Task.OrderFailed'), 'danger'); });
+    post(MatDoHost.api('/tasks/reorder'), { ids: order }).catch(function () { toast(t('Js.Task.OrderFailed'), 'danger'); });
   });
 
   // ---- swipes (the toolkit slides the row and asks before delete: data-confirm on the option) ----------------------------
@@ -228,7 +228,7 @@
     menuRow = row;
     menu.querySelector('[data-task-menu-title]').textContent = titleOf(row);
     var edit = menu.querySelector('[data-task-act="edit"]');
-    edit.setAttribute('href', '/Tasks/Edit?id=' + row.getAttribute('data-task'));
+    edit.setAttribute('href', MatDoHost.page('/Tasks/Edit?id=') + row.getAttribute('data-task'));
     var done = row.classList.contains('is-done');
     menu.querySelector('[data-task-act="complete"]').hidden = done;
     var p = row.getAttribute('data-priority');

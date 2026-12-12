@@ -1,6 +1,8 @@
+using MatDo.Controls;
 using MatDo.Localization;
 using System.Globalization;
 using MatDo.Services;
+using Microsoft.AspNetCore.Mvc;
 
 namespace MatDo.Pages.Tasks;
 
@@ -38,7 +40,7 @@ public sealed class IndexModel(ProjectService projects, TaskService tasks) : App
         var total = tasks.Visible(UserId).Count(t => !t.IsCompleted);
         var rows = await tasks.RowsAsync(query, q, Today);
         var all = await projects.ListAsync(UserId);
-        Toolbar = TaskTools.Toolbar("filter", "/Tasks", q, await tasks.LabelChipsAsync(UserId), total, rows.Count, defaultSort: "due", extra:
+        Toolbar = TaskTools.Toolbar("filter", Url.Page("/Tasks/Index")!, q, await tasks.LabelChipsAsync(UserId), total, rows.Count, defaultSort: "due", extra:
         [
             new FilterField("project", Text.T("Tasks.Project"), all.Select(x => new FilterOption(x.Id.ToString(CultureInfo.InvariantCulture), x.IsInbox ? Text.T("Project.Inbox") : x.Name)).ToList(), project?.ToString(CultureInfo.InvariantCulture)),
             new FilterField("who", Text.T("Filter.Assigned"), [new("me", Text.T("Filter.ToMe")), new("others", Text.T("Filter.ToOthers"))], who),

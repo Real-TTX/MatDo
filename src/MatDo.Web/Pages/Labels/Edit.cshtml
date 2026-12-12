@@ -2,7 +2,7 @@
 @model MatDo.Pages.Labels.EditModel
 @{
     ViewData["Title"] = L[Model.IsNew ? "Labels.New" : "Labels.Edit"].Value;
-    ViewData["Crumbs"] = new List<(string, string?)> { (L["Labels.Title"].Value, "/Labels"), (Model.IsNew ? L["Common.New"].Value : Model.Name, null) };
+    ViewData["Crumbs"] = new List<(string, string?)> { (L["Labels.Title"].Value, Url.Page("/Labels/Index")), (Model.IsNew ? L["Common.New"].Value : Model.Name, null) };
     ViewData["Width"] = "narrow";
     var swatches = string.Join(",", ProjectService.Colors.Select(c => $"{c.Value}:{c.Name.Replace(' ', '-')}"));
 }
@@ -16,6 +16,6 @@
             <md-field name="IsFavorite" kind="switch" label="@L["Common.Favorite"]" value="@Model.IsFavorite.ToString()" />
         </div>
     </div>
-    <md-buttons save="@L[Model.IsNew ? "Labels.Create" : "Common.Save"]" back="/Labels" delete-handler="@(Model.IsNew ? null : "Delete")" delete-label="@L["Labels.Delete"]"
+    <md-buttons save="@L[Model.IsNew ? "Labels.Create" : "Common.Save"]" back="@Url.Page("/Labels/Index")" delete-handler="@(Model.IsNew ? null : "Delete")" delete-label="@L["Labels.Delete"]"
                 delete-confirm="@L["Labels.DeleteConfirm"]" />
 </form>

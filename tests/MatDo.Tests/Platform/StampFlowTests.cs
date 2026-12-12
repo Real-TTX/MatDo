@@ -21,7 +21,7 @@ public sealed class StampFlowTests(MatDoFactory site) : IClassFixture<MatDoFacto
         var stranger = await UserAsync("Lou");
         var (team, own) = await WithAsync(async s =>
         {
-            var db = s.GetRequiredService<AppDbContext>();
+            var db = s.GetRequiredService<MatDoDb>();
             var t = new Team { Name = "WG " + Guid.NewGuid().ToString("N")[..6] };
             t.Members.Add(new TeamMember { UserId = anna, Role = TeamRole.Owner });
             t.Members.Add(new TeamMember { UserId = kim, Role = TeamRole.Member });
@@ -62,7 +62,7 @@ public sealed class StampFlowTests(MatDoFactory site) : IClassFixture<MatDoFacto
         Assert.NotEqual(deleted, shared);
         var lous = await WithAsync(async s =>
         {
-            var db = s.GetRequiredService<AppDbContext>();
+            var db = s.GetRequiredService<MatDoDb>();
             var p = new Project { OwnerId = stranger, Name = "Lou" };
             db.Projects.Add(p);
             await db.SaveChangesAsync();
@@ -80,7 +80,7 @@ public sealed class StampFlowTests(MatDoFactory site) : IClassFixture<MatDoFacto
 
     private Task<long> AddAsync(long project, string content) => WithAsync(async s =>
     {
-        var db = s.GetRequiredService<AppDbContext>();
+        var db = s.GetRequiredService<MatDoDb>();
         var t = new TaskItem { ProjectId = project, Content = content, DueDate = Today };
         db.Tasks.Add(t);
         await db.SaveChangesAsync();

@@ -49,7 +49,7 @@
     var sent = 0;
     todo.reduce(function (chain, n) {
       return chain.then(function () {
-        return fetch('/api/app/capture', {
+        return fetch(MatDoHost.api('/capture'), {
           method: 'POST', credentials: 'same-origin',
           headers: { 'Accept': 'application/json', 'Content-Type': 'application/json', 'X-MatDo-Request': '1', 'X-MatDo-User': n.user || user, 'X-MatDo-Request-Id': n.id, 'X-MatDo-Tab': tab },
           body: JSON.stringify({ text: n.text }),
@@ -116,7 +116,7 @@
   }
 
   // back online: an app page sends the notes, the offline page goes back to the app (which sends them)
-  window.addEventListener('online', function () { if (page) { location.assign('/Today'); return; } badge(); flush(); });
+  window.addEventListener('online', function () { if (page) { location.assign(MatDoHost.page('/Today')); return; } badge(); flush(); });
   window.addEventListener('offline', badge);
   window.MatDoOffline = { note: note, flush: flush };
   badge();

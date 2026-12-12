@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace MatDo.Pages.Teams;
 
 /// <summary>Create a team (the person becomes its owner), change it, delete it (its projects become personal projects of the owner who deletes it).</summary>
-public sealed class EditModel(AppDbContext db, TeamService teams) : AppPageModel
+public sealed class EditModel(MatDoDb db, TeamService teams) : AppPageModel
 {
     [BindProperty(SupportsGet = true)] public long? Id { get; set; }
 
@@ -57,12 +57,12 @@ public sealed class EditModel(AppDbContext db, TeamService teams) : AppPageModel
             found.Team.Color = color;
             await db.SaveChangesAsync();
             Flash(Text.T("Common.Saved"));
-            return LocalRedirect($"/Teams/Members?id={id}");
+            return RedirectToPage("/Teams/Members", new { id });
         }
 
         var team = await teams.CreateAsync(UserId, name.Length > 120 ? name[..120] : name, Description, color);
         Flash(Text.T("Teams.Created", team.Name));
-        return LocalRedirect($"/Teams/Members?id={team.Id}");
+        return RedirectToPage("/Teams/Members", new { id = team.Id });
     }
 
     public async Task<IActionResult> OnPostDeleteAsync()
@@ -74,6 +74,6 @@ public sealed class EditModel(AppDbContext db, TeamService teams) : AppPageModel
 
         await teams.DeleteAsync(UserId, found.Team);
         Flash(Text.T("Teams.Deleted", found.Team.Name));
-        return LocalRedirect("/Teams");
+        return RedirectToPage("/Teams/Index");
     }
 }

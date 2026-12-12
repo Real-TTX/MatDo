@@ -14,8 +14,7 @@
     <summary class="md-qa__add" hidden="@Model.InDialog">
         <span class="md-qa__plus" aria-hidden="true">@Ui.Icon("plus")</span><span>@Model.AddLabel</span>
     </summary>
-    <form class="md-qa__form" method="post" action="/Tasks/Add" novalidate data-qa-form>
-        @Html.AntiForgeryToken()
+    <form class="md-qa__form" method="post" asp-page="/Tasks/Add" novalidate data-qa-form>
         <input type="hidden" name="ReturnUrl" value="@Model.ReturnUrl" />
         <input type="hidden" name="Editor" value="@id" />
         <input type="hidden" name="DefaultSectionId" value="@Model.DefaultSectionId" />

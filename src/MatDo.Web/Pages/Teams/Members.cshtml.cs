@@ -41,7 +41,7 @@ public sealed class MembersModel(TeamService teams, ProjectService projects) : A
         }
 
         Flash(Text.T("Teams.Members.Added", Email.Trim()));
-        return LocalRedirect($"/Teams/Members?id={Id}");
+        return RedirectToPage("/Teams/Members", new { id = Id });
     }
 
     public async Task<IActionResult> OnPostRoleAsync(long memberId, TeamRole role)
@@ -61,7 +61,7 @@ public sealed class MembersModel(TeamService teams, ProjectService projects) : A
             FlashError(error);
         }
 
-        return LocalRedirect($"/Teams/Members?id={Id}");
+        return RedirectToPage("/Teams/Members", new { id = Id });
     }
 
     public async Task<IActionResult> OnPostRemoveAsync(long memberId)
@@ -81,11 +81,11 @@ public sealed class MembersModel(TeamService teams, ProjectService projects) : A
         if (error is not null)
         {
             FlashError(error);
-            return LocalRedirect($"/Teams/Members?id={Id}");
+            return RedirectToPage("/Teams/Members", new { id = Id });
         }
 
         Flash(self ? Text.T("Teams.Members.Left", Team.Name) : Text.T("Teams.Members.Removed"));
-        return LocalRedirect(self ? "/Teams" : $"/Teams/Members?id={Id}");
+        return self ? RedirectToPage("/Teams/Index") : RedirectToPage("/Teams/Members", new { id = Id });
     }
 
     private async Task<bool> LoadAsync()

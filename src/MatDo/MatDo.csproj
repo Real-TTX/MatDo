@@ -9,7 +9,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Lib.Net.Http.WebPush" Version="3.3.1" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.13" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.OpenIdConnect" Version="10.0.13" />
     <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.*" />
@@ -20,9 +19,10 @@
     </PackageReference>
   </ItemGroup>
 
-  <!-- The domain (parser, repetitions, dates, records, rules of tasks): one project for the server, MatDo Desktop and MatCloud (src/MatDo.Domain). -->
+  <!-- The product (src/MatDo.Web: data, business layer, pages, app API) as a project, so the standalone MatDo is always tested against the product of the same
+       commit; another host takes it as a package (MatDesign docs/PRODUCT-MODULES.md section 1a, rule 5). The domain comes with it (src/MatDo.Domain). -->
   <ItemGroup>
-    <ProjectReference Include="..\MatDo.Domain\MatDo.Domain.csproj" />
+    <ProjectReference Include="..\MatDo.Web\MatDo.Web.csproj" />
     <Using Include="MatDo.Domain.Parsing" />
     <Using Include="MatDo.Domain.Texts.Dates" Alias="Dates" />
     <Using Include="MatDo.Domain.Calendar.ProjectCalendar" Alias="ProjectCalendar" />

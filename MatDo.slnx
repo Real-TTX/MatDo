@@ -1,5 +1,6 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/MatDo.Web/MatDo.Web.csproj" />
     <Project Path="src/MatDo/MatDo.csproj" />
     <Project Path="src/MatDo.Domain/MatDo.Domain.csproj" />
   </Folder>

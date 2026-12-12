@@ -10,7 +10,7 @@ namespace MatDo.Services.Apps;
 /// address of their account (the same answer for "no account" and "already a member"), changes roles and removes members; every member can leave. A team of
 /// others is "not found"; what only an owner may do answers 403 to a member.
 /// </summary>
-public sealed class AppTeamService(AppDbContext db, TeamService teams, TaskService tasks)
+public sealed class AppTeamService(MatDoDb db, TeamService teams, TaskService tasks)
 {
     public async Task<List<ApiTeam>> ListAsync(long userId)
         => (await teams.ListAsync(userId)).Select(Of).ToList();
@@ -190,7 +190,7 @@ public sealed class AppTeamService(AppDbContext db, TeamService teams, TaskServi
         var members = (await teams.MembersAsync(id)).Select(m => Of(m, userId)).ToList();
         var entries = await tasks.PutzplanAsync(userId, id, monday, sunday);
         var ids = entries.Where(e => e.AssigneeId is not null).Select(e => e.AssigneeId!.Value).Distinct().ToList();
-        var names = ids.Count == 0 ? [] : await db.Users.IgnoreQueryFilters().AsNoTracking().Where(u => ids.Contains(u.Id)).ToDictionaryAsync(u => u.Id, u => u.DisplayName);
+        var names = ids.Count == 0 ? [] : await db.People.IgnoreQueryFilters().AsNoTracking().Where(u => ids.Contains(u.Id)).ToDictionaryAsync(u => u.Id, u => u.DisplayName);
         return new ApiPlan(ApiId.Of(id), found.Team.Name, Dates.Iso(monday), Dates.Iso(sunday), await tasks.HasPutzplanAsync(userId, id), members,
             entries.Select(e => new ApiPlanEntry(ApiId.Of(e.TaskId), e.Content, ApiId.Of(e.ProjectId), e.ProjectName, Dates.Iso(e.Date), ApiId.Of(e.AssigneeId),
                 e.AssigneeId is { } a ? names.GetValueOrDefault(a) : null, e.IsNext, e.Done, e.DoneBy)).ToList());

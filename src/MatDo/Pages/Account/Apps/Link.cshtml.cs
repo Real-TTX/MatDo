@@ -9,14 +9,14 @@ namespace MatDo.Pages.Account.Apps;
 /// here with the code), it shows the app, the name of the device and the code the app shows, and the person allows or denies the device for their own account – any
 /// person, not only administrators. Without a code (or with an old one) the person types the code.
 /// </summary>
-public sealed class LinkModel(AppDeviceService devices) : AppPageModel
+public sealed class LinkModel(AppDeviceService devices, MatDo.Services.CurrentUser account) : AppPageModel
 {
     [BindProperty(SupportsGet = true)]
     public string Code { get; set; } = string.Empty;
 
     public DeviceRequest? Device { get; private set; }
 
-    public string AccountName => Me.Snapshot is { } s ? $"{s.DisplayName} ({s.Email})" : string.Empty;
+    public string AccountName => account.Snapshot is { } s ? $"{s.DisplayName} ({s.Email})" : string.Empty;
 
     public async Task OnGetAsync()
     {

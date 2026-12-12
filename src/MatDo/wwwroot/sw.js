@@ -3,8 +3,8 @@
    - Pages always come from the network; without one the offline page (offline.html), where new tasks can be noted (offline.js sends them later).
    - Notifications (Web Push): shown here, with the number on the app icon and the actions Done and Tomorrow.
    - POST requests and the APIs are never cached. */
-const VERSION = 'matdo-v17';
-const SHELL = ['/offline.html', '/js/offline.js', '/matui/matui.css', '/css/app.css', '/favicon.svg', '/img/icon-192.png', '/img/icon-512.png', '/img/badge-96.png', '/img/logo/matdo-logo.svg', '/img/logo/matdo-logo-dark.svg', '/manifest.webmanifest'];
+const VERSION = 'matdo-v18';
+const SHELL = ['/offline.html', '/_content/MatDo.Web/js/shell.js', '/_content/MatDo.Web/js/offline.js', '/matui/matui.css', '/_content/MatDo.Web/css/app.css', '/favicon.svg', '/img/icon-192.png', '/img/icon-512.png', '/img/badge-96.png', '/img/logo/matdo-logo.svg', '/img/logo/matdo-logo-dark.svg', '/manifest.webmanifest'];
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(VERSION).then(cache => cache.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -18,7 +18,7 @@ self.addEventListener('activate', event => {
 });
 
 function isStatic(url) {
-  return /^/(matui|css|js|img)//.test(url.pathname) || url.pathname === '/favicon.svg' || url.pathname === '/manifest.webmanifest' || url.pathname === '/offline.html';
+  return /^\/(matui|css|js|img|_content)\//.test(url.pathname) || url.pathname === '/favicon.svg' || url.pathname === '/manifest.webmanifest' || url.pathname === '/offline.html';
 }
 
 self.addEventListener('fetch', event => {

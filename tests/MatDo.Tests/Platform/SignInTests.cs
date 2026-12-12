@@ -144,10 +144,10 @@ public sealed class IdentitySignInTests(IdentityFactory site) : IClassFixture<Id
 
         var user = await MatIdentity.WithDbAsync(site, db => db.Users.AsNoTracking().SingleAsync(u => u.ExternalSubject == "sub-new"));
         Assert.Equal("new.person@example.com", user.Email);
-        Assert.Equal("New Person", user.DisplayName);
+        Assert.Equal("New Person", await MatIdentity.WithDataAsync(site, db => db.People.Where(p => p.Id == user.Id).Select(p => p.DisplayName).SingleAsync()));
         Assert.Equal(UserRole.Admin, user.Role);
         Assert.Equal(string.Empty, user.PasswordHash);
-        Assert.True(await MatIdentity.WithDbAsync(site, db => db.Projects.AnyAsync(p => p.OwnerId == user.Id && p.IsInbox)));
+        Assert.True(await MatIdentity.WithDataAsync(site, db => db.Projects.AnyAsync(p => p.OwnerId == user.Id && p.IsInbox)));
         var session = await MatIdentity.WithDbAsync(site, db => db.Sessions.AsNoTracking().SingleAsync(s => s.UserId == user.Id));
         Assert.Equal("the-id-token", session.IdentityToken);
         Assert.Equal("sid-new", session.IdentitySessionId);
@@ -198,7 +198,7 @@ public sealed class IdentitySignInTests(IdentityFactory site) : IClassFixture<Id
         Assert.Equal("/", target);
         var user = await MatIdentity.WithDbAsync(site, db => db.Users.AsNoTracking().SingleAsync(u => u.ExternalSubject == "sub-noaddress"));
         Assert.Equal(ExternalSignInService.PlaceholderEmail("sub-noaddress"), user.Email);
-        Assert.Equal("nomail", user.DisplayName);
+        Assert.Equal("nomail", await MatIdentity.WithDataAsync(site, db => db.People.Where(p => p.Id == user.Id).Select(p => p.DisplayName).SingleAsync()));
         Assert.Equal(UserRole.User, user.Role);
 
         await MatIdentity.WithDbAsync(site, db => db.Users.Where(u => u.Id == user.Id).ExecuteUpdateAsync(s => s.SetProperty(u => u.IsActive, false)));
@@ -263,5 +263,11 @@ internal static class MatIdentity
     {
         using var scope = site.Services.CreateScope();
         return await work(scope.ServiceProvider.GetRequiredService<AppDbContext>());
+    }
+
+    public static async Task<T> WithDataAsync<T>(MatDoFactory site, Func<MatDoDb, Task<T>> work)
+    {
+        using var scope = site.Services.CreateScope();
+        return await work(scope.ServiceProvider.GetRequiredService<MatDoDb>());
     }
 }

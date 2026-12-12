@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace MatDo.Pages.Account.Keywords;
 
-public sealed class EditModel(AppDbContext db) : AppPageModel
+public sealed class EditModel(MatDoDb db) : AppPageModel
 {
     [BindProperty(SupportsGet = true)] public long? Id { get; set; }
 
@@ -85,7 +85,7 @@ public sealed class EditModel(AppDbContext db) : AppPageModel
         keyword.Word = word;
         await db.SaveChangesAsync();
         Flash(Text.T("Common.SavedNamed", word));
-        return LocalRedirect("/Account/Keywords");
+        return RedirectToPage("/Account/Keywords/Index");
     }
 
     public async Task<IActionResult> OnPostDeleteAsync()
@@ -99,6 +99,6 @@ public sealed class EditModel(AppDbContext db) : AppPageModel
         db.Keywords.Remove(k);
         await db.SaveChangesAsync();
         Flash(Text.T("Common.DeletedNamed", k.Word));
-        return LocalRedirect("/Account/Keywords");
+        return RedirectToPage("/Account/Keywords/Index");
     }
 }

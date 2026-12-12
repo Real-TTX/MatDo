@@ -2,7 +2,7 @@
 @model MatDo.Pages.Sections.EditModel
 @{
     ViewData["Title"] = L["Sections.Edit"].Value;
-    ViewData["Crumbs"] = new List<(string, string?)> { (Model.Project.IsInbox ? L["Project.Inbox"].Value : Model.Project.Name, $"/Projects/View?id={Model.Project.Id}"), (Model.Name, null) };
+    ViewData["Crumbs"] = new List<(string, string?)> { (Model.Project.IsInbox ? L["Project.Inbox"].Value : Model.Project.Name, Url.Page("/Projects/View", new { id = Model.Project.Id })), (Model.Name, null) };
     ViewData["Width"] = "narrow";
 }
 
@@ -14,6 +14,6 @@
             <md-field name="SortOrder" kind="number" label="@L["Sections.Order"]" value="@Model.SortOrder" min="0" max="10000" />
         </div>
     </div>
-    <md-buttons save="@L["Common.Save"]" back="@($"/Projects/View?id={Model.Project.Id}")" delete-handler="Delete" delete-label="@L["Sections.Delete"]"
+    <md-buttons save="@L["Common.Save"]" back="@Url.Page("/Projects/View", new { id = Model.Project.Id })" delete-handler="Delete" delete-label="@L["Sections.Delete"]"
                 delete-confirm="@L["Sections.DeleteConfirm"]" />
 </form>

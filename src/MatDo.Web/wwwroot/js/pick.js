@@ -151,7 +151,7 @@ window.MatDoPick = (function () {
     var repView = $('[data-due-repeat-view]', panel);
     var st = null, previewTimer = 0, previewSeq = 0;
     function api(date, rule) {
-      return fetch('/api/app/repeat?due=' + encodeURIComponent(date || '') + '&rule=' + encodeURIComponent(rule || ''), { credentials: 'same-origin', headers: { Accept: 'application/json' } })
+      return fetch(MatDoHost.api('/repeat?due=') + encodeURIComponent(date || '') + '&rule=' + encodeURIComponent(rule || ''), { credentials: 'same-origin', headers: { Accept: 'application/json' } })
         .then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
     }
     function dateOf(s) { var p = (s || iso(new Date())).split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }

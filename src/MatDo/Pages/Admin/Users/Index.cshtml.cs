@@ -1,3 +1,4 @@
+using MatDo.Controls;
 using MatDo.Localization;
 using MatDo.Data;
 using MatDo.Services;
@@ -8,7 +9,7 @@ namespace MatDo.Pages.Admin.Users;
 public sealed record UserRow(long Id, string DisplayName, string Email, UserRole Role, bool IsActive, bool Locked, DateTime? LastLogin, DateTime Created, int Tasks);
 
 /// <summary>The accounts of the installation. An administrator sees how many tasks a person has, never which.</summary>
-public sealed class IndexModel(AppDbContext db) : AppPageModel
+public sealed class IndexModel(AppDbContext db, MatDoDb data) : AppPageModel
 {
     private const int PageSize = 25;
 
@@ -29,39 +30,43 @@ public sealed class IndexModel(AppDbContext db) : AppPageModel
         var desc = ListQuery.Descending(Request);
         var now = DateTime.UtcNow;
 
-        var query = db.Users.AsNoTracking();
+        // the account with the name of its person (MatDo's), in one query
+        var query = from u in db.Users.AsNoTracking()
+                    join p in db.People on u.Id equals p.Id into people
+                    from p in people.DefaultIfEmpty()
+                    select new { User = u, DisplayName = p != null ? p.DisplayName : u.Email };
         if (search is not null)
         {
             var s = search.ToLower();
-            query = query.Where(u => u.DisplayName.ToLower().Contains(s) || u.Email.Contains(s));
+            query = query.Where(u => u.DisplayName.ToLower().Contains(s) || u.User.Email.Contains(s));
         }
 
         if (role == "admin")
         {
-            query = query.Where(u => u.Role == UserRole.Admin);
+            query = query.Where(u => u.User.Role == UserRole.Admin);
         }
         else if (role == "user")
         {
-            query = query.Where(u => u.Role == UserRole.User);
+            query = query.Where(u => u.User.Role == UserRole.User);
         }
 
         if (state == "active")
         {
-            query = query.Where(u => u.IsActive);
+            query = query.Where(u => u.User.IsActive);
         }
         else if (state == "disabled")
         {
-            query = query.Where(u => !u.IsActive);
+            query = query.Where(u => !u.User.IsActive);
         }
 
         query = (sort, desc) switch
         {
-            ("email", false) => query.OrderBy(u => u.Email),
-            ("email", true) => query.OrderByDescending(u => u.Email),
-            ("login", false) => query.OrderBy(u => u.LastLoginDate),
-            ("login", true) => query.OrderByDescending(u => u.LastLoginDate),
-            ("created", false) => query.OrderBy(u => u.CreateDate),
-            ("created", true) => query.OrderByDescending(u => u.CreateDate),
+            ("email", false) => query.OrderBy(u => u.User.Email),
+            ("email", true) => query.OrderByDescending(u => u.User.Email),
+            ("login", false) => query.OrderBy(u => u.User.LastLoginDate),
+            ("login", true) => query.OrderByDescending(u => u.User.LastLoginDate),
+            ("created", false) => query.OrderBy(u => u.User.CreateDate),
+            ("created", true) => query.OrderByDescending(u => u.User.CreateDate),
             (_, true) => query.OrderByDescending(u => u.DisplayName),
             _ => query.OrderBy(u => u.DisplayName),
         };
@@ -69,14 +74,15 @@ public sealed class IndexModel(AppDbContext db) : AppPageModel
         var total = await db.Users.CountAsync();
         var matching = await query.CountAsync();
         var page = ListQuery.Page(Request);
-        Items = (await query.Skip((page - 1) * PageSize).Take(PageSize)
-                .Select(u => new
-                {
-                    u.Id, u.DisplayName, u.Email, u.Role, u.IsActive, u.LockoutUntil, u.LastLoginDate, u.CreateDate,
-                    Tasks = db.Tasks.Count(t => t.Project!.OwnerId == u.Id),
-                })
-                .ToListAsync())
-            .Select(u => new UserRow(u.Id, u.DisplayName, u.Email, u.Role, u.IsActive, u.LockoutUntil > now, u.LastLoginDate, u.CreateDate, u.Tasks)).ToList();
+        var rows = await query.Skip((page - 1) * PageSize).Take(PageSize)
+            .Select(u => new { u.User.Id, u.DisplayName, u.User.Email, u.User.Role, u.User.IsActive, u.User.LockoutUntil, u.User.LastLoginDate, u.User.CreateDate })
+            .ToListAsync();
+
+        // how many tasks (MatDo's numbers, never which)
+        var ids = rows.Select(r => r.Id).ToList();
+        var tasks = await data.Tasks.Where(t => ids.Contains(t.Project!.OwnerId)).GroupBy(t => t.Project!.OwnerId).Select(g => new { g.Key, Count = g.Count() })
+            .ToDictionaryAsync(g => g.Key, g => g.Count);
+        Items = rows.Select(u => new UserRow(u.Id, u.DisplayName, u.Email, u.Role, u.IsActive, u.LockoutUntil > now, u.LastLoginDate, u.CreateDate, tasks.GetValueOrDefault(u.Id))).ToList();
 
         Toolbar = new ToolbarModel
         {

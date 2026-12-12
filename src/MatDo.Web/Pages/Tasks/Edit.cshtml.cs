@@ -14,7 +14,7 @@ public sealed record CommentView(long Id, string Author, bool Mine, string Text,
 /// The page of a task: what it is (name, description), where it stands (project, section), when (date, time, repeating, deadline), how important (priority), labels and the
 /// person it is given to; under it the sub-tasks (with their own editor) and the comments. Delete is on this page, apart from the other buttons.
 /// </summary>
-public sealed class EditModel(AppDbContext db, ProjectService projects, TaskService tasks, QuickAddService quick, QuickAddEditor editors) : AppPageModel
+public sealed class EditModel(MatDoDb db, ProjectService projects, TaskService tasks, QuickAddService quick, QuickAddEditor editors) : AppPageModel
 {
     [BindProperty(SupportsGet = true)] public long Id { get; set; }
 
@@ -73,7 +73,7 @@ public sealed class EditModel(AppDbContext db, ProjectService projects, TaskServ
     /// <summary>Who checked the task off and when, newest first.</summary>
     public List<CompletionView> History { get; private set; } = [];
 
-    public string BackUrl => !string.IsNullOrEmpty(ReturnUrl) && Url.IsLocalUrl(ReturnUrl) ? ReturnUrl : Parent is not null ? $"/Tasks/Edit?id={Parent.Id}" : $"/Projects/View?id={Item.ProjectId}";
+    public string BackUrl => !string.IsNullOrEmpty(ReturnUrl) && Url.IsLocalUrl(ReturnUrl) ? ReturnUrl : Parent is not null ? Url.Page("/Tasks/Edit", new { id = Parent.Id })! : Url.Page("/Projects/View", new { id = Item.ProjectId })!;
 
     public async Task<IActionResult> OnGetAsync()
     {
@@ -124,7 +124,7 @@ public sealed class EditModel(AppDbContext db, ProjectService projects, TaskServ
         if (!string.IsNullOrWhiteSpace(DueText))
         {
             // the date in words, read like the quick add: "jeden Montag 9 Uhr", "übermorgen", "am 24.12. um 15 Uhr"
-            var user = await db.Users.AsNoTracking().FirstAsync(u => u.Id == UserId);
+            var user = await db.People.AsNoTracking().FirstAsync(u => u.Id == UserId);
             var ctx = await quick.ContextAsync(user, new HashSet<TokenKind> { TokenKind.Project, TokenKind.Label, TokenKind.Priority, TokenKind.Section, TokenKind.Description, TokenKind.Deadline });
             var parse = QuickAddParser.Parse(DueText, ctx);
             if (parse.DueDate is null)
@@ -216,7 +216,7 @@ public sealed class EditModel(AppDbContext db, ProjectService projects, TaskServ
 
         var (completed, next) = await tasks.CompleteAsync(UserId, Id, Today);
         Flash(completed ? Text.T("Tasks.CompletedNamed", Item.Content) : next is { } n ? Text.T("Tasks.NextDue", Dates.Relative(n, Today)) : Text.T("Common.Saved"));
-        return LocalRedirect(completed ? BackUrl : $"/Tasks/Edit?id={Id}");
+        return LocalRedirect(completed ? BackUrl : Url.Page("/Tasks/Edit", new { id = Id })!);
     }
 
     /// <summary>Takes the newest check-off back (a repeating task goes back to that date and that person).</summary>
@@ -236,7 +236,7 @@ public sealed class EditModel(AppDbContext db, ProjectService projects, TaskServ
             FlashError(Text.T("Tasks.History.CannotUndo"));
         }
 
-        return LocalRedirect($"/Tasks/Edit?id={Id}#history");
+        return RedirectToPage("/Tasks/Edit", null, new { id = Id }, "history");
     }
 
     public async Task<IActionResult> OnPostDeleteAsync()
@@ -246,7 +246,7 @@ public sealed class EditModel(AppDbContext db, ProjectService projects, TaskServ
             return NotFound();
         }
 
-        var back = Parent is not null ? $"/Tasks/Edit?id={Parent.Id}" : $"/Projects/View?id={Item.ProjectId}";
+        var back = Parent is not null ? Url.Page("/Tasks/Edit", new { id = Parent.Id })! : Url.Page("/Projects/View", new { id = Item.ProjectId })!;
         await tasks.DeleteAsync(UserId, Id);
         Flash(Text.T("Common.DeletedNamed", Item.Content));
         return LocalRedirect(!string.IsNullOrEmpty(ReturnUrl) && Url.IsLocalUrl(ReturnUrl) && !ReturnUrl.Contains($"id={Id}", StringComparison.Ordinal) ? ReturnUrl : back);
@@ -267,7 +267,7 @@ public sealed class EditModel(AppDbContext db, ProjectService projects, TaskServ
             Flash(Text.T("Comments.Saved"));
         }
 
-        return LocalRedirect($"/Tasks/Edit?id={Id}#comments");
+        return RedirectToPage("/Tasks/Edit", null, new { id = Id }, "comments");
     }
 
     public async Task<IActionResult> OnPostDeleteCommentAsync(long commentId)
@@ -285,7 +285,7 @@ public sealed class EditModel(AppDbContext db, ProjectService projects, TaskServ
             Flash(Text.T("Comments.Deleted"));
         }
 
-        return LocalRedirect($"/Tasks/Edit?id={Id}#comments");
+        return RedirectToPage("/Tasks/Edit", null, new { id = Id }, "comments");
     }
 
     /// <summary>Writes the rotation pool (the "Putzplan") of the task from the picker: only members of the project's team, in the order given. A rotation needs a current holder, so the assignee becomes its first person when it is not one of them.</summary>
@@ -362,12 +362,12 @@ public sealed class EditModel(AppDbContext db, ProjectService projects, TaskServ
             Id = "subtasks",
             Rows = rows.OrderBy(r => r.IsCompleted).ThenBy(r => r.SortOrder).ToList(),
             Today = Today,
-            ReturnUrl = $"/Tasks/Edit?id={Id}",
+            ReturnUrl = Url.Page("/Tasks/Edit", new { id = Id })!,
             ShowProject = false,
             Reorder = true,
         };
         QuickAddDefaults(new QuickAddContext(ProjectId: Item.ProjectId, SectionId: Item.SectionId));
-        SubEditor = await editors.CreateAsync("qa-sub", $"/Tasks/Edit?id={Id}", projectId: Item.ProjectId, parentId: Id, open: Request.Query["qa"] == "qa-sub", addLabel: Text.T("Tasks.AddSubTask"));
+        SubEditor = await editors.CreateAsync("qa-sub", Url.Page("/Tasks/Edit", new { id = Id })!, projectId: Item.ProjectId, parentId: Id, open: Request.Query["qa"] == "qa-sub", addLabel: Text.T("Tasks.AddSubTask"));
 
         History = await tasks.HistoryAsync(Item);
         Comments = (await db.Comments.Where(c => c.TaskId == Id).OrderBy(c => c.CreateDate)

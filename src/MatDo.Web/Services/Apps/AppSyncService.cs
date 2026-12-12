@@ -12,7 +12,7 @@ namespace MatDo.Services.Apps;
 /// single records after a change. Everything starts with what the person sees (<see cref="ProjectService.Visible"/>, <see cref="TaskService.Visible"/>, their own
 /// labels); of the labels on a task only the person's own are named (the labels of a team's members are personal).
 /// </summary>
-public sealed class AppSyncService(AppDbContext db, ProjectService projects, TaskService tasks)
+public sealed class AppSyncService(MatDoDb db, ProjectService projects, TaskService tasks)
 {
     /// <summary>How far before the moment it read a cursor starts (a save that was running then is read again: a record may come twice).</summary>
     public static readonly TimeSpan Slack = TimeSpan.FromSeconds(5);
@@ -29,7 +29,7 @@ public sealed class AppSyncService(AppDbContext db, ProjectService projects, Tas
 
     public async Task<ApiMe> MeAsync(long userId, CancellationToken ct = default)
     {
-        var user = await db.Users.AsNoTracking().FirstAsync(u => u.Id == userId, ct);
+        var user = await db.People.AsNoTracking().FirstAsync(u => u.Id == userId, ct);
         var settings = await SettingsAsync(userId, ct);
         return new ApiMe(ApiId.Of(user.Id), user.DisplayName, user.Email, user.TimeZone, Languages.IsSupported(user.Language) ? user.Language : Languages.Current,
             Dates.Iso(Dates.Today(user.TimeZone)), settings.Keywords, Features);
@@ -220,7 +220,7 @@ public sealed class AppSyncService(AppDbContext db, ProjectService projects, Tas
         var wanted = ids.Where(i => i is not null).Select(i => i!.Value).Distinct().ToList();
         return wanted.Count == 0
             ? []
-            : await db.Users.IgnoreQueryFilters().AsNoTracking().Where(u => wanted.Contains(u.Id)).ToDictionaryAsync(u => u.Id, u => u.DisplayName, ct);
+            : await db.People.IgnoreQueryFilters().AsNoTracking().Where(u => wanted.Contains(u.Id)).ToDictionaryAsync(u => u.Id, u => u.DisplayName, ct);
     }
 
     private static string? Name(Dictionary<long, string> names, long? id) => id is { } v ? names.GetValueOrDefault(v) : null;

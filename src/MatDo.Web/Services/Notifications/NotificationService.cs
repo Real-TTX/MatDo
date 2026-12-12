@@ -48,20 +48,30 @@ public sealed class NotificationService(IServiceScopeFactory scopes, ILogger<Not
     public async Task RunOnceAsync(DateTime now, CancellationToken ct)
     {
         using var scope = scopes.CreateScope();
-        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        var db = scope.ServiceProvider.GetRequiredService<MatDoDb>();
         var push = scope.ServiceProvider.GetRequiredService<PushService>();
 
-        var people = await db.Users.Where(u => u.IsActive && db.PushDevices.Any(d => d.UserId == u.Id)).ToDictionaryAsync(u => u.Id, ct);
+        var people = await db.People.Where(u => db.PushDevices.Any(d => d.UserId == u.Id)).ToDictionaryAsync(u => u.Id, ct);
         if (people.Count == 0)
         {
             return;
         }
 
-        await RemindAsync(db, push, people, now, ct);
-        await DigestAsync(db, push, people.Values, now, ct);
+        // only the people whose account still signs in (the host's answer)
+        var active = (await scope.ServiceProvider.GetRequiredService<Hosting.IDoHost>().PeopleAsync(people.Keys, ct)).Where(p => p.IsActive).Select(p => p.Id).ToHashSet();
+        people = people.Where(p => active.Contains(p.Key)).ToDictionary();
+        if (people.Count == 0)
+        {
+            return;
+        }
+
+        // the addresses of the pages a notification opens (no request here: without the host's path base)
+        var links = scope.ServiceProvider.GetRequiredService<LinkGenerator>();
+        await RemindAsync(db, push, links, people, now, ct);
+        await DigestAsync(db, push, links, people.Values, now, ct);
     }
 
-    private static async Task RemindAsync(AppDbContext db, PushService push, Dictionary<long, User> people, DateTime now, CancellationToken ct)
+    private static async Task RemindAsync(MatDoDb db, PushService push, LinkGenerator links, Dictionary<long, Person> people, DateTime now, CancellationToken ct)
     {
         // the dates are floating (in the zone of each person): two days around today cover every zone
         var from = DateOnly.FromDateTime(now).AddDays(-2);
@@ -92,7 +102,7 @@ public sealed class NotificationService(IServiceScopeFactory scopes, ILogger<Not
             await push.SendAsync(userId, () => new PushPayload(
                 task.Content,
                 Body(minutes, time, project),
-                $"/Tasks/Edit?id={task.Id}",
+                links.GetPathByPage("/Tasks/Edit", values: new { id = task.Id })!,
                 $"task-{task.Id}",
                 task.Id,
                 badge,
@@ -100,7 +110,7 @@ public sealed class NotificationService(IServiceScopeFactory scopes, ILogger<Not
         }
     }
 
-    private static async Task DigestAsync(AppDbContext db, PushService push, IEnumerable<User> people, DateTime now, CancellationToken ct)
+    private static async Task DigestAsync(MatDoDb db, PushService push, LinkGenerator links, IEnumerable<Person> people, DateTime now, CancellationToken ct)
     {
         foreach (var user in people.Where(u => u.DigestTime is not null))
         {
@@ -127,7 +137,7 @@ public sealed class NotificationService(IServiceScopeFactory scopes, ILogger<Not
             await push.SendAsync(user.Id, () => new PushPayload(
                 Text.T("Notify.Digest.Title", due.Count),
                 (overdue > 0 ? Text.T("Notify.Digest.Overdue", overdue) + " · " : string.Empty) + names,
-                "/Today",
+                links.GetPathByPage("/Today")!,
                 "digest",
                 Badge: due.Count), ct);
         }
@@ -158,10 +168,10 @@ public sealed class NotificationService(IServiceScopeFactory scopes, ILogger<Not
     }
 
     /// <summary>The open tasks of a person due today or earlier (the number on the app icon and the daily overview): visible, not given to someone else.</summary>
-    private static IQueryable<TaskItem> DueQuery(AppDbContext db, long userId, DateOnly today)
+    private static IQueryable<TaskItem> DueQuery(MatDoDb db, long userId, DateOnly today)
         => db.Tasks.Where(t => !t.IsCompleted && t.DueDate != null && t.DueDate <= today && (t.AssigneeId == null || t.AssigneeId == userId) && !t.Project!.IsArchived
                                && ((t.Project.TeamId == null && t.Project.OwnerId == userId)
                                    || (t.Project.TeamId != null && db.TeamMembers.Any(m => m.TeamId == t.Project.TeamId && m.UserId == userId))));
 
-    public static Task<int> DueCountAsync(AppDbContext db, long userId, DateOnly today, CancellationToken ct = default) => DueQuery(db, userId, today).CountAsync(ct);
+    public static Task<int> DueCountAsync(MatDoDb db, long userId, DateOnly today, CancellationToken ct = default) => DueQuery(db, userId, today).CountAsync(ct);
 }

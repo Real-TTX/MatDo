@@ -28,7 +28,7 @@ public sealed record CleanUpResult(int Sessions, int Tasks, int Comments);
 /// The admin page System, the platform contract (<c>Platform/MatDoPlatform</c>) and the background housekeeping go through it, so none of them needs the database itself.
 /// A broker such as Mattiverse may set the public address (<c>MAT_PUBLIC_URL</c>): then it wins and the stored value stays as it is (it comes back when the variable goes).
 /// </summary>
-public sealed class InstanceService(AppDbContext db, AccountService accounts, MatPlatformSettings platform, AppLook look)
+public sealed class InstanceService(AppDbContext db, MatDoDb data, DoHousekeeping housekeeping, AccountService accounts, MatPlatformSettings platform, AppLook look)
 {
     /// <summary>Is the public address set by <c>MAT_PUBLIC_URL</c> (then the admin page and the platform API cannot change it)?</summary>
     public bool PublicUrlFixed => platform.AppPublicUrl is not null;
@@ -54,19 +54,19 @@ public sealed class InstanceService(AppDbContext db, AccountService accounts, Ma
     {
         var today = DateOnly.FromDateTime(DateTime.Now);
         var weekAgo = DateTime.UtcNow.AddDays(-7);
-        var lastTask = await db.Tasks.MaxAsync(t => (DateTime?)t.UpdateDate, ct);
+        var lastTask = await data.Tasks.MaxAsync(t => (DateTime?)t.UpdateDate, ct);
         return new InstanceSnapshot(
             Users: await db.Users.CountAsync(u => u.IsActive, ct),
             Admins: await db.Users.CountAsync(u => u.IsActive && u.Role == UserRole.Admin, ct),
-            Teams: await db.Teams.CountAsync(ct),
-            Projects: await db.Projects.CountAsync(p => !p.IsArchived, ct),
-            OpenTasks: await db.Tasks.CountAsync(t => !t.IsCompleted, ct),
-            OverdueTasks: await db.Tasks.CountAsync(t => !t.IsCompleted && t.DueDate != null && t.DueDate < today, ct),
-            DoneTasks: await db.Tasks.CountAsync(t => t.IsCompleted, ct),
-            DoneLast7Days: await db.Tasks.CountAsync(t => t.IsCompleted && t.CompletedDate >= weekAgo, ct),
-            Webhooks: await db.Webhooks.CountAsync(ct),
-            ActiveWebhooks: await db.Webhooks.CountAsync(w => w.IsActive, ct),
-            PushDevices: await db.PushDevices.CountAsync(ct),
+            Teams: await data.Teams.CountAsync(ct),
+            Projects: await data.Projects.CountAsync(p => !p.IsArchived, ct),
+            OpenTasks: await data.Tasks.CountAsync(t => !t.IsCompleted, ct),
+            OverdueTasks: await data.Tasks.CountAsync(t => !t.IsCompleted && t.DueDate != null && t.DueDate < today, ct),
+            DoneTasks: await data.Tasks.CountAsync(t => t.IsCompleted, ct),
+            DoneLast7Days: await data.Tasks.CountAsync(t => t.IsCompleted && t.CompletedDate >= weekAgo, ct),
+            Webhooks: await data.Webhooks.CountAsync(ct),
+            ActiveWebhooks: await data.Webhooks.CountAsync(w => w.IsActive, ct),
+            PushDevices: await data.PushDevices.CountAsync(ct),
             LastActivityUtc: lastTask);
     }
 
@@ -153,11 +153,9 @@ public sealed class InstanceService(AppDbContext db, AccountService accounts, Ma
     public async Task<CleanUpResult> CleanUpAsync(CancellationToken ct = default)
     {
         var now = DateTime.UtcNow;
-        var limit = now.AddDays(-30);
         var sessions = await db.Sessions.Where(s => s.IsRevoked || s.ExpiresDate < now.AddDays(-1)).ExecuteDeleteAsync(ct);
-        var comments = await db.Comments.IgnoreQueryFilters().Where(c => c.UpdateState == SoftEntity.Deleted && c.UpdateDate < limit).ExecuteDeleteAsync(ct);
-        var tasks = await db.Tasks.IgnoreQueryFilters().Where(t => t.UpdateState == SoftEntity.Deleted && t.UpdateDate < limit).ExecuteDeleteAsync(ct);
+        var product = await housekeeping.CleanUpAsync(now, ct);
         await Apps.AppDeviceService.CleanUpAsync(db, now, ct);
-        return new CleanUpResult(sessions, tasks, comments);
+        return new CleanUpResult(sessions, product.Tasks, product.Comments);
     }
 }

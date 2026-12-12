@@ -16,11 +16,14 @@ public static class WebhookApi
 {
     public sealed record WebhookBody(string? Text, string? Description, string? Content);
 
-    public static void MapWebhookApi(this WebApplication app)
+    /// <summary>The rate limit of the webhook (per token or address, 60 a minute): <see cref="DoRateLimits"/>.</summary>
+    public const string Policy = "webhook";
+
+    public static void MapWebhookApi(this IEndpointRouteBuilder routes)
     {
-        var group = app.MapGroup("/api/v1").AllowAnonymous().DisableAntiforgery().RequireRateLimiting("webhook");
-        group.MapPost("/webhook/{token}", (string token, HttpContext http) => HandleAsync(token, http));
-        group.MapPost("/webhook", (Delegate)((HttpContext http) =>
+        var group = routes.MapGroup(routes.ServiceProvider.GetRequiredService<Hosting.DoAddresses>().Webhook).AllowAnonymous().DisableAntiforgery().RequireRateLimiting(Policy);
+        group.MapPost("/{token}", (string token, HttpContext http) => HandleAsync(token, http));
+        group.MapPost(string.Empty, (Delegate)((HttpContext http) =>
         {
             var header = http.Request.Headers.Authorization.ToString();
             var token = header.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase) ? header[7..].Trim() : string.Empty;
@@ -36,10 +39,10 @@ public static class WebhookApi
         }
 
         var services = http.RequestServices;
-        var db = services.GetRequiredService<AppDbContext>();
+        var db = services.GetRequiredService<MatDoDb>();
         var hook = await db.Webhooks.FirstOrDefaultAsync(w => w.Token == guid && w.IsActive);
-        var user = hook is null ? null : await db.Users.FirstOrDefaultAsync(u => u.Id == hook.UserId && u.IsActive);
-        if (hook is null || user is null)
+        var user = hook is null ? null : await db.People.FirstOrDefaultAsync(u => u.Id == hook.UserId);
+        if (hook is null || user is null || !await IsActiveAsync(services, user.Id))
         {
             return NotFound();
         }
@@ -54,7 +57,7 @@ public static class WebhookApi
             return Results.Json(new { error = Text.T("Webhook.TextMissing") }, statusCode: StatusCodes.Status400BadRequest);
         }
 
-        services.GetRequiredService<CurrentUser>().ActingUserId = user.Id;
+        services.GetRequiredService<CurrentPerson>().ActingUserId = user.Id;
         var (task, error) = await FromTextAsync(services, user, text, description, hook.ProjectId, TaskSource.Webhook);
         if (task is null)
         {
@@ -80,7 +83,7 @@ public static class WebhookApi
             deadline = task.DeadlineDate is { } dl ? Dates.Iso(dl) : null,
             priority = task.Priority,
             labels,
-            url = $"/Tasks/Edit?id={task.Id}",
+            url = services.GetRequiredService<LinkGenerator>().GetPathByPage(http, "/Tasks/Edit", values: new { id = task.Id }),
             message = Summary(task, labels, today),
         }, statusCode: StatusCodes.Status201Created);
     }
@@ -90,7 +93,11 @@ public static class WebhookApi
     /// text is read like the quick add (dates, #project, the keywords of the person), the task lands in the inbox unless the text names a project (or the webhook has one),
     /// and the open windows show it at once (LiveService).
     /// </summary>
-    internal static async Task<(TaskItem? Task, string? Error)> FromTextAsync(IServiceProvider services, User user, string text, string? description, long? projectId, TaskSource source)
+    /// <summary>Does the account of the person still sign in (the host's answer)?</summary>
+    private static async Task<bool> IsActiveAsync(IServiceProvider services, long personId)
+        => (await services.GetRequiredService<Hosting.IDoHost>().PeopleAsync([personId])).Any(p => p.Id == personId && p.IsActive);
+
+    internal static async Task<(TaskItem? Task, string? Error)> FromTextAsync(IServiceProvider services, Person user, string text, string? description, long? projectId, TaskSource source)
     {
         var (task, error) = await services.GetRequiredService<QuickAddService>().CreateAsync(user, new QuickAddInput
         {

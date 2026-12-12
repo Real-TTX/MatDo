@@ -12,6 +12,26 @@ UI languages: **English and German** (catalog, see below). Port **6006**. Accent
 Stack: .NET 10, ASP.NET Core **Razor Pages**, EF Core + **PostgreSQL**, the **MatUi** toolkit of the sister project MatDesign (copied into `wwwroot/matui`, never edited by hand;
 copied from MatDesign itself: `http://localhost:8060/ui/matui.css`, `matui.js`, `matui.boot.js`, `matui-icons.svg` of the running MatDesign, the bundle of `../MatDesign/src/MatUi` – never from a sister app, their copies are older; version and build in the first line of `matui.css`). Follow the rules of MatDesign (`../MatDesign/src/MatDesign.Core/RuleBook.cs`), e.g. LIST-11: an empty list offers its first item in `mat-empty--first` (partial `_Empty`).
 
+## Product and shell (MatDesign docs/PRODUCT-MODULES.md)
+
+MatDo is two things in one repository: **the product** `src/MatDo.Web` (a Razor class library: its data `MatDoDb` in the schema `matdo` with its own
+migrations, the business layer, the pages, the browser API, the app API, the webhook, push and live, its texts and scripts) and **the standalone shell**
+`src/MatDo` (the deployable: `Program`, accounts, sessions, sign-in, register, password, the account's data, the device sign-in of the API for apps, the
+administration, MatPlatform, the layout with MatDo's brand, the PWA at `/`). MatCloud hosts the same product through the adapter `src/MatDo.CloudModule`
+(as packages `MatDo.Web` + `MatDo.CloudModule`); a feature of MatDo lands in `MatDo.Web` and reaches both. Rules (tests in `tests/MatDo.Tests/Product/ArchitectureTests.cs`):
+- **MatDo.Web knows no host**: no reference to MatCloud (not even its contract), the shell or MatPlatform. It asks the seam `Hosting/IDoHost` (who acts as a
+  `DoActor`, the people of ids, the one person a team adds, the base path, the layout, the public address, the connection, the clock), implemented once per
+  host (`src/MatDo/Platform/StandaloneDoHost.cs`; tests: `tests/MatDo.Tests/Product/FakeDoHost.cs`). Pages and endpoints read the person through
+  `CurrentPerson` (made from the `DoActor`); below the pages nothing touches `HttpContext`.
+- **A person** is `matdo."Person"` with the host's account id (name, address, zone, language, the automatic projects and labels, reminders, digest); every
+  table of MatDo points to it. The shell's `User` keeps e-mail, password hash, role, lockout, look and the MatIdentity subject; `AccountService` makes the
+  person with the account (`PeopleService.EnsureAsync`), the session joins both into the `UserSnapshot`.
+- **Links only through `asp-page` / `Url.Page`**, never written addresses (MatCloud prefixes MatDo's pages with `/Do`); scripts build addresses with
+  `MatDoHost.page()` / `MatDoHost.api()` (js/shell.js, from `#md-shell` of the partial `_MatDoShell`). The host's layout draws `_MatDoHead` and `_MatDoShell`.
+- **Texts**: MatDo.Web's own files hold every key it uses (`TextCatalogTests`); the shell adds its own (`TextCatalog.AddSource`).
+- **The shell has no line for MatCloud**; what only MatCloud needs is in the adapter.
+- The standalone MatDo takes MatDo.Web as a project (the product of the same commit), MatCloud as a package.
+
 ## Build / run / test
 
 - `dotnet build MatDo.slnx` (note `.slnx`), `dotnet test` (xunit: `tests/MatDo.Domain.Tests` = parser, recurrence, records and the shared fixtures; `tests/MatDo.Tests` = catalog, services ...; `tests/MatDo.Tests/Platform` starts the app with `WebApplicationFactory` and needs PostgreSQL in `MATDO_TEST_DB` (an admin connection string, a database per test class), skipped without it; CI has a postgres service).
@@ -19,8 +39,12 @@ copied from MatDesign itself: `http://localhost:8060/ui/matui.css`, `matui.js`, 
   The local network has a fixed subnet (10.253.66.0/24): this PC runs out of Docker address pools.
 - Compose files: `docker-compose.yml` (main, `:latest`), `docker-compose.dev.yml` (dev, `:nightly`, pgAdmin), `docker-compose.local.yml` (build). **No `${}` placeholders, no environment
   for the web service** (defaults are in `appsettings.json` / the Dockerfile), stack name sets the prefix, so services are `web`/`db`/`pgadmin` and volumes `web-data`/`db-data`/`pgadmin-data`.
-- E2E: Playwright (`playwright-core`, installed Edge, see the `screenshots` skill). Screenshots in `docs/images/`. Check 390 px and dark mode for every new page.
-- Migrations: `dotnet ef migrations add <Name> -p src/MatDo -o Data/Migrations` (design-time factory exists); applied at start-up.
+- E2E: `tests/e2e` (`npm install`, then `node run.mjs http://localhost:6006`): Playwright with its own headless shell – never an installed Edge or Chrome on
+  Windows (each start costs a failed Windows sign-in). Screenshots in `docs/images/`. Check 390 px and dark mode for every new page.
+- Migrations: MatDo's data `dotnet ef migrations add <Name> -p src/MatDo.Web -s src/MatDo.Web -o Data/Migrations --context MatDoDb` (schema `matdo`, history
+  `matdo.__EFMigrationsHistory`, run by both hosts); the shell's accounts `dotnet ef migrations add <Name> -p src/MatDo -s src/MatDo -o Data/Migrations --context AppDbContext`
+  (schema public). At start-up the shell's run first (its `MoveToMatdo` moved the old tables into `matdo` once and marked MatDo.Web's `Initial` as done), then
+  MatDo.Web's (`MigrateMatDoAsync`). `Product/MigrationTests` compares the moved schema with MatDo.Web's own and moves a database of real shape there and back.
 - Git Bash `curl -d` with umlauts sends Latin-1: test the webhook with `--data-binary @file` (UTF-8).
 
 ## Map
@@ -43,7 +67,13 @@ src/MatDo.Domain                THE domain, a package for the whole family (MatD
                                 own API keeps its bodies (Services/Apps/AppRecords.cs); a change of the check-off rules in TaskService goes into TaskRules too
   Fixtures/*.json               the shared cases (quickadd, recurrence, calendar, taskrules): MatDo.Domain.Tests checks them (MATDO_WRITE_FIXTURES=1 writes them anew), MatDo for iOS
                                 passes them too (Swift package MatDoFixtures of Package.swift, taken by the commit of a tag MatDo.Domain/v*)
-src/MatDo
+src/MatDo.Web                   THE product (Razor class library; namespaces MatDo.*): Hosting/ (IDoHost, DoActor, DoAddresses, MatDoWeb = AddMatDoWeb/
+                                MapMatDoWeb/AddMatDoRateLimits/MigrateMatDoAsync, DoAssets), Data/ (Entities incl. Person and DoSetting, MatDoDb, Migrations), Services/,
+                                Services/People/ (CurrentPerson, PeopleService, PersonDataService = MatDo's part of the GDPR export and erasure), Api/ (AppApi =
+                                /api/app, PushApi, WebhookApi, AppsApi = the calls of /api/apps/v1 behind the host's guard), Pages/ (the product's pages and partials,
+                                _MatDoHead/_MatDoShell for the host's layout, _ViewStart takes IDoHost.Layout), Controls/, Localization/, Resources/Texts, wwwroot/
+                                (served as _content/MatDo.Web/...: css/app.css, js/*.js incl. shell.js)
+src/MatDo                       the standalone shell (the files below that are not in MatDo.Web)
   Program.cs                    composition root (cookie auth with DB sessions, MatIdentity sign-in, the bearer scheme of the apps, platform contract, razor conventions, rate limits "webhook"/"signin"/"appsignin"/"apps", /health, APIs)
   Infrastructure.cs             HealthCheck (--healthcheck on /api/health), Database.MigrateWithRetry, SecurityHeaders (CSP: no inline script/style), MaintenanceService, EmptyStringBinderProvider
   Data/Entities.cs, AppDbContext.cs   PascalCase singular tables, Id BIGINT, audit columns, UpdateState soft delete (SaveChanges), Token (uuid) on UserSession and WebhookToken

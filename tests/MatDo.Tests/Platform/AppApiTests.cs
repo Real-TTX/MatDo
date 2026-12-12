@@ -67,7 +67,7 @@ public sealed class AppApiTests(MatDoFactory site) : IClassFixture<MatDoFactory>
         var (benId, _, _) = await PersonAsync("ben2@example.com", "Ben");
         var bens = await kit.WithAsync(async s =>
         {
-            var db = s.GetRequiredService<AppDbContext>();
+            var db = s.GetRequiredService<MatDoDb>();
             var project = new Project { OwnerId = benId, Name = "Haushalt" };
             db.Projects.Add(project);
             await db.SaveChangesAsync();
@@ -133,7 +133,7 @@ public sealed class AppApiTests(MatDoFactory site) : IClassFixture<MatDoFactory>
         // Ben shares his project (older than the cursor, with its task) with Anna in a team: her set of projects changed, the next answer is full
         await kit.WithAsync(async s =>
         {
-            var db = s.GetRequiredService<AppDbContext>();
+            var db = s.GetRequiredService<MatDoDb>();
             var team = new Team { Name = "WG" };
             db.Teams.Add(team);
             await db.SaveChangesAsync();
@@ -183,7 +183,7 @@ public sealed class AppApiTests(MatDoFactory site) : IClassFixture<MatDoFactory>
         var api = kit.Client(await kit.TokenAsync(browser, "matdo-ios", "Annas iPhone"));
         await kit.WithAsync(async s =>
         {
-            var db = s.GetRequiredService<AppDbContext>();
+            var db = s.GetRequiredService<MatDoDb>();
             db.Keywords.Add(new UserKeyword { UserId = userId, Kind = KeywordKind.Project, Word = "Projekt" });
             db.Projects.Add(new Project { OwnerId = userId, Name = "EIMER" });
             await db.SaveChangesAsync();

@@ -3,7 +3,7 @@
 @{
     ViewData["Title"] = "@" + Model.Label.Name;
     ViewData["OwnHead"] = true;
-    ViewData["Crumbs"] = new List<(string, string?)> { (L["Labels.Title"].Value, "/Labels"), (Model.Label.Name, null) };
+    ViewData["Crumbs"] = new List<(string, string?)> { (L["Labels.Title"].Value, Url.Page("/Labels/Index")), (Model.Label.Name, null) };
     ViewData["Width"] = "narrow";
     var editLabel = L["Labels.Edit"].Value;
 }
@@ -18,7 +18,7 @@
         <p class="mat-page__sub">@L["Projects.View.Open", Model.Toolbar.Counted(Model.Toolbar.Total)]</p>
     </div>
     <div class="mat-page__actions">
-        <a class="mat-btn mat-btn--secondary mat-btn--sm md-btn-collapse" href="/Labels/Edit?id=@Model.Label.Id" aria-label="@editLabel" data-tip="@editLabel">@Ui.Icon("edit")<span>@editLabel</span></a>
+        <a class="mat-btn mat-btn--secondary mat-btn--sm md-btn-collapse" asp-page="/Labels/Edit" asp-route-id="@Model.Label.Id" aria-label="@editLabel" data-tip="@editLabel">@Ui.Icon("edit")<span>@editLabel</span></a>
     </div>
 </div>
 

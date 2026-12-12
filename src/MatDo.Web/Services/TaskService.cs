@@ -60,7 +60,7 @@ public sealed record CompletionEntry(long Id, long TaskId, DateTime At, DateOnly
 public sealed record PutzplanEntry(long TaskId, string Content, long ProjectId, string ProjectName, DateOnly Date, long? AssigneeId, bool IsNext, bool Done = false, string? DoneBy = null);
 
 /// <summary>Reading and changing tasks. Every query starts with the projects the person may see (<see cref="ProjectService.Visible"/>).</summary>
-public sealed class TaskService(AppDbContext db, ProjectService projects)
+public sealed class TaskService(MatDoDb db, ProjectService projects)
 {
     public IQueryable<TaskItem> Visible(long userId)
     {

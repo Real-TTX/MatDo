@@ -1,13 +1,15 @@
+using MatDo.Controls;
 using MatDo.Localization;
 using MatDo.Data;
 using MatDo.Services;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 namespace MatDo.Pages.Account.Webhooks;
 
 public sealed record WebhookRow(long Id, string Name, string? Target, bool IsActive, DateTime? LastUsed, int Uses);
 
-public sealed class IndexModel(AppDbContext db) : AppPageModel
+public sealed class IndexModel(MatDoDb db) : AppPageModel
 {
     private const int PageSize = 25;
 
@@ -57,7 +59,7 @@ public sealed class IndexModel(AppDbContext db) : AppPageModel
         Toolbar = new ToolbarModel
         {
             Id = "webhooks",
-            Action = "/Account/Webhooks",
+            Action = Url.Page("/Account/Webhooks/Index")!,
             Label = Text.T("Webhooks.Title"),
             Search = search,
             SearchField = true,

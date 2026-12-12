@@ -1,8 +1,9 @@
 @page "/Account/Keywords/Edit"
+@inject MatDo.Hosting.IDoHost Host
 @model MatDo.Pages.Account.Keywords.EditModel
 @{
     ViewData["Title"] = L[Model.IsNew ? "Keywords.New" : "Keywords.Edit"].Value;
-    ViewData["Crumbs"] = new List<(string, string?)> { (L["Settings.Title"].Value, "/Account"), (L["Keywords.Title"].Value, "/Account/Keywords"), (Model.IsNew ? L["Common.New"].Value : Model.Word, null) };
+    ViewData["Crumbs"] = new List<(string, string?)> { (L["Settings.Title"].Value, Host.SettingsUrl), (L["Keywords.Title"].Value, Url.Page("/Account/Keywords/Index")), (Model.IsNew ? L["Common.New"].Value : Model.Word, null) };
     ViewData["Width"] = "narrow";
 }
 
@@ -14,6 +15,6 @@
             <md-field name="Kind" kind="picker" label="@L["Keywords.KindField"]" value="@Model.Kind" options="Model.Kinds" />
         </div>
     </div>
-    <md-buttons save="@L[Model.IsNew ? "Common.Create" : "Common.Save"]" back="/Account/Keywords" delete-handler="@(Model.IsNew ? null : "Delete")" delete-label="@L["Common.Delete"]"
+    <md-buttons save="@L[Model.IsNew ? "Common.Create" : "Common.Save"]" back="@Url.Page("/Account/Keywords/Index")" delete-handler="@(Model.IsNew ? null : "Delete")" delete-label="@L["Common.Delete"]"
                 delete-confirm="@L["Keywords.DeleteConfirm", Model.Word]" />
 </form>

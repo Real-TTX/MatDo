@@ -1,6 +1,8 @@
+using MatDo.Controls;
 using MatDo.Localization;
 using MatDo.Data;
 using MatDo.Services;
+using Microsoft.AspNetCore.Mvc;
 
 namespace MatDo.Pages.Teams;
 
@@ -49,7 +51,7 @@ public sealed class IndexModel(TeamService teams) : AppPageModel
         Toolbar = new ToolbarModel
         {
             Id = "teams",
-            Action = "/Teams",
+            Action = Url.Page("/Teams/Index")!,
             Label = Text.T("Teams.Title"),
             Search = search,
             SearchField = true,

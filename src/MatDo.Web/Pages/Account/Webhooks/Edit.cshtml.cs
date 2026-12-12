@@ -3,14 +3,13 @@ using System.Globalization;
 using MatDo.Controls;
 using MatDo.Data;
 using MatDo.Services;
-using MatPlatform;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 namespace MatDo.Pages.Account.Webhooks;
 
 /// <summary>A webhook: its name, where its tasks go when the text names no project, on or off; its address with the instructions; a new address; delete.</summary>
-public sealed class EditModel(AppDbContext db, ProjectService projects, AccountService accounts, MatPlatformSettings platform) : AppPageModel
+public sealed class EditModel(MatDoDb db, ProjectService projects, Hosting.IDoHost host, Hosting.DoAddresses addresses) : AppPageModel
 {
     [BindProperty(SupportsGet = true)] public long? Id { get; set; }
 
@@ -102,7 +101,7 @@ public sealed class EditModel(AppDbContext db, ProjectService projects, AccountS
         hook.IsActive = IsActive;
         await db.SaveChangesAsync();
         Flash(IsNew ? Text.T("Webhooks.Created") : Text.T("Common.Saved"));
-        return LocalRedirect($"/Account/Webhooks/Edit?id={hook.Id}");
+        return RedirectToPage("/Account/Webhooks/Edit", new { id = hook.Id });
     }
 
     /// <summary>A new secret: the old address stops working at once.</summary>
@@ -117,7 +116,7 @@ public sealed class EditModel(AppDbContext db, ProjectService projects, AccountS
         hook.Token = Guid.NewGuid();
         await db.SaveChangesAsync();
         Flash(Text.T("Webhooks.Renewed"));
-        return LocalRedirect($"/Account/Webhooks/Edit?id={hook.Id}");
+        return RedirectToPage("/Account/Webhooks/Edit", new { id = hook.Id });
     }
 
     public async Task<IActionResult> OnPostDeleteAsync()
@@ -131,16 +130,15 @@ public sealed class EditModel(AppDbContext db, ProjectService projects, AccountS
         db.Webhooks.Remove(hook);
         await db.SaveChangesAsync();
         Flash(Text.T("Common.DeletedNamed", hook.Name));
-        return LocalRedirect("/Account/Webhooks");
+        return RedirectToPage("/Account/Webhooks/Index");
     }
 
     private async Task LoadAsync()
     {
-        var settings = await accounts.SettingsAsync();
-        BaseUrl = InstanceService.PublicUrlOf(settings, platform) ?? $"{Request.Scheme}://{Request.Host}";
+        BaseUrl = await host.PublicUrlAsync(HttpContext.RequestAborted) ?? $"{Request.Scheme}://{Request.Host}";
         if (Hook is not null)
         {
-            HookUrl = $"{BaseUrl}/api/v1/webhook/{Hook.Token}";
+            HookUrl = $"{BaseUrl}{addresses.Webhook}/{Hook.Token}";
         }
 
         Projects = (await projects.ListAsync(UserId))

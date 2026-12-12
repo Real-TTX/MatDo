@@ -1,0 +1,54 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+
+  <!-- The product MatDo (MatDesign docs/PRODUCT-MODULES.md): its data (MatDoDb, schema matdo, its own migrations), its business layer, its pages, the app API,
+       its texts and scripts – a Razor class library hosted by the standalone MatDo (src/MatDo, as a project) and by MatCloud (through MatDo.CloudModule, as a
+       package). It knows the domain, EF Core and ASP.NET Core and its own seam IDoHost; never MatCloud, never the standalone shell. -->
+  <PropertyGroup>
+    <RootNamespace>MatDo</RootNamespace>
+    <AssemblyName>MatDo.Web</AssemblyName>
+    <AddRazorSupportForMvc>true</AddRazorSupportForMvc>
+    <GenerateEmbeddedFilesManifest>false</GenerateEmbeddedFilesManifest>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Lib.Net.Http.WebPush" Version="3.3.1" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.*" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="10.*" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.*" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.*">
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <!-- The domain (parser, repetitions, dates, records, rules of tasks): one project for the server, MatDo Desktop and MatCloud (src/MatDo.Domain). -->
+  <ItemGroup>
+    <ProjectReference Include="..\MatDo.Domain\MatDo.Domain.csproj" />
+    <Using Include="MatDo.Domain.Parsing" />
+    <Using Include="MatDo.Domain.Texts.Dates" Alias="Dates" />
+    <Using Include="MatDo.Domain.Calendar.ProjectCalendar" Alias="ProjectCalendar" />
+    <Using Include="MatDo.Domain.Calendar.CalendarDay&lt;MatDo.Services.TaskRow&gt;" Alias="CalendarDay" />
+    <Using Include="MatDo.Domain.Calendar.CalendarItem&lt;MatDo.Services.TaskRow&gt;" Alias="CalendarItem" />
+  </ItemGroup>
+
+  <!-- The implicit usings of the web SDK (a Razor class library has only those of the base library). -->
+  <ItemGroup>
+    <Using Include="Microsoft.AspNetCore.Builder" />
+    <Using Include="Microsoft.AspNetCore.Http" />
+    <Using Include="Microsoft.AspNetCore.Routing" />
+    <Using Include="Microsoft.Extensions.Configuration" />
+    <Using Include="Microsoft.Extensions.DependencyInjection" />
+    <Using Include="Microsoft.Extensions.Hosting" />
+    <Using Include="Microsoft.Extensions.Logging" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="MatDo.Tests" />
+    <EmbeddedResource Include="Resources\Texts\*.json" />
+    <EmbeddedResource Include="Resources\app-icons.svg" LogicalName="MatDo.Web.app-icons.svg" />
+  </ItemGroup>
+
+</Project>

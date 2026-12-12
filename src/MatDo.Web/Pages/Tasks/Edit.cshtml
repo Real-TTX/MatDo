@@ -1,14 +1,14 @@
 @page "/Tasks/Edit"
 @model MatDo.Pages.Tasks.EditModel
-@inject CurrentUser Me
+@inject CurrentPerson Me
 @{
     var t = Model.Item;
     ViewData["Title"] = t.Content;
     ViewData["OwnHead"] = true;
-    var crumbs = new List<(string, string?)> { (t.Project!.IsInbox ? L["Project.Inbox"].Value : t.Project.Name, $"/Projects/View?id={t.ProjectId}") };
+    var crumbs = new List<(string, string?)> { (t.Project!.IsInbox ? L["Project.Inbox"].Value : t.Project.Name, Url.Page("/Projects/View", new { id = t.ProjectId })) };
     if (Model.Parent is not null)
     {
-        crumbs.Add((Model.Parent.Content, $"/Tasks/Edit?id={Model.Parent.Id}"));
+        crumbs.Add((Model.Parent.Content, Url.Page("/Tasks/Edit", new { id = Model.Parent.Id })));
     }
     crumbs.Add((t.Content, null));
     ViewData["Crumbs"] = crumbs;
@@ -104,7 +104,7 @@
         @if (!t.IsCompleted)
         {
             var completeLabel = L[t.Recurrence is null ? "Tasks.Complete" : "Tasks.CompleteNext"].Value;
-            <button type="submit" class="mat-btn mat-btn--secondary md-btn-collapse" formnovalidate formaction="?handler=Complete&id=@t.Id" aria-label="@completeLabel" data-tip="@completeLabel">@Ui.Icon("check")<span>@completeLabel</span></button>
+            <button type="submit" class="mat-btn mat-btn--secondary md-btn-collapse" formnovalidate asp-page="/Tasks/Edit" asp-page-handler="Complete" asp-route-id="@t.Id" aria-label="@completeLabel" data-tip="@completeLabel">@Ui.Icon("check")<span>@completeLabel</span></button>
         }
     </md-buttons>
 </form>
@@ -182,5 +182,5 @@
 </section>
 
 @section Scripts {
-    <script src="~/js/taskedit.js" asp-append-version="true"></script>
+    <script src="~/_content/MatDo.Web/js/taskedit.js" asp-append-version="true"></script>
 }

@@ -65,7 +65,7 @@ public sealed class LiveService(IServiceScopeFactory scopes, ILogger<LiveService
         try
         {
             using var scope = scopes.CreateScope();
-            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            var db = scope.ServiceProvider.GetRequiredService<MatDoDb>();
             var project = await db.Projects.IgnoreQueryFilters().AsNoTracking().Where(p => p.Id == projectId).Select(p => new { p.OwnerId, p.TeamId }).FirstOrDefaultAsync();
             if (project is null)
             {
@@ -85,7 +85,7 @@ public sealed class LiveService(IServiceScopeFactory scopes, ILogger<LiveService
 
     /// <summary>
     /// Tells the apps (streams of the API for apps) of the people who see what a save changed: the projects (and the projects of the tasks), and the owners of labels.
-    /// Called by <see cref="AppDbContext"/> after every save that changed such a record, so a change made anywhere (a page, the webhook, another app) reaches them;
+    /// Called by <see cref="MatDoDb"/> after every save that changed such a record, so a change made anywhere (a page, the webhook, another app) reaches them;
     /// the device that made it (<paramref name="exceptTab"/>) is not told.
     /// </summary>
     public async Task AppsChangedAsync(IReadOnlyCollection<long> projectIds, IReadOnlyCollection<long> taskIds, IReadOnlyCollection<long> owners, string? exceptTab)
@@ -93,7 +93,7 @@ public sealed class LiveService(IServiceScopeFactory scopes, ILogger<LiveService
         try
         {
             using var scope = scopes.CreateScope();
-            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            var db = scope.ServiceProvider.GetRequiredService<MatDoDb>();
             var projects = projectIds.ToHashSet();
             if (taskIds.Count > 0)
             {

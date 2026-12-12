@@ -18,15 +18,15 @@ public static partial class PushApi
 
     public sealed record EndpointBody(string? Endpoint);
 
-    public static void MapPushApi(this WebApplication app)
+    public static void MapPushApi(this IEndpointRouteBuilder routes)
     {
-        var group = app.MapGroup("/api/app/push").RequireAuthorization();
+        var group = routes.MapGroup(routes.ServiceProvider.GetRequiredService<Hosting.DoAddresses>().BrowserApi + "/push").RequireAuthorization();
 
         group.MapGet("/key", async (PushService push) => Results.Json(new { key = await push.PublicKeyAsync() }));
 
         var changes = group.MapGroup(string.Empty).AddEndpointFilter(AppApi.GuardAsync);
 
-        changes.MapPost("/subscribe", async (SubscribeBody body, HttpRequest request, CurrentUser me, AppDbContext db) =>
+        changes.MapPost("/subscribe", async (SubscribeBody body, HttpRequest request, CurrentPerson me, MatDoDb db) =>
         {
             if (!PushService.IsPushService(body.Endpoint) || body.Endpoint!.Length > 1000 || !IsKey(body.P256dh, 200) || !IsKey(body.Auth, 100))
             {
@@ -50,16 +50,17 @@ public static partial class PushApi
             return Results.Json(new { id = device.Id, name = device.Name });
         });
 
-        changes.MapPost("/unsubscribe", async (EndpointBody body, CurrentUser me, AppDbContext db) =>
+        changes.MapPost("/unsubscribe", async (EndpointBody body, CurrentPerson me, MatDoDb db) =>
         {
             var gone = await db.PushDevices.Where(d => d.UserId == me.RequiredId && d.Endpoint == body.Endpoint).ExecuteDeleteAsync();
             return Results.Json(new { removed = gone });
         });
 
-        changes.MapPost("/test", async (CurrentUser me, AppDbContext db, PushService push) =>
+        changes.MapPost("/test", async (CurrentPerson me, MatDoDb db, PushService push, LinkGenerator links, HttpContext http) =>
         {
             var badge = await NotificationService.DueCountAsync(db, me.RequiredId, me.Today);
-            var sent = await push.SendAsync(me.RequiredId, () => new PushPayload(Text.T("Notify.Test.Title"), Text.T("Notify.Test.Text"), "/Account/Notifications", "test", Badge: badge));
+            var page = links.GetPathByPage(http, "/Account/Notifications")!;
+            var sent = await push.SendAsync(me.RequiredId, () => new PushPayload(Text.T("Notify.Test.Title"), Text.T("Notify.Test.Text"), page, "test", Badge: badge));
             return Results.Json(new { sent });
         });
     }

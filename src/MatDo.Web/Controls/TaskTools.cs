@@ -1,7 +1,9 @@
 using System.Globalization;
 using MatDo.Localization;
 
-namespace MatDo.Services;
+using MatDo.Services;
+
+namespace MatDo.Controls;
 
 /// <summary>The toolbar of a task list (search, filters, sort) and the query it stands for: the same for every view, one code base.</summary>
 public static class TaskTools

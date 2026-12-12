@@ -100,14 +100,14 @@
     return {
       el: link, name: nameOf(link),
       run: function () {
-        return post('/api/app/tasks/' + task.getAttribute('data-task') + '/project', { projectId: parseInt(project, 10) })
+        return post(MatDoHost.api('/tasks/') + task.getAttribute('data-task') + '/project', { projectId: parseInt(project, 10) })
           .then(function (data) { toastAfterReload(t('Js.Drag.Moved', titleOf(task), data.project)); });
       }
     };
   }
 
   function due(task, iso) {
-    return post('/api/app/tasks/' + task.getAttribute('data-task') + '/due', { date: iso })
+    return post(MatDoHost.api('/tasks/') + task.getAttribute('data-task') + '/due', { date: iso })
       .then(function (data) { toastAfterReload(data.dueText ? t('Js.Task.Due', data.dueText) : t('Js.NoDate')); });
   }
 
@@ -139,7 +139,7 @@
         return {
           el: group, name: nameOf(group),
           run: function () {
-            return post('/api/app/tasks/' + task.getAttribute('data-task') + '/move', { sectionId: section ? parseInt(section, 10) : null })
+            return post(MatDoHost.api('/tasks/') + task.getAttribute('data-task') + '/move', { sectionId: section ? parseInt(section, 10) : null })
               .then(function () { toastAfterReload(t('Js.Drag.Moved', titleOf(task), nameOf(group))); });
           }
         };

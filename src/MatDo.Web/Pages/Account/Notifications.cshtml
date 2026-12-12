@@ -1,8 +1,9 @@
 @page "/Account/Notifications"
+@inject MatDo.Hosting.IDoHost Host
 @model MatDo.Pages.Account.NotificationsModel
 @{
     ViewData["Title"] = L["Notifications.Title"].Value;
-    ViewData["Crumbs"] = new List<(string, string?)> { (L["Settings.Title"].Value, "/Account"), (L["Notifications.Title"].Value, null) };
+    ViewData["Crumbs"] = new List<(string, string?)> { (L["Settings.Title"].Value, Host.SettingsUrl), (L["Notifications.Title"].Value, null) };
     ViewData["Width"] = "narrow";
 }
 
@@ -29,7 +30,7 @@
             <md-field name="DigestTime" kind="time" label="@L["Notifications.Digest.Time"]" value="@Model.DigestTime" show-if="#Digest" show-value="true" />
         </div>
     </div>
-    <md-buttons save="@L["Common.Save"]" back="/Account" />
+    <md-buttons save="@L["Common.Save"]" back="@Host.SettingsUrl" />
 </form>
 
 @if (Model.Devices.Count > 0)
@@ -59,5 +60,5 @@
 }
 
 @section Scripts {
-    <script src="~/js/push.js" asp-append-version="true"></script>
+    <script src="~/_content/MatDo.Web/js/push.js" asp-append-version="true"></script>
 }

@@ -18,10 +18,10 @@
     <nav class="md-weeknav" aria-label="@L["Upcoming.Period"]">
         @if (Model.From > Model.Today)
         {
-            <a class="mat-btn mat-btn--ghost mat-btn--sm" href="/Upcoming@(prev is null ? "" : "?from=" + prev)">@Ui.Icon("chevron-left")<span>@L["Upcoming.Earlier"]</span></a>
-            <a class="mat-btn mat-btn--ghost mat-btn--sm" href="/Upcoming">@Ui.Icon("calendar-today")<span>@L["Common.Date.Today"]</span></a>
+            <a class="mat-btn mat-btn--ghost mat-btn--sm" asp-page="/Upcoming" asp-route-from="@prev">@Ui.Icon("chevron-left")<span>@L["Upcoming.Earlier"]</span></a>
+            <a class="mat-btn mat-btn--ghost mat-btn--sm" asp-page="/Upcoming">@Ui.Icon("calendar-today")<span>@L["Common.Date.Today"]</span></a>
         }
-        <a class="mat-btn mat-btn--ghost mat-btn--sm" href="/Upcoming?from=@Dates.Iso(Model.From.AddDays(7))"><span>@L["Upcoming.Later"]</span>@Ui.Icon("chevron-right")</a>
+        <a class="mat-btn mat-btn--ghost mat-btn--sm" asp-page="/Upcoming" asp-route-from="@Dates.Iso(Model.From.AddDays(7))"><span>@L["Upcoming.Later"]</span>@Ui.Icon("chevron-right")</a>
     </nav>
 
     @if (Model.Overdue is not null)
@@ -29,8 +29,7 @@
         <section class="md-group" aria-labelledby="h-overdue">
             <div class="md-group__head">
                 <h2 class="md-group__title md-due--overdue" id="h-overdue">@L["Today.Overdue"] <span class="md-group__count">@Model.Overdue.Rows.Count</span></h2>
-                <form method="post" action="/Today?handler=Reschedule">
-                    @Html.AntiForgeryToken()
+                <form method="post" asp-page="/Today" asp-page-handler="Reschedule">
                     <button type="submit" class="mat-btn mat-btn--ghost mat-btn--sm">@Ui.Icon("calendar-today")<span>@L["Today.Reschedule"]</span></button>
                 </form>
             </div>

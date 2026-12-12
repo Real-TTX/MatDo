@@ -12,7 +12,7 @@ public sealed record MemberInfo(long Id, long UserId, string DisplayName, string
 /// Teams: a group of people that share projects. Whoever creates a team is its owner; an owner adds people by the address of their account, removes them, and
 /// deletes the team. A member sees and changes every project of the team, and can leave. A team keeps at least one owner.
 /// </summary>
-public sealed class TeamService(AppDbContext db)
+public sealed class TeamService(MatDoDb db, Hosting.IDoHost host, PeopleService people)
 {
     public async Task<List<TeamInfo>> ListAsync(long userId)
     {
@@ -52,22 +52,25 @@ public sealed class TeamService(AppDbContext db)
         return team;
     }
 
-    /// <summary>Adds the person with this address. The answer is the same for an address without an account and one that is in the team already, so nobody learns who has an account.</summary>
-    public async Task<string?> AddMemberAsync(long teamId, string email)
+    /// <summary>
+    /// Adds the one person the host finds by exactly what was typed (<see cref="Hosting.IDoHost.FindPersonAsync"/>: the standalone MatDo by the address, MatCloud by
+    /// the sign-in name). The answer is the same for a text without an account and a person who is in the team already, so nobody learns who has an account.
+    /// </summary>
+    public async Task<string?> AddMemberAsync(long teamId, string text)
     {
-        email = AccountService.Normalize(email);
-        if (!AccountService.IsEmail(email))
+        var found = await host.FindPersonAsync(text ?? string.Empty);
+        if (found.Problem is { } problem)
         {
-            return Text.T("Account.Email.Invalid");
+            return problem;
         }
 
-        var user = await db.Users.FirstOrDefaultAsync(u => u.Email == email && u.IsActive);
-        if (user is null || await db.TeamMembers.AnyAsync(m => m.TeamId == teamId && m.UserId == user.Id))
+        if (found.Person is not { IsActive: true } account || await db.TeamMembers.AnyAsync(m => m.TeamId == teamId && m.UserId == account.Id))
         {
             return Text.T("Teams.Members.CannotAdd");
         }
 
-        db.TeamMembers.Add(new TeamMember { TeamId = teamId, UserId = user.Id, Role = TeamRole.Member });
+        await people.EnsureAsync(account);
+        db.TeamMembers.Add(new TeamMember { TeamId = teamId, UserId = account.Id, Role = TeamRole.Member });
         await db.SaveChangesAsync();
         return null;
     }

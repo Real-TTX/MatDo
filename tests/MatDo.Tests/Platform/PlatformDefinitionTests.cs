@@ -39,7 +39,7 @@ public sealed class PlatformDefinitionTests
         Assert.All(contributes.QuickActions, q => Assert.Equal("tasks", q.Launcher));
         Assert.All(
             contributes.QuickActions.Select(q => q.Url!.Split('?')[0]).Distinct(),
-            url => Assert.True(File.Exists(Path.Combine(Repo.Root, "src", "MatDo", "Pages", url.TrimStart('/') + ".cshtml")), url));
+            url => Assert.True(File.Exists(Path.Combine(Repo.Root, "src", "MatDo.Web", "Pages", url.TrimStart('/') + ".cshtml")), url));
 
         // widgets only from the tiles of the overview, only for administrators (the figures of the whole installation)
         Assert.Equal(["tasks", "users"], contributes.Widgets.Select(w => w.Id));

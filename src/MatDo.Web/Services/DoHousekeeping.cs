@@ -1,0 +1,19 @@
+using MatDo.Data;
+using Microsoft.EntityFrameworkCore;
+
+namespace MatDo.Services;
+
+/// <summary>What MatDo's housekeeping removed.</summary>
+public sealed record DoCleanUp(int Tasks, int Comments);
+
+/// <summary>MatDo's housekeeping, run by the host (the standalone MatDo every hour with its own, MatCloud's hourly maintenance): what was deleted more than 30 days ago goes for good.</summary>
+public sealed class DoHousekeeping(MatDoDb db)
+{
+    public async Task<DoCleanUp> CleanUpAsync(DateTime now, CancellationToken ct = default)
+    {
+        var limit = now.AddDays(-30);
+        var comments = await db.Comments.IgnoreQueryFilters().Where(c => c.UpdateState == SoftEntity.Deleted && c.UpdateDate < limit).ExecuteDeleteAsync(ct);
+        var tasks = await db.Tasks.IgnoreQueryFilters().Where(t => t.UpdateState == SoftEntity.Deleted && t.UpdateDate < limit).ExecuteDeleteAsync(ct);
+        return new DoCleanUp(tasks, comments);
+    }
+}

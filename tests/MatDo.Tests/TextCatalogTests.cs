@@ -6,6 +6,9 @@ namespace MatDo.Tests;
 /// <summary>The catalog of the interface texts: complete in English and German, one place per key, and every key the code asks for is there.</summary>
 public sealed partial class TextCatalogTests
 {
+    // the shell's texts (sign-in, settings of the account, administration) come with its assembly, as Program adds them
+    static TextCatalogTests() => TextCatalog.AddSource(typeof(Program).Assembly);
+
     [Fact]
     public void Every_key_has_english_and_german()
     {
@@ -36,7 +39,22 @@ public sealed partial class TextCatalogTests
     [Fact]
     public void Every_key_of_the_code_is_in_the_catalog()
     {
-        var source = Path.Combine(FindRoot(), "src", "MatDo");
+        var missing = UsedKeys("MatDo").Concat(UsedKeys("MatDo.Web")).Where(k => !k.EndsWith('.') && !TextCatalog.Entries.ContainsKey(k)).Distinct().ToList();
+        Assert.Empty(missing);
+    }
+
+    /// <summary>MatDo.Web is hosted by MatCloud too: every text it asks for is in its own files, never only in the standalone shell's.</summary>
+    [Fact]
+    public void Every_key_of_the_product_is_in_its_own_catalog()
+    {
+        var own = TextCatalog.Files(typeof(TextCatalog).Assembly).Select(f => f.Key).ToHashSet(StringComparer.Ordinal);
+        var missing = UsedKeys("MatDo.Web").Where(k => !k.EndsWith('.') && !own.Contains(k)).ToList();
+        Assert.Empty(missing);
+    }
+
+    private static SortedSet<string> UsedKeys(string project)
+    {
+        var source = Path.Combine(FindRoot(), "src", project);
         var files = Directory.EnumerateFiles(source, "*.*", SearchOption.AllDirectories)
             .Where(f => (f.EndsWith(".cs", StringComparison.Ordinal) || f.EndsWith(".cshtml", StringComparison.Ordinal) || f.EndsWith(".js", StringComparison.Ordinal))
                         && !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal)
@@ -52,8 +70,7 @@ public sealed partial class TextCatalogTests
             }
         }
 
-        var missing = used.Where(k => !k.EndsWith('.') && !TextCatalog.Entries.ContainsKey(k)).ToList();
-        Assert.Empty(missing);
+        return used;
     }
 
     [Theory]

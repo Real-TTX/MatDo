@@ -139,7 +139,6 @@ public sealed class ExternalSignInService(AppDbContext db, AccountService accoun
         var user = new User
         {
             Email = address,
-            DisplayName = name.Length > 120 ? name[..120] : name,
 
             // No password anybody knows: this person signs in through MatIdentity.
             PasswordHash = string.Empty,
@@ -150,7 +149,7 @@ public sealed class ExternalSignInService(AppDbContext db, AccountService accoun
         await ApplyRoleAsync(user, identity.Role, created: true, ct);
         db.Users.Add(user);
         await db.SaveChangesAsync(ct);
-        await accounts.ProvisionAsync(user);
+        await accounts.ProvisionAsync(user, name.Length > 120 ? name[..120] : name);
         logger.LogInformation("User {UserId} created at the first sign-in through MatIdentity (subject {Subject})", user.Id, subject);
         return user;
     }

@@ -248,11 +248,13 @@ public sealed class PlatformApiTests(MatDoFactory site) : IClassFixture<MatDoFac
     {
         using var scope = site.Services.CreateScope();
         var accounts = scope.ServiceProvider.GetRequiredService<AccountService>();
-        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-        var admin = await db.Users.SingleAsync(u => u.Email == MatDoFactory.AdminEmail);
+        var users = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        var db = scope.ServiceProvider.GetRequiredService<MatDoDb>();
+        var admin = await users.Users.SingleAsync(u => u.Email == MatDoFactory.AdminEmail);
         var (other, _) = await accounts.RegisterAsync("someone@example.com", "Someone", "Secret-Passw0rd-1");
         var (inactive, _) = await accounts.RegisterAsync("gone@example.com", "Gone", "Secret-Passw0rd-2");
         inactive!.IsActive = false;
+        await users.SaveChangesAsync();
 
         var inbox = await db.Projects.SingleAsync(p => p.OwnerId == admin.Id && p.IsInbox);
         var team = new Team { Name = "Team" };

@@ -3,19 +3,19 @@
 @{
     ViewData["Title"] = Model.Team.Name;
     ViewData["PageSub"] = Model.Team.Description ?? L["Teams.Summary", Model.Members.Count, Model.Projects.Count].Value;
-    ViewData["Crumbs"] = new List<(string, string?)> { (L["Teams.Title"].Value, "/Teams"), (Model.Team.Name, null) };
+    ViewData["Crumbs"] = new List<(string, string?)> { (L["Teams.Title"].Value, Url.Page("/Teams/Index")), (Model.Team.Name, null) };
 }
 
 @if (Model.IsOwner)
 {
     <md-tabs label="@L["Teams.Col.Team"]">
-        <md-tab href="/Teams/Edit?id=@Model.Id">@L["Teams.Settings"]</md-tab>
-        <md-tab href="/Teams/Members?id=@Model.Id" active>@L["Teams.Col.Members"]</md-tab>
+        <md-tab href="@Url.Page("/Teams/Edit", new { id = Model.Id })">@L["Teams.Settings"]</md-tab>
+        <md-tab href="@Url.Page("/Teams/Members", new { id = Model.Id })" active>@L["Teams.Col.Members"]</md-tab>
     </md-tabs>
 }
 
 <div class="mat-btn-row mat-btn-row--plain md-sub-actions">
-    <a class="mat-btn mat-btn--secondary mat-btn--sm" href="/Teams/Putzplan?id=@Model.Id">@Ui.Icon("repeat")<span>@L["Teams.Putzplan.Title"]</span></a>
+    <a class="mat-btn mat-btn--secondary mat-btn--sm" asp-page="/Teams/Putzplan" asp-route-id="@Model.Id">@Ui.Icon("repeat")<span>@L["Teams.Putzplan.Title"]</span></a>
 </div>
 
 <div class="mat-cols">
@@ -61,7 +61,7 @@
                 <form class="mat-form md-inline-form" method="post" asp-page-handler="Add" asp-route-id="@Model.Id" novalidate>
                     <partial name="_FormSummary" model="ViewData.ModelState" />
                     <md-field name="Email" kind="email" label="@L["Teams.AddMember"]" value="@Model.Email" placeholder="@L["Teams.AddMember.Placeholder"]" autocomplete="off" required
-                              hint="@L["Teams.AddMember.Hint"]" msg-required="@L["Account.Login.Email.Required"]" />
+                              hint="@L["Teams.AddMember.Hint"]" msg-required="@L["Teams.AddMember.Required"]" />
                     <div class="mat-btn-row mat-btn-row--plain">
                         <button type="submit" class="mat-btn mat-btn--primary">@Ui.Icon("plus")<span>@L["Teams.Add"]</span></button>
                     </div>
@@ -82,12 +82,12 @@
                     <ul class="md-plainlist">
                         @foreach (var p in Model.Projects)
                         {
-                            <li><a class="md-name" href="/Projects/View?id=@p.Id">@Ui.Icon("hash", null, p.Color)<span>@p.Name</span></a> <span class="mat-muted">@L["Teams.OpenCount", p.Open]</span></li>
+                            <li><a class="md-name" asp-page="/Projects/View" asp-route-id="@p.Id">@Ui.Icon("hash", null, p.Color)<span>@p.Name</span></a> <span class="mat-muted">@L["Teams.OpenCount", p.Open]</span></li>
                         }
                     </ul>
                 }
                 <div class="mat-btn-row mat-btn-row--plain">
-                    <a class="mat-btn mat-btn--secondary mat-btn--sm" href="/Projects/Edit?team=@Model.Id">@Ui.Icon("plus")<span>@L["Projects.CreateTeam"]</span></a>
+                    <a class="mat-btn mat-btn--secondary mat-btn--sm" asp-page="/Projects/Edit" asp-route-team="@Model.Id">@Ui.Icon("plus")<span>@L["Projects.CreateTeam"]</span></a>
                 </div>
             </div>
         </div>

@@ -28,14 +28,13 @@
             }
             else
             {
-                <form class="md-task__check md-cal__check" method="post" action="/Tasks/Add?handler=Complete" data-task-toggle>
-                    @Html.AntiForgeryToken()
+                <form class="md-task__check md-cal__check" method="post" asp-page="/Tasks/Add" asp-page-handler="Complete" data-task-toggle>
                     <input type="hidden" name="id" value="@t.Id" />
                     <input type="hidden" name="ReturnUrl" value="@Model.Here" />
                     <button type="submit" class="md-check md-check--sm @Ui.PriorityClass(t.Priority)" aria-label="@L["Tasks.Complete"]: @t.Content" title="@L["Tasks.Complete"]">@Ui.Icon("check")</button>
                 </form>
             }
-            <a class="md-cal__link" href="/Tasks/Edit?id=@t.Id" title="@label" aria-label="@(item.Occurrence ? L["Calendar.Occurrence", label].Value : label)">
+            <a class="md-cal__link" asp-page="/Tasks/Edit" asp-route-id="@t.Id" title="@label" aria-label="@(item.Occurrence ? L["Calendar.Occurrence", label].Value : label)">
                 @if (t.DueTime is { } time)
                 {
                     <span class="md-cal__time">@Dates.Time(time)</span>

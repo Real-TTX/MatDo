@@ -7,8 +7,9 @@ using Microsoft.EntityFrameworkCore;
 
 namespace MatDo.Pages.Account;
 
-/// <summary>The profile: name, language, time zone, the look, what the quick add may create. The theme button of the menu saves here too (handler Theme).</summary>
-public sealed class IndexModel(AppDbContext db) : AppPageModel
+/// <summary>The profile: name, language, time zone, the look, what the quick add may create. The theme button of the menu saves here too (handler Theme).
+/// The account keeps the look; name, language, zone and the automatic projects and labels are MatDo's (its person, <see cref="MatDoDb"/>).</summary>
+public sealed class IndexModel(AppDbContext db, MatDoDb data) : AppPageModel
 {
     [BindProperty] public string DisplayName { get; set; } = string.Empty;
 
@@ -37,11 +38,12 @@ public sealed class IndexModel(AppDbContext db) : AppPageModel
     public async Task OnGetAsync()
     {
         var user = await db.Users.AsNoTracking().FirstAsync(u => u.Id == UserId);
-        DisplayName = user.DisplayName;
-        Language = user.Language;
-        TimeZone = user.TimeZone;
-        AutoCreateProjects = user.AutoCreateProjects;
-        AutoCreateLabels = user.AutoCreateLabels;
+        var person = await data.People.AsNoTracking().FirstAsync(p => p.Id == UserId);
+        DisplayName = person.DisplayName;
+        Language = person.Language;
+        TimeZone = person.TimeZone;
+        AutoCreateProjects = person.AutoCreateProjects;
+        AutoCreateLabels = person.AutoCreateLabels;
         Scheme = user.Scheme;
         Email = user.Email;
     }
@@ -49,6 +51,7 @@ public sealed class IndexModel(AppDbContext db) : AppPageModel
     public async Task<IActionResult> OnPostAsync()
     {
         var user = await db.Users.FirstAsync(u => u.Id == UserId);
+        var person = await data.People.FirstAsync(p => p.Id == UserId);
         Email = user.Email;
         if (string.IsNullOrWhiteSpace(DisplayName))
         {
@@ -65,26 +68,27 @@ public sealed class IndexModel(AppDbContext db) : AppPageModel
             return Page();
         }
 
-        user.DisplayName = DisplayName.Trim().Length > 120 ? DisplayName.Trim()[..120] : DisplayName.Trim();
-        user.Language = Languages.IsSupported(Language) ? Languages.Normalize(Language) : string.Empty;
-        user.TimeZone = TimeZone;
-        user.AutoCreateProjects = AutoCreateProjects;
-        user.AutoCreateLabels = AutoCreateLabels;
+        person.DisplayName = DisplayName.Trim().Length > 120 ? DisplayName.Trim()[..120] : DisplayName.Trim();
+        person.Language = Languages.IsSupported(Language) ? Languages.Normalize(Language) : string.Empty;
+        person.TimeZone = TimeZone;
+        person.AutoCreateProjects = AutoCreateProjects;
+        person.AutoCreateLabels = AutoCreateLabels;
         user.Scheme = Scheme is "paper" or "contrast" or "oled" ? Scheme : "standard";
+        await data.SaveChangesAsync();
         await db.SaveChangesAsync();
-        if (user.Language.Length > 0)
+        if (person.Language.Length > 0)
         {
-            Languages.SetCookie(Response, user.Language, Request.IsHttps);
+            AccountLanguage.SetCookie(Response, person.Language, Request.IsHttps);
         }
         else
         {
-            Response.Cookies.Delete(Languages.CookieName);
+            Response.Cookies.Delete(AccountLanguage.CookieName);
         }
 
         SessionService.Invalidate();
 
         // the message is written in the language just chosen
-        Flash(user.Language.Length > 0 ? Languages.In(user.Language, () => Text.T("Common.Saved")) : Text.T("Common.Saved"));
+        Flash(person.Language.Length > 0 ? Languages.In(person.Language, () => Text.T("Common.Saved")) : Text.T("Common.Saved"));
         return LocalRedirect("/Account");
     }
 

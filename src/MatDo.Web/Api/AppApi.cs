@@ -58,13 +58,13 @@ public static class AppApi
 
     private static readonly object Gate = new();
 
-    public static void MapAppApi(this WebApplication app)
+    public static void MapAppApi(this IEndpointRouteBuilder routes)
     {
-        var group = app.MapGroup("/api/app").RequireAuthorization();
+        var group = routes.MapGroup(routes.ServiceProvider.GetRequiredService<Hosting.DoAddresses>().BrowserApi).RequireAuthorization();
 
-        group.MapGet("/parse", async (string? text, string? off, CurrentUser me, AppDbContext db, QuickAddService quick) =>
+        group.MapGet("/parse", async (string? text, string? off, CurrentPerson me, MatDoDb db, QuickAddService quick) =>
         {
-            var user = await db.Users.AsNoTracking().FirstAsync(u => u.Id == me.RequiredId);
+            var user = await db.People.AsNoTracking().FirstAsync(u => u.Id == me.RequiredId);
             var preview = await quick.PreviewAsync(user, text ?? string.Empty, Off(off));
             var p = preview.Parse;
             var today = Dates.Today(user.TimeZone);
@@ -88,9 +88,9 @@ public static class AppApi
         });
 
         // the repeat of the date panel (pick.js): the presets and the days of a month for a date, and a rule read back (its words and its first day on or after the date)
-        group.MapGet("/repeat", async (string? due, string? rule, CurrentUser me, AppDbContext db) =>
+        group.MapGet("/repeat", async (string? due, string? rule, CurrentPerson me, MatDoDb db) =>
         {
-            var zone = await db.Users.Where(u => u.Id == me.RequiredId).Select(u => u.TimeZone).FirstAsync();
+            var zone = await db.People.Where(u => u.Id == me.RequiredId).Select(u => u.TimeZone).FirstAsync();
             var date = Dates.ParseIso(due) ?? Dates.Today(zone);
             var r = Recurrence.Parse(rule);
             var text = r?.ToString();
@@ -105,14 +105,14 @@ public static class AppApi
         });
 
         // the fingerprint of what the lists of the person show (live.js: a window back from the background reloads only when it changed)
-        group.MapGet("/stamp", async (HttpContext http, CurrentUser me, TaskService tasks) =>
+        group.MapGet("/stamp", async (HttpContext http, CurrentPerson me, TaskService tasks) =>
         {
             http.Response.Headers.CacheControl = "no-store";
             return Results.Json(new { stamp = await tasks.StampAsync(me.RequiredId, me.Today) });
         });
 
         // the open windows of the person (live.js): a stream of Server-Sent Events, a comment every 25 s keeps proxies from closing it
-        group.MapGet("/events", async (HttpContext http, CurrentUser me, LiveService live, string? tab) =>
+        group.MapGet("/events", async (HttpContext http, CurrentPerson me, LiveService live, string? tab) =>
         {
             var ct = http.RequestAborted;
             http.Response.Headers.ContentType = "text/event-stream";
@@ -159,9 +159,9 @@ public static class AppApi
 
         var changes = group.MapGroup(string.Empty).AddEndpointFilter(GuardAsync).AddEndpointFilter(LiveAsync);
 
-        changes.MapPost("/tasks", async (CreateBody body, HttpContext http, CurrentUser me, AppDbContext db, QuickAddService quick) =>
+        changes.MapPost("/tasks", async (CreateBody body, HttpContext http, CurrentPerson me, MatDoDb db, QuickAddService quick) =>
         {
-            var user = await db.Users.FirstAsync(u => u.Id == me.RequiredId);
+            var user = await db.People.FirstAsync(u => u.Id == me.RequiredId);
             var (task, error) = await quick.CreateAsync(user, new QuickAddInput
             {
                 Text = body.Text ?? string.Empty,
@@ -199,19 +199,19 @@ public static class AppApi
         });
 
         // a note made without a network (offline.js): read like the webhook (keywords, #project), into the inbox
-        changes.MapPost("/capture", async (CaptureBody body, IServiceProvider services, CurrentUser me, AppDbContext db) =>
+        changes.MapPost("/capture", async (CaptureBody body, IServiceProvider services, CurrentPerson me, MatDoDb db) =>
         {
             if (string.IsNullOrWhiteSpace(body.Text))
             {
                 return Results.BadRequest();
             }
 
-            var user = await db.Users.FirstAsync(u => u.Id == me.RequiredId);
+            var user = await db.People.FirstAsync(u => u.Id == me.RequiredId);
             var (task, error) = await WebhookApi.FromTextAsync(services, user, body.Text.Trim(), null, null, TaskSource.Offline);
             return task is null ? Results.Json(new { error }, statusCode: StatusCodes.Status400BadRequest) : Results.Json(new { id = task.Id, content = task.Content }, statusCode: StatusCodes.Status201Created);
         });
 
-        changes.MapPost("/tasks/{id:long}/complete", async (long id, CurrentUser me, TaskService tasks) =>
+        changes.MapPost("/tasks/{id:long}/complete", async (long id, CurrentPerson me, TaskService tasks) =>
         {
             var (completed, next) = await tasks.CompleteAsync(me.RequiredId, id, me.Today);
             if (!completed && next is null)
@@ -222,11 +222,11 @@ public static class AppApi
             return Results.Json(new { completed, nextDue = next is { } n ? Dates.Iso(n) : null, nextDueText = next is { } nt ? Dates.Relative(nt, me.Today) : null });
         });
 
-        changes.MapPost("/tasks/{id:long}/reopen", async (long id, CurrentUser me, TaskService tasks)
+        changes.MapPost("/tasks/{id:long}/reopen", async (long id, CurrentPerson me, TaskService tasks)
             => await tasks.ReopenAsync(me.RequiredId, id) ? Results.Json(new { reopened = true }) : Results.NotFound());
 
         // the actions of a row (swipe, long press, right click): a new date, a priority, delete
-        changes.MapPost("/tasks/{id:long}/due", async (long id, DueBody body, CurrentUser me, TaskService tasks) =>
+        changes.MapPost("/tasks/{id:long}/due", async (long id, DueBody body, CurrentPerson me, TaskService tasks) =>
         {
             DateOnly? due = string.IsNullOrEmpty(body.Date) ? null : Dates.ParseIso(body.Date);
             if (!string.IsNullOrEmpty(body.Date) && due is null)
@@ -239,14 +239,14 @@ public static class AppApi
                 : Results.NotFound();
         });
 
-        changes.MapPost("/tasks/{id:long}/priority", async (long id, PriorityBody body, CurrentUser me, TaskService tasks)
+        changes.MapPost("/tasks/{id:long}/priority", async (long id, PriorityBody body, CurrentPerson me, TaskService tasks)
             => await tasks.SetPriorityAsync(me.RequiredId, id, body.Priority) ? Results.Json(new { priority = body.Priority }) : Results.NotFound());
 
-        changes.MapPost("/tasks/{id:long}/delete", async (long id, CurrentUser me, TaskService tasks)
+        changes.MapPost("/tasks/{id:long}/delete", async (long id, CurrentPerson me, TaskService tasks)
             => await tasks.DeleteAsync(me.RequiredId, id) ? Results.Json(new { deleted = true }) : Results.NotFound());
 
         // a card of the board dropped into a column (Projects/_Board, board.js): its section, then the order of that column
-        changes.MapPost("/tasks/{id:long}/move", async (long id, MoveBody body, CurrentUser me, TaskService tasks) =>
+        changes.MapPost("/tasks/{id:long}/move", async (long id, MoveBody body, CurrentPerson me, TaskService tasks) =>
         {
             if (body.Ids is { Length: > 2000 })
             {
@@ -267,7 +267,7 @@ public static class AppApi
         });
 
         // a task dragged onto a project or the inbox of the menu (drag.js): into that project, its sub-tasks along
-        changes.MapPost("/tasks/{id:long}/project", async (long id, ProjectBody body, CurrentUser me, TaskService tasks, ProjectService projects) =>
+        changes.MapPost("/tasks/{id:long}/project", async (long id, ProjectBody body, CurrentPerson me, TaskService tasks, ProjectService projects) =>
         {
             var project = await projects.FindAsync(me.RequiredId, body.ProjectId);
             if (project is null || !await tasks.MoveToProjectAsync(me.RequiredId, id, project))
@@ -278,7 +278,7 @@ public static class AppApi
             return Results.Json(new { projectId = project.Id, project = project.IsInbox ? MatDo.Localization.Text.T("Project.Inbox") : project.Name });
         });
 
-        changes.MapPost("/tasks/reorder", async (ReorderBody body, HttpContext http, CurrentUser me, TaskService tasks) =>
+        changes.MapPost("/tasks/reorder", async (ReorderBody body, HttpContext http, CurrentPerson me, TaskService tasks) =>
         {
             if (body.Ids is null || body.Ids.Length > 2000)
             {
@@ -311,7 +311,7 @@ public static class AppApi
             ?? (http.Request.RouteValues.TryGetValue("id", out var v) && long.TryParse(v?.ToString(), out var n) ? n : null);
         if (taskId is { } id)
         {
-            var db = http.RequestServices.GetRequiredService<AppDbContext>();
+            var db = http.RequestServices.GetRequiredService<MatDoDb>();
             var task = await db.Tasks.IgnoreQueryFilters().AsNoTracking().Where(t => t.Id == id).Select(t => new { t.ProjectId, t.Content }).FirstOrDefaultAsync();
             if (task is not null)
             {
@@ -359,7 +359,7 @@ public static class AppApi
         }
 
         var user = http.Request.Headers[UserHeader].ToString();
-        var me = http.RequestServices.GetRequiredService<CurrentUser>();
+        var me = http.RequestServices.GetRequiredService<CurrentPerson>();
         if (user.Length > 0 && user != me.RequiredId.ToString(System.Globalization.CultureInfo.InvariantCulture))
         {
             return Results.Json(new { error = "other account" }, statusCode: StatusCodes.Status409Conflict);

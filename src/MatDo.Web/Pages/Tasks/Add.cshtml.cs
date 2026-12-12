@@ -9,7 +9,7 @@ namespace MatDo.Pages.Tasks;
 /// Where every quick add editor posts (and the checks of the rows when the script is off). After the post the browser goes back to the page it came from, with the
 /// editor open again (<c>?qa=</c>), so the next task can be typed at once, like in Todoist.
 /// </summary>
-public sealed class AddModel(AppDbContext db, QuickAddService quick, TaskService tasks) : AppPageModel
+public sealed class AddModel(MatDoDb db, QuickAddService quick, TaskService tasks) : AppPageModel
 {
     [BindProperty] public string Text { get; set; } = string.Empty;
 
@@ -43,11 +43,11 @@ public sealed class AddModel(AppDbContext db, QuickAddService quick, TaskService
 
     [BindProperty] public bool ProjectTouched { get; set; }
 
-    public IActionResult OnGet() => LocalRedirect("/Today");
+    public IActionResult OnGet() => RedirectToPage("/Today");
 
     public async Task<IActionResult> OnPostAsync()
     {
-        var user = await db.Users.FirstAsync(u => u.Id == UserId);
+        var user = await db.People.FirstAsync(u => u.Id == UserId);
         var (task, error) = await quick.CreateAsync(user, new QuickAddInput
         {
             Text = Text,
@@ -76,7 +76,7 @@ public sealed class AddModel(AppDbContext db, QuickAddService quick, TaskService
             Flash(task.DueDate is { } d ? Localization.Text.T("Tasks.AddedDue", task.Content, where, Dates.Relative(d, task.DueTime, Today)) : Localization.Text.T("Tasks.Added", task.Content, where));
         }
 
-        return Back(WithEditor(ReturnUrl, Editor), "/Today");
+        return Back(WithEditor(ReturnUrl, Editor), Url.Page("/Today")!);
     }
 
     public async Task<IActionResult> OnPostCompleteAsync(long id)
@@ -91,7 +91,7 @@ public sealed class AddModel(AppDbContext db, QuickAddService quick, TaskService
             Flash(Localization.Text.T("Tasks.NextDue", Dates.Relative(n, Today)));
         }
 
-        return Back(ReturnUrl, "/Today");
+        return Back(ReturnUrl, Url.Page("/Today")!);
     }
 
     public async Task<IActionResult> OnPostReopenAsync(long id)
@@ -101,7 +101,7 @@ public sealed class AddModel(AppDbContext db, QuickAddService quick, TaskService
             Flash(Localization.Text.T("Tasks.Reopened"));
         }
 
-        return Back(ReturnUrl, "/Today");
+        return Back(ReturnUrl, Url.Page("/Today")!);
     }
 
     /// <summary>The return address with <c>qa=&lt;editor&gt;</c>: the page opens that editor again.</summary>

@@ -15,7 +15,7 @@ public sealed record DeviceRow(long Id, string Name, DateTime Added, DateTime? L
 /// The notifications: this device on or off (push.js asks the browser and subscribes), when a task with a time reminds, the daily overview, and the
 /// devices that receive them. The messages are sent by <see cref="Services.Notifications.NotificationService"/>.
 /// </summary>
-public sealed class NotificationsModel(AppDbContext db) : AppPageModel
+public sealed class NotificationsModel(MatDoDb db) : AppPageModel
 {
     /// <summary>"off" or the minutes before the time of a task.</summary>
     [BindProperty] public string Reminder { get; set; } = "0";
@@ -37,7 +37,7 @@ public sealed class NotificationsModel(AppDbContext db) : AppPageModel
 
     public async Task OnGetAsync()
     {
-        var user = await db.Users.AsNoTracking().FirstAsync(u => u.Id == UserId);
+        var user = await db.People.AsNoTracking().FirstAsync(u => u.Id == UserId);
         Reminder = user.ReminderMinutes is { } m ? m.ToString(CultureInfo.InvariantCulture) : "off";
         Digest = user.DigestTime is not null;
         DigestTime = Dates.Time(user.DigestTime ?? new TimeOnly(8, 0));
@@ -58,7 +58,7 @@ public sealed class NotificationsModel(AppDbContext db) : AppPageModel
             return Page();
         }
 
-        var user = await db.Users.FirstAsync(u => u.Id == UserId);
+        var user = await db.People.FirstAsync(u => u.Id == UserId);
         user.ReminderMinutes = Reminder is "0" or "10" or "30" or "60" ? int.Parse(Reminder, CultureInfo.InvariantCulture) : null;
         var digest = Digest ? time : null;
         if (digest != user.DigestTime)
@@ -69,7 +69,7 @@ public sealed class NotificationsModel(AppDbContext db) : AppPageModel
         user.DigestTime = digest;
         await db.SaveChangesAsync();
         Flash(Text.T("Common.Saved"));
-        return LocalRedirect("/Account/Notifications");
+        return RedirectToPage("/Account/Notifications");
     }
 
     /// <summary>A device no longer receives anything (the browser keeps its permission; switching on there again subscribes anew).</summary>
@@ -77,7 +77,7 @@ public sealed class NotificationsModel(AppDbContext db) : AppPageModel
     {
         await db.PushDevices.Where(d => d.Id == id && d.UserId == UserId).ExecuteDeleteAsync();
         Flash(Text.T("Notifications.Device.Removed"));
-        return LocalRedirect("/Account/Notifications");
+        return RedirectToPage("/Account/Notifications");
     }
 
     private async Task LoadDevicesAsync()

@@ -9,7 +9,7 @@ using Microsoft.EntityFrameworkCore;
 namespace MatDo.Pages.Projects;
 
 /// <summary>Create and change a project; delete it (with its tasks). A project of a team is managed by its owner or an owner of the team.</summary>
-public sealed class EditModel(AppDbContext db, ProjectService projects, TeamService teams) : AppPageModel
+public sealed class EditModel(MatDoDb db, ProjectService projects, TeamService teams) : AppPageModel
 {
     [BindProperty(SupportsGet = true)] public long? Id { get; set; }
 
@@ -121,7 +121,7 @@ public sealed class EditModel(AppDbContext db, ProjectService projects, TeamServ
         project.IsArchived = IsArchived;
         await db.SaveChangesAsync();
         Flash(IsNew ? Text.T("Common.CreatedNamed", project.Name) : Text.T("Common.Saved"));
-        return LocalRedirect($"/Projects/View?id={project.Id}");
+        return RedirectToPage("/Projects/View", new { id = project.Id });
     }
 
     public async Task<IActionResult> OnPostDeleteAsync()
@@ -133,7 +133,7 @@ public sealed class EditModel(AppDbContext db, ProjectService projects, TeamServ
 
         await projects.DeleteAsync(project);
         Flash(Text.T("Common.DeletedNamed", project.Name));
-        return LocalRedirect("/Projects");
+        return RedirectToPage("/Projects/Index");
     }
 
     /// <summary>The project, when the person may manage it (the inbox is never edited here).</summary>

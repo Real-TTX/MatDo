@@ -2,7 +2,7 @@
 @model MatDo.Pages.Teams.EditModel
 @{
     ViewData["Title"] = L[Model.IsNew ? "Teams.New" : "Teams.Edit"].Value;
-    ViewData["Crumbs"] = new List<(string, string?)> { (L["Teams.Title"].Value, "/Teams"), (Model.IsNew ? L["Common.New"].Value : Model.Name, null) };
+    ViewData["Crumbs"] = new List<(string, string?)> { (L["Teams.Title"].Value, Url.Page("/Teams/Index")), (Model.IsNew ? L["Common.New"].Value : Model.Name, null) };
     ViewData["Width"] = "narrow";
     var swatches = string.Join(",", ProjectService.Colors.Select(c => $"{c.Value}:{c.Name.Replace(' ', '-')}"));
 }
@@ -10,8 +10,8 @@
 @if (!Model.IsNew)
 {
     <md-tabs label="@L["Teams.Col.Team"]">
-        <md-tab href="/Teams/Edit?id=@Model.Id" active>@L["Teams.Settings"]</md-tab>
-        <md-tab href="/Teams/Members?id=@Model.Id">@L["Teams.Col.Members"]</md-tab>
+        <md-tab href="@Url.Page("/Teams/Edit", new { id = Model.Id })" active>@L["Teams.Settings"]</md-tab>
+        <md-tab href="@Url.Page("/Teams/Members", new { id = Model.Id })">@L["Teams.Col.Members"]</md-tab>
     </md-tabs>
 }
 
@@ -24,7 +24,7 @@
             <md-field name="Color" kind="colour" label="@L["Common.Color"]" value="@Model.Color" picker="swatches=@swatches" />
         </div>
     </div>
-    <md-buttons save="@L[Model.IsNew ? "Teams.Create" : "Common.Save"]" back="@(Model.IsNew ? "/Teams" : $"/Teams/Members?id={Model.Id}")"
+    <md-buttons save="@L[Model.IsNew ? "Teams.Create" : "Common.Save"]" back="@(Model.IsNew ? Url.Page("/Teams/Index") : Url.Page("/Teams/Members", new { id = Model.Id }))"
                 delete-handler="@(Model.IsNew ? null : "Delete")" delete-label="@L["Teams.Delete"]"
                 delete-confirm="@L["Teams.DeleteConfirm"]" />
 </form>

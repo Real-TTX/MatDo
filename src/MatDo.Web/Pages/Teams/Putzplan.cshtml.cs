@@ -38,7 +38,7 @@ public sealed class PutzplanModel(TeamService teams, TaskService tasks) : AppPag
     /// <summary>Entries whose turn-holder is not (or no longer) a member of the team.</summary>
     public List<PutzplanEntry> Unassigned => Entries.Where(e => e.AssigneeId is not { } a || Members.All(m => m.UserId != a)).ToList();
 
-    public string WeekUrl(DateOnly monday) => monday == MondayOf(Today) ? $"/Teams/Putzplan?id={Id}" : $"/Teams/Putzplan?id={Id}&from={Dates.Iso(monday)}";
+    public string WeekUrl(DateOnly monday) => Url.Page("/Teams/Putzplan", new { id = Id, from = monday == MondayOf(Today) ? null : Dates.Iso(monday) })!;
 
     public static DateOnly MondayOf(DateOnly d) => d.AddDays(-(((int)d.DayOfWeek + 6) % 7));
 

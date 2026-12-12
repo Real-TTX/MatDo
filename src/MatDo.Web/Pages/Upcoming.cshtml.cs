@@ -1,5 +1,7 @@
+using MatDo.Controls;
 using MatDo.Data;
 using MatDo.Services;
+using Microsoft.AspNetCore.Mvc;
 
 namespace MatDo.Pages;
 
@@ -30,7 +32,7 @@ public sealed class UpcomingModel(TaskService tasks, QuickAddEditor editors) : A
         var window = mine.Where(t => t.DueDate >= From && t.DueDate <= to);
         var rows = await tasks.RowsAsync(window, q with { Due = null }, Today);
         var keep = new Dictionary<string, string?> { ["from"] = From == Today ? null : Dates.Iso(From) };
-        Toolbar = TaskTools.Toolbar("upcoming", "/Upcoming", q, await tasks.LabelChipsAsync(UserId), rows.Count, rows.Count, keep, "due", dueFilter: false);
+        Toolbar = TaskTools.Toolbar("upcoming", Url.Page("/Upcoming")!, q, await tasks.LabelChipsAsync(UserId), rows.Count, rows.Count, keep, "due", dueFilter: false);
 
         if (From == Today)
         {

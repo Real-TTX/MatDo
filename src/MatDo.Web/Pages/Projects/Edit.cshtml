@@ -2,7 +2,7 @@
 @model MatDo.Pages.Projects.EditModel
 @{
     ViewData["Title"] = L[Model.IsNew ? "Projects.New" : "Projects.View.Edit"].Value;
-    ViewData["Crumbs"] = new List<(string, string?)> { (L["Projects.Title"].Value, "/Projects"), (Model.IsNew ? L["Common.New"].Value : Model.Name, null) };
+    ViewData["Crumbs"] = new List<(string, string?)> { (L["Projects.Title"].Value, Url.Page("/Projects/Index")), (Model.IsNew ? L["Common.New"].Value : Model.Name, null) };
     ViewData["Width"] = "narrow";
     var swatches = string.Join(",", ProjectService.Colors.Select(c => $"{c.Value}:{c.Name.Replace(' ', '-')}"));
 }
@@ -22,7 +22,7 @@
         </div>
     </div>
 
-    <md-buttons save="@L[Model.IsNew ? "Projects.Create" : "Common.Save"]" back="@(Model.IsNew ? "/Projects" : $"/Projects/View?id={Model.Id}")"
+    <md-buttons save="@L[Model.IsNew ? "Projects.Create" : "Common.Save"]" back="@(Model.IsNew ? Url.Page("/Projects/Index") : Url.Page("/Projects/View", new { id = Model.Id }))"
                 delete-handler="@(Model.IsNew ? null : "Delete")"
                 delete-label="@L["Projects.Delete"]"
                 delete-confirm="@L["Projects.DeleteConfirm", Model.Name, Model.OpenTasks]" />

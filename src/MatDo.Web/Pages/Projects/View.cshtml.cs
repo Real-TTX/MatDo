@@ -1,3 +1,4 @@
+using MatDo.Controls;
 using System.Globalization;
 using MatDo.Localization;
 using MatDo.Data;
@@ -36,7 +37,7 @@ public sealed class CalendarModel
 /// with its tasks and editor, a new section at the end), the board (a column per section, plus the tasks without a section; a new column is a new section) or
 /// the calendar (a month or a week by the due dates, the repeating tasks rolled forward, the tasks without a date in a strip). The done tasks on request.
 /// </summary>
-public sealed class ViewModel(AppDbContext db, ProjectService projects, TaskService tasks, QuickAddEditor editors) : AppPageModel
+public sealed class ViewModel(MatDoDb db, ProjectService projects, TaskService tasks, QuickAddEditor editors) : AppPageModel
 {
     /// <summary>The month or week of the calendar this browser saw last (the period is the address's, the kind of period is remembered).</summary>
     public const string CalendarCookie = "md-cal";
@@ -95,7 +96,7 @@ public sealed class ViewModel(AppDbContext db, ProjectService projects, TaskServ
         var keep = new Dictionary<string, string?> { ["id"] = id.ToString(CultureInfo.InvariantCulture) };
         // the completed tasks are a filter like the others (a chip, reset with them)
         FilterField[] showDone = [new("done", Text.T("Projects.View.Done"), [new("true", Text.T("Projects.View.ShowDone"))], done ? "true" : null)];
-        Toolbar = TaskTools.Toolbar("project", "/Projects/View", q, await tasks.LabelChipsAsync(UserId), await all.CountAsync(t => !t.IsCompleted && t.ParentId == null), Filtered ? rows.Count : rows.Count(r => r.Depth == 0), keep, extra: showDone);
+        Toolbar = TaskTools.Toolbar("project", Url.Page("/Projects/View")!, q, await tasks.LabelChipsAsync(UserId), await all.CountAsync(t => !t.IsCompleted && t.ParentId == null), Filtered ? rows.Count : rows.Count(r => r.Depth == 0), keep, extra: showDone);
 
         var sections = await db.Sections.Where(s => s.ProjectId == id).OrderBy(s => s.SortOrder).ThenBy(s => s.Id).AsNoTracking().ToListAsync();
         var qa = Request.Query["qa"].ToString();
@@ -185,7 +186,8 @@ public sealed class ViewModel(AppDbContext db, ProjectService projects, TaskServ
             : days.Any(d => d.Date == Today && d.InPeriod) ? Today
             : days.First(d => d.InPeriod).Date;
         var (from, to) = ProjectCalendar.Range(mode, anchor);
-        string Url(string? m, DateOnly? at)
+        var page = Url.Page("/Projects/View")!;
+        string PeriodUrl(string? m, DateOnly? at)
         {
             var query = Request.Query.Where(kv => kv.Key is not ("cal" or "date" or "day" or "qa"))
                 .Select(kv => $"{Uri.EscapeDataString(kv.Key)}={Uri.EscapeDataString(kv.Value.ToString())}").ToList();
@@ -195,7 +197,7 @@ public sealed class ViewModel(AppDbContext db, ProjectService projects, TaskServ
                 query.Add($"date={Dates.Iso(a)}");
             }
 
-            return "/Projects/View?" + string.Join('&', query);
+            return page + "?" + string.Join('&', query);
         }
 
         Calendar = new CalendarModel
@@ -209,7 +211,7 @@ public sealed class ViewModel(AppDbContext db, ProjectService projects, TaskServ
             Days = days,
             Undated = rows.Where(r => r.DueDate is null && (Filtered || r.Depth == 0)).ToList(),
             Selected = selected,
-            Url = Url,
+            Url = PeriodUrl,
         };
     }
 
@@ -228,7 +230,7 @@ public sealed class ViewModel(AppDbContext db, ProjectService projects, TaskServ
             await db.SaveChangesAsync();
         }
 
-        return LocalRedirect($"/Projects/View?id={id}");
+        return RedirectToPage("/Projects/View", new { id });
     }
 
     public async Task<IActionResult> OnPostAddSectionAsync(long id)
@@ -252,7 +254,7 @@ public sealed class ViewModel(AppDbContext db, ProjectService projects, TaskServ
             Flash(Text.T("Common.CreatedNamed", name));
         }
 
-        return LocalRedirect($"/Projects/View?id={id}");
+        return RedirectToPage("/Projects/View", new { id });
     }
 
     /// <summary>The rows of the tree whose top task stands in a section (null: in none, or in one that is gone); a sub-task goes with its task.</summary>

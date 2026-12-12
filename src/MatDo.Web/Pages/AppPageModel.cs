@@ -7,7 +7,7 @@ namespace MatDo.Pages;
 /// <summary>What every page behind the sign-in needs: the person, today in their zone, the messages after a redirect.</summary>
 public abstract class AppPageModel : PageModel
 {
-    protected CurrentUser Me => HttpContext.RequestServices.GetRequiredService<CurrentUser>();
+    protected CurrentPerson Me => HttpContext.RequestServices.GetRequiredService<CurrentPerson>();
 
     protected long UserId => Me.RequiredId;
 
@@ -24,6 +24,6 @@ public abstract class AppPageModel : PageModel
     /// <summary>What a new task of the quick add dialog starts with on this page (the project, the day, the label of the page).</summary>
     protected void QuickAddDefaults(QuickAddContext context) => ViewData[QuickAddContext.Key] = context;
 
-    /// <summary>The address of this page with its query (the return address of the forms on it).</summary>
-    public string Here => Request.Path + Request.QueryString;
+    /// <summary>The address of this page with its query, under the host's path base (the return address of the forms on it).</summary>
+    public string Here => Request.PathBase + Request.Path + Request.QueryString;
 }

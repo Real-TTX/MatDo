@@ -21,10 +21,10 @@ public sealed record PushPayload(string Title, string Body, string Url, string T
 
 /// <summary>
 /// Sends notifications (Web Push, RFC 8030/8291/8292) to the devices of a person. The key pair of the app (VAPID) is made at the first need and kept in
-/// <see cref="SystemSetting"/>; a subscription the push service no longer knows (404, 410) is deleted. Only the push services of the browsers are called:
+/// <see cref="DoSetting"/>; a subscription the push service no longer knows (404, 410) is deleted. Only the push services of the browsers are called:
 /// an endpoint elsewhere is refused when a device subscribes (<see cref="IsPushService"/>), so the server never posts to an address a user chose.
 /// </summary>
-public sealed class PushService(AppDbContext db, IHttpClientFactory http, MatPlatform.MatPlatformSettings platform, ILogger<PushService> logger)
+public sealed class PushService(MatDoDb db, IHttpClientFactory http, Hosting.IDoHost host, ILogger<PushService> logger)
 {
     private static readonly SemaphoreSlim KeyGate = new(1, 1);
 
@@ -49,7 +49,7 @@ public sealed class PushService(AppDbContext db, IHttpClientFactory http, MatPla
             return 0;
         }
 
-        var language = await db.Users.Where(u => u.Id == userId).Select(u => u.Language).FirstOrDefaultAsync(ct);
+        var language = await db.People.Where(u => u.Id == userId).Select(u => u.Language).FirstOrDefaultAsync(ct);
         var (publicKey, privateKey, subject) = await KeysAsync(ct);
         var client = new PushServiceClient(http.CreateClient("push"))
         {
@@ -89,11 +89,11 @@ public sealed class PushService(AppDbContext db, IHttpClientFactory http, MatPla
         await KeyGate.WaitAsync(ct);
         try
         {
-            var settings = await db.SystemSettings.FirstOrDefaultAsync(s => s.Id == 1, ct);
+            var settings = await db.Settings.FirstOrDefaultAsync(s => s.Id == 1, ct);
             if (settings is null)
             {
-                settings = new SystemSetting { Id = 1 };
-                db.SystemSettings.Add(settings);
+                settings = new DoSetting { Id = 1 };
+                db.Settings.Add(settings);
             }
 
             if (string.IsNullOrEmpty(settings.VapidPublicKey) || string.IsNullOrEmpty(settings.VapidPrivateKey))
@@ -105,8 +105,8 @@ public sealed class PushService(AppDbContext db, IHttpClientFactory http, MatPla
                 await db.SaveChangesAsync(ct);
             }
 
-            var admin = await db.Users.Where(u => u.Role == UserRole.Admin).OrderBy(u => u.Id).Select(u => u.Email).FirstOrDefaultAsync(ct);
-            var publicUrl = InstanceService.PublicUrlOf(settings, platform);
+            var admin = await host.ContactAsync(ct);
+            var publicUrl = await host.PublicUrlAsync(ct);
             var subject = publicUrl is not null && publicUrl.StartsWith("https://", StringComparison.OrdinalIgnoreCase)
                 ? publicUrl
                 : "mailto:" + (admin ?? "admin@matdo.invalid");

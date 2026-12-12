@@ -1,8 +1,9 @@
 @page "/Account/Webhooks/Edit"
+@inject MatDo.Hosting.IDoHost Host
 @model MatDo.Pages.Account.Webhooks.EditModel
 @{
     ViewData["Title"] = Model.IsNew ? L["Webhooks.New"].Value : Model.Name;
-    ViewData["Crumbs"] = new List<(string, string?)> { (L["Settings.Title"].Value, "/Account"), (L["Webhooks.Title"].Value, "/Account/Webhooks"), (Model.IsNew ? L["Common.New"].Value : Model.Name, null) };
+    ViewData["Crumbs"] = new List<(string, string?)> { (L["Settings.Title"].Value, Host.SettingsUrl), (L["Webhooks.Title"].Value, Url.Page("/Account/Webhooks/Index")), (Model.IsNew ? L["Common.New"].Value : Model.Name, null) };
 }
 
 <div class="mat-cols">
@@ -16,7 +17,7 @@
                     <md-field name="IsActive" kind="switch" label="@L["Common.Active"]" value="@Model.IsActive.ToString()" />
                 </div>
             </div>
-            <md-buttons save="@L[Model.IsNew ? "Webhooks.Create" : "Common.Save"]" back="/Account/Webhooks" delete-handler="@(Model.IsNew ? null : "Delete")"
+            <md-buttons save="@L[Model.IsNew ? "Webhooks.Create" : "Common.Save"]" back="@Url.Page("/Account/Webhooks/Index")" delete-handler="@(Model.IsNew ? null : "Delete")"
                         delete-label="@L["Webhooks.Delete"]" delete-confirm="@L["Webhooks.DeleteConfirm"]" />
         </form>
     </div>

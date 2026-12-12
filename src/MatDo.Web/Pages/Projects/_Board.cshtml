@@ -16,7 +16,7 @@
                 <h2 class="md-board__title" id="h-@col.List.Id">@name <span class="md-group__count" data-board-count>@col.List.Rows.Count</span></h2>
                 @if (col.Section is { } sec)
                 {
-                    <a class="mat-btn mat-btn--ghost mat-btn--icon mat-btn--sm" href="/Sections/Edit?id=@sec.Id" aria-label="@L["Sections.EditNamed", sec.Name]" data-tip="@L["Sections.Edit"]">@Ui.Icon("edit")</a>
+                    <a class="mat-btn mat-btn--ghost mat-btn--icon mat-btn--sm" asp-page="/Sections/Edit" asp-route-id="@sec.Id" aria-label="@L["Sections.EditNamed", sec.Name]" data-tip="@L["Sections.Edit"]">@Ui.Icon("edit")</a>
                 }
             </div>
             <partial name="_TaskList" model="col.List" />

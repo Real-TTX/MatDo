@@ -1,3 +1,4 @@
+using MatDo.Controls;
 using MatDo.Localization;
 using System.Globalization;
 using MatDo.Data;
@@ -11,7 +12,7 @@ namespace MatDo.Pages.Account.Keywords;
 /// The keywords of the quick add and the webhook: a word that introduces a value ("Projekt EIMER"). The list with its toolbar, a box to try a sentence, and the
 /// defaults to restore.
 /// </summary>
-public sealed class IndexModel(AppDbContext db, QuickAddService quick) : AppPageModel
+public sealed class IndexModel(MatDoDb db, QuickAddService quick) : AppPageModel
 {
     private const int PageSize = 50;
 
@@ -56,7 +57,7 @@ public sealed class IndexModel(AppDbContext db, QuickAddService quick) : AppPage
         Toolbar = new ToolbarModel
         {
             Id = "keywords",
-            Action = "/Account/Keywords",
+            Action = Url.Page("/Account/Keywords/Index")!,
             Label = Text.T("Keywords.Title"),
             Search = search,
             SearchField = true,
@@ -77,7 +78,7 @@ public sealed class IndexModel(AppDbContext db, QuickAddService quick) : AppPage
 
         if (!string.IsNullOrWhiteSpace(Try))
         {
-            var user = await db.Users.AsNoTracking().FirstAsync(u => u.Id == UserId);
+            var user = await db.People.AsNoTracking().FirstAsync(u => u.Id == UserId);
             Preview = await quick.PreviewAsync(user, Try);
         }
     }
@@ -87,7 +88,7 @@ public sealed class IndexModel(AppDbContext db, QuickAddService quick) : AppPage
     {
         var mine = await db.Keywords.Where(k => k.UserId == UserId).ToListAsync();
         var added = 0;
-        foreach (var (kind, word) in AccountService.DefaultKeywords)
+        foreach (var (kind, word) in PeopleService.DefaultKeywords)
         {
             if (!mine.Any(k => k.Kind == kind && string.Equals(k.Word, word, StringComparison.OrdinalIgnoreCase)))
             {
@@ -98,7 +99,7 @@ public sealed class IndexModel(AppDbContext db, QuickAddService quick) : AppPage
 
         await db.SaveChangesAsync();
         Flash(added == 0 ? Text.T("Keywords.Defaults.None") : Text.T("Keywords.Defaults.Added", added));
-        return LocalRedirect("/Account/Keywords");
+        return RedirectToPage("/Account/Keywords/Index");
     }
 
     public string Format(DateOnly? d, TimeOnly? t) => d is null ? "–" : Dates.Long(d.Value, d.Value.Year != Today.Year) + (t is null ? string.Empty : " " + Dates.Time(t.Value));

@@ -5,14 +5,24 @@ using Microsoft.EntityFrameworkCore.Design;
 namespace MatDo.Data;
 
 /// <summary>
-/// The database (PostgreSQL). Tables are PascalCase and singular, the key is always <c>Id</c> (BIGINT), every record has CreateDate, CreateUserId, UpdateDate and UpdateUserId
+/// MatDo's own database (PostgreSQL), in the schema <c>matdo</c> with its own migration history (<c>matdo.__EFMigrationsHistory</c>), on the connection the host gives
+/// (<see cref="Hosting.IDoHost.ConnectionString"/>): the standalone MatDo and MatCloud run exactly these migrations. No account, no session: a person is a row of
+/// <see cref="Person"/> with the host's id (MatDesign docs/PRODUCT-MODULES.md section 2). Tables are PascalCase and singular, the key is always <c>Id</c> (BIGINT), every record has CreateDate, CreateUserId, UpdateDate and UpdateUserId
 /// (filled in <see cref="SaveChangesAsync(bool, CancellationToken)"/>), and a record with an <c>UpdateState</c> is deleted softly (0 = deleted, 1 = created, 2 = updated).
 /// </summary>
-public sealed class AppDbContext(DbContextOptions<AppDbContext> options, CurrentUser? current = null, LiveService? live = null) : DbContext(options)
+public sealed class MatDoDb(DbContextOptions<MatDoDb> options, CurrentPerson? current = null, LiveService? live = null) : DbContext(options)
 {
-    public DbSet<User> Users => Set<User>();
+    /// <summary>The schema of every table of MatDo, and of its migration history.</summary>
+    public const string Schema = "matdo";
 
-    public DbSet<UserSession> Sessions => Set<UserSession>();
+    /// <summary>The table of the migration history (in <see cref="Schema"/>).</summary>
+    public const string HistoryTable = "__EFMigrationsHistory";
+
+    /// <summary>MatDo's database on <paramref name="connection"/>: PostgreSQL with the history of its own migrations in the schema <c>matdo</c>.</summary>
+    public static DbContextOptionsBuilder Use(DbContextOptionsBuilder options, string connection)
+        => options.UseNpgsql(connection, x => x.MigrationsHistoryTable(HistoryTable, Schema));
+
+    public DbSet<Person> People => Set<Person>();
 
     public DbSet<UserKeyword> Keywords => Set<UserKeyword>();
 
@@ -38,48 +48,38 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options, Current
 
     public DbSet<WebhookToken> Webhooks => Set<WebhookToken>();
 
-    public DbSet<SystemSetting> SystemSettings => Set<SystemSetting>();
+    public DbSet<DoSetting> Settings => Set<DoSetting>();
 
     public DbSet<PushDevice> PushDevices => Set<PushDevice>();
 
-    public DbSet<AppDevice> AppDevices => Set<AppDevice>();
-
-    public DbSet<AppDeviceCode> AppDeviceCodes => Set<AppDeviceCode>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {
-        b.Entity<User>(e =>
+        b.HasDefaultSchema(Schema);
+
+        b.Entity<Person>(e =>
         {
-            e.ToTable("User");
-            e.HasIndex(x => x.Email).IsUnique();
-            e.Property(x => x.Email).HasMaxLength(254);
+            e.ToTable("Person");
+            e.Property(x => x.Id).ValueGeneratedNever();
             e.Property(x => x.DisplayName).HasMaxLength(120);
+            e.Property(x => x.Email).HasMaxLength(254);
             e.Property(x => x.TimeZone).HasMaxLength(64);
             e.Property(x => x.Language).HasMaxLength(5);
-            e.Property(x => x.Theme).HasMaxLength(10);
-            e.Property(x => x.Scheme).HasMaxLength(10);
-            e.Property(x => x.ExternalSubject).HasMaxLength(200);
-            e.HasIndex(x => x.ExternalSubject).IsUnique().HasFilter("\"ExternalSubject\" IS NOT NULL");
-            e.HasQueryFilter(x => x.UpdateState != SoftEntity.Deleted);
         });
 
-        b.Entity<UserSession>(e =>
+        b.Entity<DoSetting>(e =>
         {
-            e.ToTable("UserSession");
-            e.HasIndex(x => x.Token).IsUnique();
-            e.HasIndex(x => x.UserId);
-            e.HasOne(x => x.User).WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
-            e.Property(x => x.UserAgent).HasMaxLength(300);
-            e.Property(x => x.IpAddress).HasMaxLength(64);
-            e.Property(x => x.IdentitySessionId).HasMaxLength(200);
-            e.HasIndex(x => x.IdentitySessionId);
+            e.ToTable("Setting");
+            e.Property(x => x.Id).ValueGeneratedNever();
+            e.Property(x => x.VapidPublicKey).HasMaxLength(100);
+            e.Property(x => x.VapidPrivateKey).HasMaxLength(100);
         });
 
         b.Entity<UserKeyword>(e =>
         {
             e.ToTable("UserKeyword");
             e.HasIndex(x => x.UserId);
-            e.HasOne<User>().WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne<Person>().WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
             e.Property(x => x.Word).HasMaxLength(40);
             e.HasQueryFilter(x => x.UpdateState != SoftEntity.Deleted);
         });
@@ -149,7 +149,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options, Current
         {
             e.ToTable("Label");
             e.HasIndex(x => new { x.OwnerId, x.Name }).IsUnique().HasFilter("\"UpdateState\" <> 0");
-            e.HasOne<User>().WithMany().HasForeignKey(x => x.OwnerId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne<Person>().WithMany().HasForeignKey(x => x.OwnerId).OnDelete(DeleteBehavior.Cascade);
             e.Property(x => x.Name).HasMaxLength(60);
             e.Property(x => x.Color).HasMaxLength(7);
             e.HasQueryFilter(x => x.UpdateState != SoftEntity.Deleted);
@@ -199,19 +199,10 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options, Current
             e.ToTable("WebhookToken");
             e.HasIndex(x => x.Token).IsUnique();
             e.HasIndex(x => x.UserId);
-            e.HasOne<User>().WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne<Person>().WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
             e.HasOne<Project>().WithMany().HasForeignKey(x => x.ProjectId).OnDelete(DeleteBehavior.SetNull);
             e.Property(x => x.Name).HasMaxLength(120);
             e.HasQueryFilter(x => x.UpdateState != SoftEntity.Deleted);
-        });
-
-        b.Entity<SystemSetting>(e =>
-        {
-            e.ToTable("SystemSetting");
-            e.Property(x => x.PublicUrl).HasMaxLength(300);
-            e.Property(x => x.VapidPublicKey).HasMaxLength(100);
-            e.Property(x => x.VapidPrivateKey).HasMaxLength(100);
-            e.Property(x => x.Look).HasMaxLength(10).HasDefaultValue(Services.AppLook.Default);
         });
 
         b.Entity<PushDevice>(e =>
@@ -219,7 +210,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options, Current
             e.ToTable("PushDevice");
             e.HasIndex(x => x.Endpoint).IsUnique();
             e.HasIndex(x => x.UserId);
-            e.HasOne<User>().WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne<Person>().WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
             e.Property(x => x.Endpoint).HasMaxLength(1000);
             e.Property(x => x.P256dh).HasMaxLength(200);
             e.Property(x => x.Auth).HasMaxLength(100);
@@ -227,30 +218,6 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options, Current
             e.Property(x => x.Language).HasMaxLength(10);
         });
 
-        b.Entity<AppDevice>(e =>
-        {
-            e.ToTable("AppDevice");
-            e.HasIndex(x => x.TokenHash).IsUnique();
-            e.HasIndex(x => x.UserId);
-            e.HasOne(x => x.User).WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
-            e.Property(x => x.Client).HasMaxLength(40);
-            e.Property(x => x.DeviceName).HasMaxLength(120);
-            e.Property(x => x.TokenHash).HasMaxLength(64);
-            e.Property(x => x.LastIpAddress).HasMaxLength(64);
-        });
-
-        b.Entity<AppDeviceCode>(e =>
-        {
-            e.ToTable("AppDeviceCode");
-            e.HasIndex(x => x.DeviceCodeHash).IsUnique();
-            e.HasIndex(x => x.UserCode);
-            e.HasIndex(x => x.UserId);
-            e.HasOne<User>().WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
-            e.Property(x => x.DeviceCodeHash).HasMaxLength(64);
-            e.Property(x => x.UserCode).HasMaxLength(9);
-            e.Property(x => x.Client).HasMaxLength(40);
-            e.Property(x => x.DeviceName).HasMaxLength(120);
-        });
     }
 
     public override int SaveChanges(bool acceptAllChangesOnSuccess)
@@ -422,8 +389,12 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options, Current
 }
 
 /// <summary>For <c>dotnet ef migrations add</c>: no database is needed to create a migration.</summary>
-public sealed class DesignTimeFactory : IDesignTimeDbContextFactory<AppDbContext>
+public sealed class DesignTimeFactory : IDesignTimeDbContextFactory<MatDoDb>
 {
-    public AppDbContext CreateDbContext(string[] args)
-        => new(new DbContextOptionsBuilder<AppDbContext>().UseNpgsql("Host=localhost;Database=matdo;Username=matdo;Password=matdo").Options);
+    public MatDoDb CreateDbContext(string[] args)
+    {
+        var options = new DbContextOptionsBuilder<MatDoDb>();
+        MatDoDb.Use(options, "Host=localhost;Database=matdo;Username=matdo;Password=matdo");
+        return new MatDoDb(options.Options);
+    }
 }

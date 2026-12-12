@@ -2,12 +2,12 @@ using System.Text;
 
 namespace MatDo.Services;
 
-/// <summary>The two icon sprites (the toolkit's and the app's own), which must be in the page for <c>&lt;use href="#..."&gt;</c>.</summary>
+/// <summary>The two icon sprites (the toolkit's and MatDo's own, from MatDo.Web), which must be in the page for <c>&lt;use href="#..."&gt;</c>.</summary>
 public sealed class Assets
 {
     public Assets(IWebHostEnvironment env)
     {
-        Sprite = Read(env, "matui/matui-icons.svg") + Read(env, "img/app-icons.svg");
+        Sprite = Read(env, "matui/matui-icons.svg") + Hosting.DoAssets.AppIcons;
         IconNames = System.Text.RegularExpressions.Regex.Matches(Sprite, "id=\"mat-i-([a-z0-9-]+)\"").Select(m => m.Groups[1].Value).ToHashSet();
     }
 

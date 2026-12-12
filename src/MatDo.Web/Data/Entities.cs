@@ -1,6 +1,6 @@
 namespace MatDo.Data;
 
-/// <summary>What every record has: an Id (BIGINT) and who created and changed it, and when (the columns are filled by <see cref="AppDbContext"/>).</summary>
+/// <summary>What every record has: an Id (BIGINT) and who created and changed it, and when (the columns are filled by <see cref="MatDoDb"/>).</summary>
 public abstract class Entity
 {
     public long Id { get; set; }
@@ -24,12 +24,6 @@ public abstract class SoftEntity : Entity
     public short UpdateState { get; set; } = Created;
 }
 
-public enum UserRole
-{
-    Admin = 1,
-    User = 2,
-}
-
 public enum TeamRole
 {
     Owner = 1,
@@ -47,56 +41,6 @@ public enum TaskSource
 
     /// <summary>Made by a phone app through the API for apps (MatDo for iPhone); the desktop app is <see cref="App"/>.</summary>
     Mobile = 3,
-}
-
-public sealed class User : SoftEntity
-{
-    /// <summary>The address to sign in with; unique, stored in lower case.</summary>
-    public string Email { get; set; } = string.Empty;
-
-    public string DisplayName { get; set; } = string.Empty;
-
-    public string PasswordHash { get; set; } = string.Empty;
-
-    public UserRole Role { get; set; } = UserRole.User;
-
-    public bool IsActive { get; set; } = true;
-
-    /// <summary>The IANA time zone "today" and every due date are computed in.</summary>
-    public string TimeZone { get; set; } = "Europe/Berlin";
-
-    /// <summary>The language of the interface: en or de; empty = the language of the browser.</summary>
-    public string Language { get; set; } = string.Empty;
-
-    /// <summary>A project named by the quick add or the webhook that does not exist is created instead of being ignored.</summary>
-    public bool AutoCreateProjects { get; set; }
-
-    /// <summary>A label named by the quick add that does not exist is created (the default, like Todoist).</summary>
-    public bool AutoCreateLabels { get; set; } = true;
-
-    public int FailedLogins { get; set; }
-
-    public DateTime? LockoutUntil { get; set; }
-
-    public DateTime? LastLoginDate { get; set; }
-
-    /// <summary>system, light or dark.</summary>
-    public string Theme { get; set; } = "system";
-
-    /// <summary>standard, paper, contrast or oled.</summary>
-    public string Scheme { get; set; } = "standard";
-
-    /// <summary>Minutes before the time of a task its reminder is sent (0 = at the time); null = no reminders.</summary>
-    public int? ReminderMinutes { get; set; } = 0;
-
-    /// <summary>The time of the daily overview (the tasks of today and the overdue ones); null = none.</summary>
-    public TimeOnly? DigestTime { get; set; } = new(8, 0);
-
-    /// <summary>The day the last overview was sent (in the zone of the person), so it goes once a day.</summary>
-    public DateOnly? LastDigestDate { get; set; }
-
-    /// <summary>The person of MatIdentity (the claim <c>sub</c>) this account is linked with; null = a local account only.</summary>
-    public string? ExternalSubject { get; set; }
 }
 
 /// <summary>A browser or an installed app that receives notifications (Web Push): the subscription the browser handed out. Deleted when the push service says it is gone.</summary>
@@ -119,32 +63,6 @@ public sealed class PushDevice : Entity
     public string Language { get; set; } = string.Empty;
 
     public DateTime? LastSentDate { get; set; }
-}
-
-/// <summary>A signed-in browser. The cookie carries the <see cref="Token"/>; the session lives in the database.</summary>
-public sealed class UserSession : Entity
-{
-    public Guid Token { get; set; } = Guid.NewGuid();
-
-    public long UserId { get; set; }
-
-    public User? User { get; set; }
-
-    public DateTime LastSeenDate { get; set; }
-
-    public DateTime ExpiresDate { get; set; }
-
-    public bool IsRevoked { get; set; }
-
-    public string? UserAgent { get; set; }
-
-    public string? IpAddress { get; set; }
-
-    /// <summary>The ID token of a sign-in through MatIdentity (for the sign-out there); null for a local sign-in. A secret: never exported.</summary>
-    public string? IdentityToken { get; set; }
-
-    /// <summary>The session of MatIdentity (the claim <c>sid</c>) this session started with: the back-channel logout ends it by this.</summary>
-    public string? IdentitySessionId { get; set; }
 }
 
 /// <summary>A word of the quick add that introduces a value: <c>Projekt</c> in "Projekt EIMER".</summary>
@@ -177,7 +95,7 @@ public sealed class TeamMember : Entity
 
     public long UserId { get; set; }
 
-    public User? User { get; set; }
+    public Person? User { get; set; }
 
     public TeamRole Role { get; set; } = TeamRole.Member;
 }
@@ -187,7 +105,7 @@ public sealed class Project : SoftEntity
 {
     public long OwnerId { get; set; }
 
-    public User? Owner { get; set; }
+    public Person? Owner { get; set; }
 
     public long? TeamId { get; set; }
 
@@ -284,7 +202,7 @@ public sealed class TaskItem : SoftEntity
 
     public long? AssigneeId { get; set; }
 
-    public User? Assignee { get; set; }
+    public Person? Assignee { get; set; }
 
     public int SortOrder { get; set; }
 
@@ -339,12 +257,12 @@ public sealed class TaskCompletion : Entity
     /// <summary>Who checked it off (null when that account is gone).</summary>
     public long? UserId { get; set; }
 
-    public User? User { get; set; }
+    public Person? User { get; set; }
 
     /// <summary>Whose turn it was (the assignee at that moment).</summary>
     public long? AssigneeId { get; set; }
 
-    public User? Assignee { get; set; }
+    public Person? Assignee { get; set; }
 
     /// <summary>The moment (UTC).</summary>
     public DateTime CompletedAt { get; set; }
@@ -365,7 +283,7 @@ public sealed class TaskRotation : Entity
 
     public long UserId { get; set; }
 
-    public User? User { get; set; }
+    public Person? User { get; set; }
 
     public int SortOrder { get; set; }
 }
@@ -376,7 +294,7 @@ public sealed class TaskComment : SoftEntity
 
     public long AuthorId { get; set; }
 
-    public User? Author { get; set; }
+    public Person? Author { get; set; }
 
     public string Text { get; set; } = string.Empty;
 }
@@ -400,80 +318,48 @@ public sealed class WebhookToken : SoftEntity
     public int UseCount { get; set; }
 }
 
-/// <summary>
-/// A device signed in to the API for apps (ThixDo on a computer or a phone, <c>/api/apps/v1</c>): it carries a bearer token (<c>mdo_…</c>) of which only the
-/// SHA-256 is kept. Removed for good when the person disconnects it ("Verbundene Apps"), when the same client and device name sign in again, or with the account.
-/// </summary>
-public sealed class AppDevice : Entity
-{
-    public long UserId { get; set; }
-
-    public User? User { get; set; }
-
-    /// <summary>The app: <c>thixdo</c> (ThixDo, the desktop app) or <c>matdo-ios</c> (the iPhone app; <c>thixdo-ios</c> before it was named MatDo).</summary>
-    public string Client { get; set; } = string.Empty;
-
-    /// <summary>The name the device gave itself ("ANNA-PC", "Annas iPhone").</summary>
-    public string DeviceName { get; set; } = string.Empty;
-
-    /// <summary>SHA-256 of the token (hex, lower case). The token itself is handed to the device once and never kept. A secret: never exported.</summary>
-    public string TokenHash { get; set; } = string.Empty;
-
-    public DateTime? LastUsedDate { get; set; }
-
-    public string? LastIpAddress { get; set; }
-}
-
-/// <summary>Where a device sign-in stands: waiting for the person, allowed, or denied.</summary>
-public enum AppDeviceCodeState
-{
-    Pending = 0,
-    Allowed = 1,
-    Denied = 2,
-}
 
 /// <summary>
-/// A device sign-in that runs (RFC 8628 in short): the device polls with its secret device code (only its SHA-256 is kept), the person allows or denies the code they
-/// see (<see cref="UserCode"/>, <c>WXYZ-1234</c>) on <c>/Account/Apps/Link</c>. Allowed, the device fetches its token once (<see cref="FetchedDate"/>). The
-/// housekeeping removes it a day after it expired.
+/// A person of MatDo: one row per person of the host, <see cref="Entity.Id"/> = the host's account id (not generated here). Every table that points to a person
+/// points to this one. The host owns the account (sign-in, password, role, sessions, devices); MatDo keeps beside it what the product needs: the name and the address
+/// (copied from the host, for the lists and the team), the zone and the language, the automatic projects and labels, the reminders and the daily overview.
+/// The standalone MatDo keeps it with its accounts (same ids), MatCloud's adapter makes it at the first visit of an account (MatDesign docs/PRODUCT-MODULES.md section 2).
 /// </summary>
-public sealed class AppDeviceCode : Entity
+public sealed class Person : Entity
 {
-    /// <summary>SHA-256 of the device code (hex). A secret: never exported.</summary>
-    public string DeviceCodeHash { get; set; } = string.Empty;
+    /// <summary>The name shown in lists, comments, teams and the Putzplan (copied from the host).</summary>
+    public string DisplayName { get; set; } = string.Empty;
 
-    public string UserCode { get; set; } = string.Empty;
+    /// <summary>The address of the account (copied from the host, lower case); the team finds people by the host's answer, never by this column.</summary>
+    public string Email { get; set; } = string.Empty;
 
-    public string Client { get; set; } = string.Empty;
+    /// <summary>The IANA time zone "today" and every due date are computed in.</summary>
+    public string TimeZone { get; set; } = "Europe/Berlin";
 
-    public string DeviceName { get; set; } = string.Empty;
+    /// <summary>The language of the interface: en or de; empty = the language of the browser.</summary>
+    public string Language { get; set; } = string.Empty;
 
-    public DateTime ExpiresDate { get; set; }
+    /// <summary>A project named by the quick add or the webhook that does not exist is created instead of being ignored.</summary>
+    public bool AutoCreateProjects { get; set; }
 
-    public AppDeviceCodeState State { get; set; } = AppDeviceCodeState.Pending;
+    /// <summary>A label named by the quick add that does not exist is created (the default, like Todoist).</summary>
+    public bool AutoCreateLabels { get; set; } = true;
 
-    /// <summary>The person who allowed or denied it.</summary>
-    public long? UserId { get; set; }
+    /// <summary>Minutes before the time of a task its reminder is sent (0 = at the time); null = no reminders.</summary>
+    public int? ReminderMinutes { get; set; } = 0;
 
-    /// <summary>When the device fetched its token (only once).</summary>
-    public DateTime? FetchedDate { get; set; }
+    /// <summary>The time of the daily overview (the tasks of today and the overdue ones); null = none.</summary>
+    public TimeOnly? DigestTime { get; set; } = new(8, 0);
+
+    /// <summary>The day the last overview was sent (in the zone of the person), so it goes once a day.</summary>
+    public DateOnly? LastDigestDate { get; set; }
 }
 
-/// <summary>The settings of the whole installation (one row, Id 1).</summary>
-public sealed class SystemSetting : Entity
+/// <summary>The settings of MatDo in one installation of a host (one row, Id 1): each host has its own.</summary>
+public sealed class DoSetting : Entity
 {
-    /// <summary>Whether anyone may create an account. Closed until an administrator opens it (Administration → System): the first account of an installation can always
-    /// sign up (it becomes the administrator), after it the administrators create the accounts.</summary>
-    public bool RegistrationOpen { get; set; }
-
-    /// <summary>The address the app is reached at from outside (for the webhook addresses shown to a person); empty = the address of the request.</summary>
-    public string? PublicUrl { get; set; }
-
     /// <summary>The key pair (P-256, base64url) the app signs its notifications with (VAPID); made at the first need, kept for good: a new pair ends every subscription.</summary>
     public string? VapidPublicKey { get; set; }
 
     public string? VapidPrivateKey { get; set; }
-
-    /// <summary>The look of MatUi for everybody (COLOR-12, <c>data-look</c>): <c>airy</c> (the default), <c>depth</c> or <c>standard</c> (the flat look). See <see cref="Services.AppLook"/>.</summary>
-    public string Look { get; set; } = Services.AppLook.Default;
 }

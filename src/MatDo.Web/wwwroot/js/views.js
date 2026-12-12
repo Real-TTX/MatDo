@@ -58,7 +58,7 @@
     counts();
     var section = list.getAttribute('data-section');
     var ids = cardsOf(list).map(function (c) { return parseInt(c.getAttribute('data-task'), 10); });
-    post('/api/app/tasks/' + card.getAttribute('data-task') + '/move', { sectionId: section ? parseInt(section, 10) : null, ids: ids })
+    post(MatDoHost.api('/tasks/') + card.getAttribute('data-task') + '/move', { sectionId: section ? parseInt(section, 10) : null, ids: ids })
       .then(function () { if (list !== from.list) { toast(t('Js.Board.Moved', titleOf(card))); } })
       .catch(function () { restoreCard(card, from); toast(t('Js.Board.Failed'), 'danger'); });
   }
@@ -186,7 +186,7 @@
   function dropCalendar(el, iso) {
     var current = el.closest('[data-drop-day]');
     if (!current || current.getAttribute('data-drop-day') === iso) { return Promise.resolve(); }
-    return post('/api/app/tasks/' + el.getAttribute('data-task') + '/due', { date: iso }).then(function (data) {
+    return post(MatDoHost.api('/tasks/') + el.getAttribute('data-task') + '/due', { date: iso }).then(function (data) {
       // the page is drawn anew: the day, the dots of the month and the later dates of a repeating task follow
       toastAfterReload(data.dueText ? t('Js.Task.Due', data.dueText) : t('Js.NoDate'));
     }, function () { toast(t('Js.Task.Failed'), 'danger'); });

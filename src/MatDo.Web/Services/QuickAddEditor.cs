@@ -46,7 +46,7 @@ public sealed record QuickAddContext(long? ProjectId = null, long? SectionId = n
 }
 
 /// <summary>Builds the editors of a request; the projects and labels of the person are read once per request.</summary>
-public sealed class QuickAddEditor(AppDbContext db, CurrentUser me, ProjectService projects)
+public sealed class QuickAddEditor(MatDoDb db, CurrentPerson me, ProjectService projects)
 {
     private List<ProjectInfo>? _projects;
     private List<LabelChip>? _labels;

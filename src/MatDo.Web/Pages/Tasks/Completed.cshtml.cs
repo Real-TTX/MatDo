@@ -1,6 +1,8 @@
+using MatDo.Controls;
 using MatDo.Localization;
 using System.Globalization;
 using MatDo.Services;
+using Microsoft.AspNetCore.Mvc;
 
 namespace MatDo.Pages.Tasks;
 
@@ -50,7 +52,7 @@ public sealed class CompletedModel(ProjectService projects, TaskService tasks) :
         rows = Sort(rows, q);
 
         var all = await projects.ListAsync(UserId, includeArchived: true);
-        Toolbar = TaskTools.Toolbar("done", "/Tasks/Completed", q, await tasks.LabelChipsAsync(UserId), await tasks.CompletionCountAsync(UserId), rows.Count,
+        Toolbar = TaskTools.Toolbar("done", Url.Page("/Tasks/Completed")!, q, await tasks.LabelChipsAsync(UserId), await tasks.CompletionCountAsync(UserId), rows.Count,
             defaultSort: "completed", dueFilter: false, defaultDescending: true,
             extra: [new FilterField("project", Text.T("Tasks.Project"), all.Select(x => new FilterOption(x.Id.ToString(CultureInfo.InvariantCulture), x.IsInbox ? Text.T("Project.Inbox") : x.Name)).ToList(), project?.ToString(CultureInfo.InvariantCulture))],
             sorts: [new("completed", Text.T("Completed.Sort.CompletedAt")), new("name", Text.T("Tasks.Sort.Name")), new("priority", Text.T("Tasks.Sort.Priority"))]);

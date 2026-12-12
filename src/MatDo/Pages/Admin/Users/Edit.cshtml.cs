@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 namespace MatDo.Pages.Admin.Users;
 
 /// <summary>An account: name, address, role, locked or not, a new password. The last active administrator cannot lose the role, be locked or be deleted.</summary>
-public sealed class EditModel(AppDbContext db, AccountService accounts, PasswordService passwords, SessionService sessions, MatDo.Services.Auth.AccountDataService accountData) : AppPageModel
+public sealed class EditModel(AppDbContext db, MatDoDb data, AccountService accounts, PasswordService passwords, SessionService sessions, MatDo.Services.Auth.AccountDataService accountData) : AppPageModel
 {
     [BindProperty(SupportsGet = true)] public long? Id { get; set; }
 
@@ -38,7 +38,7 @@ public sealed class EditModel(AppDbContext db, AccountService accounts, Password
                 return NotFound();
             }
 
-            DisplayName = user.DisplayName;
+            DisplayName = await data.People.Where(p => p.Id == id).Select(p => p.DisplayName).FirstOrDefaultAsync() ?? string.Empty;
             Email = user.Email;
             Role = user.Role;
             IsActive = user.IsActive;
@@ -100,7 +100,7 @@ public sealed class EditModel(AppDbContext db, AccountService accounts, Password
             return Page();
         }
 
-        user.DisplayName = DisplayName.Trim();
+        await data.People.Where(p => p.Id == user.Id).ExecuteUpdateAsync(s => s.SetProperty(p => p.DisplayName, DisplayName.Trim()).SetProperty(p => p.Email, email));
         user.Email = email;
         user.Role = Enum.IsDefined(Role) ? Role : UserRole.User;
         user.IsActive = IsActive;

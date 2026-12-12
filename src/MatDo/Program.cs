@@ -5,6 +5,7 @@ using MatDo;
 using MatDo.Api;
 using MatDo.Data;
 using MatDo.Localization;
+using MatDo.Hosting;
 using MatDo.Platform;
 using MatDo.Services;
 using MatPlatform;
@@ -23,8 +24,13 @@ if (args.Contains("--healthcheck"))
 var builder = WebApplication.CreateBuilder(args);
 
 // ---- the database (PostgreSQL): the connection string of appsettings.json fits the compose files, no variable is needed ----
-var connection = builder.Configuration.GetConnectionString("Default") ?? "Host=db;Port=5432;Database=matdo;Username=matdo;Password=matdo";
+// The accounts are the shell's (AppDbContext, schema public); MatDo's data is the product's (MatDo.Web: MatDoDb, schema matdo, its own migrations) on the same
+// database, reached through the shell's StandaloneDoHost (MatDesign docs/PRODUCT-MODULES.md).
+var connection = ShellDatabase.Connection(builder.Configuration);
 builder.Services.AddDbContext<AppDbContext>(o => o.UseNpgsql(connection));
+builder.Services.AddScoped<MatDo.Hosting.IDoHost, StandaloneDoHost>();
+builder.Services.AddMatDoWeb();
+TextCatalog.AddSource(typeof(Program).Assembly);
 
 // The keys that protect the cookie are in the volume: a session survives a restart of the container.
 var dataDir = builder.Configuration["DataDirectory"] ?? "/data";
@@ -41,23 +47,10 @@ builder.Services.AddScoped<SessionService>();
 builder.Services.AddScoped<AccountService>();
 builder.Services.AddScoped<ExternalSignInService>();
 builder.Services.AddScoped<MatDo.Services.Auth.AccountDataService>();
-builder.Services.AddScoped<ProjectService>();
-builder.Services.AddScoped<TaskService>();
-builder.Services.AddScoped<QuickAddService>();
-builder.Services.AddScoped<TeamService>();
-builder.Services.AddScoped<MenuService>();
 builder.Services.AddScoped<InstanceService>();
-builder.Services.AddScoped<QuickAddEditor>();
 builder.Services.AddScoped<MatDo.Services.Apps.AppDeviceService>();
-builder.Services.AddScoped<MatDo.Services.Apps.AppSyncService>();
-builder.Services.AddScoped<MatDo.Services.Apps.AppEditService>();
-builder.Services.AddScoped<MatDo.Services.Apps.AppTeamService>();
 builder.Services.AddHostedService<MaintenanceService>();
-builder.Services.AddSingleton<LiveService>();
 builder.Services.AddSingleton<AppLook>();
-builder.Services.AddScoped<MatDo.Services.Notifications.PushService>();
-builder.Services.AddHostedService<MatDo.Services.Notifications.NotificationService>();
-builder.Services.AddHttpClient("push", c => c.Timeout = TimeSpan.FromSeconds(15));
 
 // The Mat platform contract (MatDesign docs/PLATFORM.md, contract 2): /api, /api/health, /api/state, /api/configure, /api/actions with MAT_API_KEY or a token of
 // MatIdentity, /api/connections (the Connections area, Administration → Connections, kept in /data/matplatform) and the contributions to a shell (the launcher MatDo,
@@ -71,7 +64,7 @@ var platform = builder.AddMatPlatform<MatDoPlatform>(o => MatDoPlatform.Describe
     o.ConnectionsAccess = http => Task.FromResult(http.User.IsInRole(nameof(UserRole.Admin)));
 });
 
-// The interface speaks English and German (MatDo.Localization); every localizer reads the one catalog of JSON texts.
+// The interface speaks English and German (MatDo.Localization); every localizer reads the one catalog of JSON texts (MatDo.Web's and the shell's).
 builder.Services.AddSingleton<Microsoft.Extensions.Localization.IStringLocalizerFactory, CatalogLocalizerFactory>();
 builder.Services.AddSingleton(typeof(Microsoft.Extensions.Localization.IStringLocalizer<>), typeof(CatalogLocalizer<>));
 builder.Services.Configure<RequestLocalizationOptions>(options =>
@@ -147,10 +140,8 @@ builder.Services.AddRateLimiter(o =>
 {
     o.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
     o.OnRejected = AppsApi.RejectedAsync;
-    AppsApi.AddAppsRateLimits(o);
-    o.AddPolicy("webhook", http => RateLimitPartition.GetFixedWindowLimiter(
-        http.Request.RouteValues["token"]?.ToString() ?? http.Connection.RemoteIpAddress?.ToString() ?? "unknown",
-        _ => new FixedWindowRateLimiterOptions { PermitLimit = 60, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
+    o.AddMatDoRateLimits();
+    DeviceSignInApi.AddRateLimit(o);
     o.AddPolicy("signin", http => RateLimitPartition.GetFixedWindowLimiter(
         http.Connection.RemoteIpAddress?.ToString() ?? "unknown",
         _ => new FixedWindowRateLimiterOptions { PermitLimit = 10, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
@@ -167,6 +158,7 @@ builder.Services.Configure<ForwardedHeadersOptions>(o =>
 var app = builder.Build();
 
 await Database.MigrateWithRetryAsync(app);
+await app.Services.MigrateMatDoAsync();
 await Database.SeedAdminAsync(app);
 
 app.UseForwardedHeaders();
@@ -199,15 +191,15 @@ app.UseRequestLocalization();
 app.UseAuthorization();
 
 // The language switch (EN / DE): the cookie for the pages without an account, and the account of a signed-in person.
-app.MapPost("/language", async (HttpContext http, CurrentUser me, AppDbContext db, Microsoft.AspNetCore.Antiforgery.IAntiforgery anti) =>
+app.MapPost("/language", async (HttpContext http, CurrentUser me, MatDoDb data, Microsoft.AspNetCore.Antiforgery.IAntiforgery anti) =>
 {
     await anti.ValidateRequestAsync(http);
     var form = await http.Request.ReadFormAsync();
     var code = Languages.Normalize(form["language"].ToString());
-    Languages.SetCookie(http.Response, code, http.Request.IsHttps);
+    AccountLanguage.SetCookie(http.Response, code, http.Request.IsHttps);
     if (me.Id is { } id)
     {
-        await db.Users.Where(u => u.Id == id).ExecuteUpdateAsync(s => s.SetProperty(u => u.Language, code));
+        await data.People.Where(u => u.Id == id).ExecuteUpdateAsync(s => s.SetProperty(u => u.Language, code));
         SessionService.Invalidate();
     }
 
@@ -216,10 +208,13 @@ app.MapPost("/language", async (HttpContext http, CurrentUser me, AppDbContext d
 }).AllowAnonymous();
 
 app.MapGet("/health", async (AppDbContext db) => await db.Database.CanConnectAsync() ? Results.Ok("ok") : Results.StatusCode(503)).AllowAnonymous();
-app.MapWebhookApi();
-app.MapAppApi();
-app.MapAppsApi();
-app.MapPushApi();
+app.MapMatDoWeb();
+
+// The API for apps: the shell's sign-in of a device (device/start, device/poll) and MatDo's calls behind the shell's bearer scheme (tokens mdo_…).
+var appsApi = app.AppsGroup();
+appsApi.MapDeviceSignIn();
+var appPolicy = new AuthorizationPolicyBuilder(MatDo.Services.Apps.AppTokenHandler.SchemeName).RequireAuthenticatedUser().Build();
+appsApi.MapAppsApi(my => my.RequireAuthorization(appPolicy));
 app.MapMatPlatform();
 app.MapRazorPages();
 

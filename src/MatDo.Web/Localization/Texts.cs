@@ -10,19 +10,62 @@ namespace MatDo.Localization;
 public sealed class SharedResource;
 
 /// <summary>
-/// The texts of the interface, English and German side by side, from the JSON files in <c>Resources/Texts</c> (embedded in the assembly).
+/// The texts of the interface, English and German side by side, from the JSON files in <c>Resources/Texts</c> (embedded in MatDo.Web, and in a host that adds its
+/// own with <see cref="AddSource"/>: the standalone MatDo's sign-in and administration).
 /// One file per area; a key is <c>Area.Thing</c> and lives in exactly one file: <c>{ "Today.Title": { "en": "Today", "de": "Heute" } }</c>.
 /// Placeholders are <c>{0}</c>, <c>{1}</c> (string.Format). A missing key comes back as the key itself, which a test catches before it ships.
 /// </summary>
 public static class TextCatalog
 {
-    private static readonly Lazy<FrozenDictionary<string, FrozenDictionary<string, string>>> All = new(Load);
+    private static readonly List<Assembly> Sources = [typeof(TextCatalog).Assembly];
+    private static readonly Lock Gate = new();
+    private static FrozenDictionary<string, FrozenDictionary<string, string>>? _all;
 
-    public static FrozenDictionary<string, FrozenDictionary<string, string>> Entries => All.Value;
+    public static FrozenDictionary<string, FrozenDictionary<string, string>> Entries
+    {
+        get
+        {
+            var all = _all;
+            if (all is not null)
+            {
+                return all;
+            }
+
+            lock (Gate)
+            {
+                return _all ??= Load();
+            }
+        }
+    }
+
+    /// <summary>The assemblies the texts come from: MatDo.Web first, then the host's.</summary>
+    public static IReadOnlyList<Assembly> Assemblies
+    {
+        get
+        {
+            lock (Gate)
+            {
+                return [.. Sources];
+            }
+        }
+    }
+
+    /// <summary>Adds the texts of a host's assembly (its <c>Resources/Texts/*.json</c>); a key lives in one file of all of them.</summary>
+    public static void AddSource(Assembly assembly)
+    {
+        lock (Gate)
+        {
+            if (!Sources.Contains(assembly))
+            {
+                Sources.Add(assembly);
+                _all = null;
+            }
+        }
+    }
 
     public static string? Find(string key, string language)
     {
-        if (!All.Value.TryGetValue(key, out var texts))
+        if (!Entries.TryGetValue(key, out var texts))
         {
             return null;
         }
@@ -31,9 +74,11 @@ public static class TextCatalog
     }
 
     /// <summary>Every file and its keys (the tests check that each key has every language and lives in one file only).</summary>
-    public static IEnumerable<(string File, string Key, IReadOnlyDictionary<string, string> Texts)> Files()
+    public static IEnumerable<(string File, string Key, IReadOnlyDictionary<string, string> Texts)> Files() => Assemblies.SelectMany(Files);
+
+    /// <summary>The files and keys of one assembly.</summary>
+    public static IEnumerable<(string File, string Key, IReadOnlyDictionary<string, string> Texts)> Files(Assembly assembly)
     {
-        var assembly = typeof(TextCatalog).Assembly;
         foreach (var name in assembly.GetManifestResourceNames().Where(IsText).Order(StringComparer.Ordinal))
         {
             foreach (var (key, texts) in Read(assembly, name))

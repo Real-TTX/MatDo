@@ -1,8 +1,9 @@
 @page "/Account/Hotkeys"
+@inject MatDo.Hosting.IDoHost Host
 @model MatDo.Pages.Account.HotkeysModel
 @{
     ViewData["Title"] = L["Hotkeys.Title"].Value;
-    ViewData["Crumbs"] = new List<(string, string?)> { (L["Settings.Title"].Value, "/Account"), (L["Hotkeys.Title"].Value, null) };
+    ViewData["Crumbs"] = new List<(string, string?)> { (L["Settings.Title"].Value, Host.SettingsUrl), (L["Hotkeys.Title"].Value, null) };
     ViewData["Width"] = "narrow";
     var groups = new (string Icon, string Title, Hotkey[] Keys)[]
     {

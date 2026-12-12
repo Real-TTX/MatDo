@@ -3,7 +3,7 @@
 @{
     ViewData["Title"] = Model.Team.Name;
     ViewData["PageSub"] = L["Teams.Putzplan.Range", Dates.Short(Model.WeekStart), Dates.Short(Model.WeekEnd)].Value;
-    ViewData["Crumbs"] = new List<(string, string?)> { (L["Teams.Title"].Value, "/Teams"), (Model.Team.Name, $"/Teams/Members?id={Model.Id}"), (L["Teams.Putzplan.Title"].Value, null) };
+    ViewData["Crumbs"] = new List<(string, string?)> { (L["Teams.Title"].Value, Url.Page("/Teams/Index")), (Model.Team.Name, Url.Page("/Teams/Members", new { id = Model.Id })), (L["Teams.Putzplan.Title"].Value, null) };
     ViewData["Width"] = "narrow";
     var prevMonday = Model.WeekStart.AddDays(-7);
     var from = Model.IsThisWeek ? null : Dates.Iso(Model.WeekStart);

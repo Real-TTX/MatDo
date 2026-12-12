@@ -47,7 +47,7 @@ public sealed class ButtonRowTagHelper : TagHelper
             .Where(q => !string.Equals(q.Key, "handler", StringComparison.OrdinalIgnoreCase))
             .SelectMany(q => q.Value.Select(v => $"{Uri.EscapeDataString(q.Key)}={Uri.EscapeDataString(v ?? string.Empty)}"))
             .Append($"handler={Uri.EscapeDataString(handler)}");
-        return request.Path + "?" + string.Join('&', pairs);
+        return request.PathBase + request.Path + "?" + string.Join('&', pairs);
     }
 
     public override async Task ProcessAsync(TagHelperContext context, TagHelperOutput output)

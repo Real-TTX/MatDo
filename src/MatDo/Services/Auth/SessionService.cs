@@ -29,7 +29,9 @@ public sealed class SessionService(AppDbContext db, IMemoryCache cache)
     /// <summary>Changes whenever <see cref="Invalidate"/> runs: the cache of the tokens of the apps (<see cref="Apps.AppTokenHandler"/>) keys by it too.</summary>
     public static int Generation => Volatile.Read(ref _generation);
 
-    public static UserSnapshot Snapshot(User u) => new(u.Id, u.Email, u.DisplayName, u.Role, u.Theme, u.Scheme, u.TimeZone, u.Language);
+    /// <summary>The account with its person of MatDo (name, zone, language; an account without a person yet has the defaults until it gets one).</summary>
+    public static UserSnapshot Snapshot(User u, Person? p)
+        => new(u.Id, u.Email, p?.DisplayName is { Length: > 0 } name ? name : u.Email.Split('@')[0], u.Role, u.Theme, u.Scheme, p?.TimeZone ?? "Europe/Berlin", p?.Language ?? string.Empty);
 
     /// <summary>
     /// Starts a session. After a sign-in through MatIdentity the session keeps its ID token (for the sign-out there) and the session of MatIdentity it started
@@ -153,7 +155,7 @@ public sealed class SessionService(AppDbContext db, IMemoryCache cache)
         {
             var row = await db.Sessions.AsNoTracking()
                 .Where(s => s.Token == token)
-                .Select(s => new { s.Id, s.IsRevoked, s.ExpiresDate, s.LastSeenDate, s.User })
+                .Select(s => new { s.Id, s.IsRevoked, s.ExpiresDate, s.LastSeenDate, s.User, Person = db.People.FirstOrDefault(p => p.Id == s.UserId) })
                 .FirstOrDefaultAsync();
             if (row is null || row.IsRevoked || row.User is null || !row.User.IsActive)
             {
@@ -161,7 +163,7 @@ public sealed class SessionService(AppDbContext db, IMemoryCache cache)
             }
 
             var remember = row.ExpiresDate - row.LastSeenDate > ShortSession + TimeSpan.FromMinutes(1);
-            cached = new Cached(Snapshot(row.User), row.Id, row.ExpiresDate, row.LastSeenDate, remember);
+            cached = new Cached(Snapshot(row.User, row.Person), row.Id, row.ExpiresDate, row.LastSeenDate, remember);
             cache.Set(key, cached, TimeSpan.FromSeconds(20));
         }
 

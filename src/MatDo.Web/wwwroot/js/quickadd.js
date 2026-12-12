@@ -95,7 +95,7 @@
       var id = ++seq;
       var text = input.value;
       if (!text.trim()) { tokens = []; parsed = null; paint(); renderChips(); return; }
-      var url = '/api/app/parse?text=' + encodeURIComponent(text) + '&off=' + encodeURIComponent(off.value);
+      var url = MatDoHost.api('/parse?text=') + encodeURIComponent(text) + '&off=' + encodeURIComponent(off.value);
       fetch(url, { headers: { Accept: 'application/json' }, credentials: 'same-origin' })
         .then(function (r) { return r.ok ? r.json() : null; })
         .then(function (data) {
@@ -216,7 +216,7 @@
     // and goes into the inbox when the network is back, read like the webhook. Without the script: the form.
     function sendOrNote(body, title) {
       if (!navigator.onLine) { return Promise.reject({ offline: true }); }
-      return fetch('/api/app/tasks', {
+      return fetch(MatDoHost.api('/tasks'), {
         method: 'POST', credentials: 'same-origin',
         headers: { 'Accept': 'application/json', 'Content-Type': 'application/json', 'X-MatDo-Request': '1', 'X-MatDo-Tab': window.MatDoTab || '' },
         body: JSON.stringify(body),

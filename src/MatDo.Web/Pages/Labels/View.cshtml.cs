@@ -1,3 +1,4 @@
+using MatDo.Controls;
 using MatDo.Localization;
 using MatDo.Data;
 using MatDo.Services;
@@ -7,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 namespace MatDo.Pages.Labels;
 
 /// <summary>The open tasks with one label, from every project.</summary>
-public sealed class ViewModel(AppDbContext db, TaskService tasks) : AppPageModel
+public sealed class ViewModel(MatDoDb db, TaskService tasks) : AppPageModel
 {
     public Label Label { get; private set; } = null!;
 
@@ -28,7 +29,7 @@ public sealed class ViewModel(AppDbContext db, TaskService tasks) : AppPageModel
         var q = TaskTools.Read(Request, "due");
         var query = tasks.Visible(UserId).Where(t => !t.IsCompleted && t.Labels.Any(l => l.LabelId == id));
         var rows = await tasks.RowsAsync(query, q, Today);
-        Toolbar = TaskTools.Toolbar("label", "/Labels/View", q, [], await query.CountAsync(), rows.Count,
+        Toolbar = TaskTools.Toolbar("label", Url.Page("/Labels/View")!, q, [], await query.CountAsync(), rows.Count,
             new Dictionary<string, string?> { ["id"] = id.ToString(System.Globalization.CultureInfo.InvariantCulture) }, "due");
         List = new TaskListModel { Id = "label-list", Rows = rows, Today = Today, ReturnUrl = Here, Empty = Text.T("Labels.View.Empty") };
         return Page();

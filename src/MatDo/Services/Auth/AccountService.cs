@@ -11,25 +11,9 @@ public sealed record SignInResult(User? User, string? Error);
 public sealed record FieldError(string Field, string Message);
 
 /// <summary>Accounts: registering (the first account is the administrator), signing in with a lockout after failed attempts, and what a new account gets (its inbox, the keywords).</summary>
-public sealed class AccountService(AppDbContext db, PasswordService passwords)
+public sealed class AccountService(AppDbContext db, PasswordService passwords, PeopleService people)
 {
     private const int MaxFailures = 8;
-
-    /// <summary>The keywords a new account starts with; the person changes them in the settings.</summary>
-    public static readonly IReadOnlyList<(KeywordKind Kind, string Word)> DefaultKeywords =
-    [
-        (KeywordKind.Project, "Projekt"),
-        (KeywordKind.Project, "Project"),
-        (KeywordKind.Label, "Label"),
-        (KeywordKind.Label, "Etikett"),
-        (KeywordKind.Priority, "Priorität"),
-        (KeywordKind.Priority, "Priority"),
-        (KeywordKind.Section, "Abschnitt"),
-        (KeywordKind.Deadline, "Deadline"),
-        (KeywordKind.Deadline, "Frist"),
-        (KeywordKind.Description, "Beschreibung"),
-        (KeywordKind.Description, "Notiz"),
-    ];
 
     public static string Normalize(string? email) => (email ?? string.Empty).Trim().ToLowerInvariant();
 
@@ -84,36 +68,25 @@ public sealed class AccountService(AppDbContext db, PasswordService passwords)
         var user = new User
         {
             Email = email,
-            DisplayName = string.IsNullOrWhiteSpace(displayName) ? email.Split('@')[0] : displayName.Trim(),
             PasswordHash = passwords.Hash(password),
             Role = role ?? (first ? UserRole.Admin : UserRole.User),
-            TimeZone = Dates.IsZone(timeZone) ? timeZone! : "Europe/Berlin",
-            Language = Languages.Normalize(language),
         };
         db.Users.Add(user);
         await db.SaveChangesAsync();
-        await ProvisionAsync(user);
+        var name = string.IsNullOrWhiteSpace(displayName) ? email.Split('@')[0] : displayName.Trim();
+        await ProvisionAsync(user, name, Dates.IsZone(timeZone) ? timeZone! : "Europe/Berlin", Languages.Normalize(language));
         return (user, null);
     }
 
-    /// <summary>The inbox and the keywords of a new account.</summary>
-    public async Task ProvisionAsync(User user)
+    /// <summary>The person of MatDo of a new account (same id): its name, zone and language, its inbox and the default keywords (<see cref="PeopleService"/>).</summary>
+    public async Task ProvisionAsync(User user, string displayName, string? timeZone = null, string? language = null)
     {
-        if (!await db.Projects.AnyAsync(p => p.OwnerId == user.Id && p.IsInbox))
+        await people.EnsureAsync(new Hosting.DoPerson(user.Id, displayName, user.Email, user.IsActive), timeZone, language);
+        if (user.CreateUserId is null)
         {
-            db.Projects.Add(new Project { OwnerId = user.Id, Name = "Inbox", IsInbox = true, Color = "#246fe0", CreateUserId = user.Id });
+            user.CreateUserId = user.Id;
+            await db.SaveChangesAsync();
         }
-
-        if (!await db.Keywords.AnyAsync(k => k.UserId == user.Id))
-        {
-            foreach (var (kind, word) in DefaultKeywords)
-            {
-                db.Keywords.Add(new UserKeyword { UserId = user.Id, Kind = kind, Word = word, CreateUserId = user.Id });
-            }
-        }
-
-        user.CreateUserId ??= user.Id;
-        await db.SaveChangesAsync();
     }
 
     public async Task<SignInResult> SignInAsync(string email, string password)

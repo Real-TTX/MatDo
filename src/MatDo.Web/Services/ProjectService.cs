@@ -10,7 +10,7 @@ public sealed record ProjectInfo(long Id, string Name, string Color, bool IsInbo
 /// Who sees which project: a personal project (no team) only its owner, a project of a team every member of the team. Everything below a project
 /// (sections, tasks, comments) follows the project: every query for tasks goes through <see cref="Visible"/>. A project nobody may see answers 404.
 /// </summary>
-public sealed class ProjectService(AppDbContext db)
+public sealed class ProjectService(MatDoDb db)
 {
     public static IReadOnlyList<(string Value, string Name)> Colors => ColorKeys.Select(c => (c.Value, Localization.Text.T("Color." + c.Key))).ToList();
 

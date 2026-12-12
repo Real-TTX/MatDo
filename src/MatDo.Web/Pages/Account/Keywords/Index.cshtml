@@ -1,8 +1,9 @@
 @page "/Account/Keywords"
+@inject MatDo.Hosting.IDoHost Host
 @model MatDo.Pages.Account.Keywords.IndexModel
 @{
     ViewData["Title"] = L["Keywords.Title"].Value;
-    ViewData["Crumbs"] = new List<(string, string?)> { (L["Settings.Title"].Value, "/Account"), (L["Keywords.Title"].Value, null) };
+    ViewData["Crumbs"] = new List<(string, string?)> { (L["Settings.Title"].Value, Host.SettingsUrl), (L["Keywords.Title"].Value, null) };
 }
 
 <p class="mat-muted md-intro">@Html.Raw(L["Keywords.Intro"].Value)</p>
@@ -14,7 +15,7 @@
 
             @if (Model.Items.Count == 0)
             {
-                <partial name="_Empty" model="@(new EmptyStateModel("keyboard", L[Model.Toolbar.Total == 0 ? "Keywords.Empty.Title" : "Keywords.NoMatch"].Value, L[Model.Toolbar.Total == 0 ? "Keywords.Empty.Text" : "Lists.ChangeTools"].Value, Model.Toolbar.Total == 0, "/Account/Keywords/Edit", L["Keywords.New"].Value, Model.Toolbar.UrlReset()))" />
+                <partial name="_Empty" model="@(new EmptyStateModel("keyboard", L[Model.Toolbar.Total == 0 ? "Keywords.Empty.Title" : "Keywords.NoMatch"].Value, L[Model.Toolbar.Total == 0 ? "Keywords.Empty.Text" : "Lists.ChangeTools"].Value, Model.Toolbar.Total == 0, Url.Page("/Account/Keywords/Edit"), L["Keywords.New"].Value, Model.Toolbar.UrlReset()))" />
             }
             else
             {
@@ -26,10 +27,10 @@
                         @foreach (var k in Model.Items)
                         {
                             <tr>
-                                <td data-label="@L["Keywords.Col.Word"]"><a class="mat-mono" href="/Account/Keywords/Edit?id=@k.Id">@k.Word</a></td>
+                                <td data-label="@L["Keywords.Col.Word"]"><a class="mat-mono" asp-page="/Account/Keywords/Edit" asp-route-id="@k.Id">@k.Word</a></td>
                                 <td data-label="@L["Keywords.Col.Kind"]"><span class="mat-pill mat-pill--plain">@KeywordKinds.Name(k.Kind)</span></td>
                                 <td data-label="@L["Keywords.Col.Example"]" class="mat-hide-md mat-muted">@KeywordKinds.Example(k.Kind)</td>
-                                <td class="mat-table__cell-actions"><div class="mat-table__actions"><a class="mat-btn mat-btn--ghost mat-btn--icon mat-btn--sm" href="/Account/Keywords/Edit?id=@k.Id" aria-label="@L["Common.EditNamed", k.Word]" data-tip="@L["Common.Edit"]">@Ui.Icon("edit")</a></div></td>
+                                <td class="mat-table__cell-actions"><div class="mat-table__actions"><a class="mat-btn mat-btn--ghost mat-btn--icon mat-btn--sm" asp-page="/Account/Keywords/Edit" asp-route-id="@k.Id" aria-label="@L["Common.EditNamed", k.Word]" data-tip="@L["Common.Edit"]">@Ui.Icon("edit")</a></div></td>
                             </tr>
                         }
                     </tbody>
@@ -39,7 +40,7 @@
             <partial name="_Pager" model="Model.Pager" />
 
             <div class="mat-actions">
-                <a class="mat-btn mat-btn--primary" href="/Account/Keywords/Edit">@Ui.Icon("plus")<span>@L["Keywords.New"]</span></a>
+                <a class="mat-btn mat-btn--primary" asp-page="/Account/Keywords/Edit">@Ui.Icon("plus")<span>@L["Keywords.New"]</span></a>
                 <form method="post" asp-page-handler="Defaults">
                     <button type="submit" class="mat-btn mat-btn--secondary">@Ui.Icon("restore")<span>@L["Keywords.Defaults"]</span></button>
                 </form>
@@ -51,7 +52,7 @@
         <div class="mat-card" id="try">
             <div class="mat-card__head"><h2 class="mat-card__title">@Ui.Icon("sparkles")@L["Keywords.Try"]</h2></div>
             <div class="mat-card__body">
-                <form class="mat-form" method="get" action="/Account/Keywords#try">
+                <form class="mat-form" method="get" asp-page="/Account/Keywords/Index" asp-fragment="try">
                     <md-field name="try" id="try-text" label="@L["Keywords.Try.Sentence"]" value="@Model.Try" placeholder="@L["Keywords.Try.Placeholder"]" />
                     <div class="mat-btn-row mat-btn-row--plain">
                         <button type="submit" class="mat-btn mat-btn--secondary mat-btn--sm">@Ui.Icon("search")<span>@L["Keywords.Try.Run"]</span></button>

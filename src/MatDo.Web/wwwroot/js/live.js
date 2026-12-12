@@ -52,7 +52,7 @@
   // did not change. Without an answer (no network, an old server) it reloads as before.
   var stamp = null;
   function fetchStamp() {
-    return fetch('/api/app/stamp', { credentials: 'same-origin', headers: { 'Accept': 'application/json' }, cache: 'no-store' })
+    return fetch(MatDoHost.api('/stamp'), { credentials: 'same-origin', headers: { 'Accept': 'application/json' }, cache: 'no-store' })
       .then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.json(); })
       .then(function (d) { return d && d.stamp ? d.stamp : null; });
   }
@@ -78,7 +78,7 @@
   var hiddenAt = 0;
   function open() {
     if (source) { return; }
-    source = new EventSource('/api/app/events?tab=' + encodeURIComponent(window.MatDoTab || ''));
+    source = new EventSource(MatDoHost.api('/events?tab=') + encodeURIComponent(window.MatDoTab || ''));
     source.addEventListener('tasks', function (e) {
       var data = {};
       try { data = JSON.parse(e.data); } catch (x) { /* an empty note */ }

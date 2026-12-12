@@ -1,13 +1,15 @@
+using MatDo.Controls;
 using MatDo.Localization;
 using MatDo.Data;
 using MatDo.Services;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 namespace MatDo.Pages.Labels;
 
 public sealed record LabelRow(long Id, string Name, string Color, bool IsFavorite, int Open);
 
-public sealed class IndexModel(AppDbContext db) : AppPageModel
+public sealed class IndexModel(MatDoDb db) : AppPageModel
 {
     private const int PageSize = 50;
 
@@ -52,7 +54,7 @@ public sealed class IndexModel(AppDbContext db) : AppPageModel
         Toolbar = new ToolbarModel
         {
             Id = "labels",
-            Action = "/Labels",
+            Action = Url.Page("/Labels/Index")!,
             Label = Text.T("Labels.Title"),
             Search = search,
             SearchField = true,

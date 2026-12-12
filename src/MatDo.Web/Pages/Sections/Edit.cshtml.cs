@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 namespace MatDo.Pages.Sections;
 
 /// <summary>Rename, move and delete a section. Deleting it keeps its tasks: they move to the part of the project without a section.</summary>
-public sealed class EditModel(AppDbContext db, ProjectService projects) : AppPageModel
+public sealed class EditModel(MatDoDb db, ProjectService projects) : AppPageModel
 {
     [BindProperty(SupportsGet = true)] public long Id { get; set; }
 
@@ -46,7 +46,7 @@ public sealed class EditModel(AppDbContext db, ProjectService projects) : AppPag
         section.SortOrder = Math.Clamp(SortOrder, 0, 10000);
         await db.SaveChangesAsync();
         Flash(Text.T("Common.Saved"));
-        return LocalRedirect($"/Projects/View?id={section.ProjectId}");
+        return RedirectToPage("/Projects/View", new { id = section.ProjectId });
     }
 
     public async Task<IActionResult> OnPostDeleteAsync()
@@ -58,7 +58,7 @@ public sealed class EditModel(AppDbContext db, ProjectService projects) : AppPag
 
         await projects.DeleteSectionAsync(section);
         Flash(Text.T("Sections.Deleted", section.Name));
-        return LocalRedirect($"/Projects/View?id={section.ProjectId}");
+        return RedirectToPage("/Projects/View", new { id = section.ProjectId });
     }
 
     private async Task<Section?> LoadAsync()

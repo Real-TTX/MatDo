@@ -3,26 +3,21 @@ using System.Text.Json;
 using MatDo.Localization;
 using MatDo.Services;
 using MatDo.Services.Apps;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Diagnostics;
 
 namespace MatDo.Api;
 
 /// <summary>
-/// The API for apps, <c>/api/apps/v1</c> (docs/APP-API.md; ThixDo's docs/MATDO-API.md): ThixDo on a computer or a phone opens MatDo as a list. The device signs in
-/// in the browser (<c>device/start</c>, <c>device/poll</c>, the page <c>/Account/Apps/Link</c>); every other call carries its bearer token (<c>mdo_…</c>,
-/// <see cref="AppTokenHandler"/>) and runs as its person – the cookie of the browser is never accepted here. The bodies are ThixDo's format (camelCase, ids as
+/// The API for apps, <c>/api/apps/v1</c> (docs/APP-API.md; ThixDo's docs/MATDO-API.md; MatCloud: <c>/api/v1/do</c>, <see cref="Hosting.DoAddresses.AppApi"/>): ThixDo on
+/// a computer or a phone opens MatDo as a list. How a device signs in is the host's (the standalone MatDo: <c>device/start</c>, <c>device/poll</c> and its <c>mdo_…</c>
+/// tokens; MatCloud: its device token of the app <c>do</c>): the host guards the group, every call runs as the person of the device's <see cref="Hosting.DoActor"/> –
+/// the cookie of the browser is never accepted here. The bodies are ThixDo's format (camelCase, ids as
 /// strings). Errors are JSON <c>{ "error", "message", "field"? }</c> in the person's language: 401 for a token that does not work (any more), 404 for what the person
 /// may not see (never 403 for that), 422 with the field for a value that does not fit, 409 for the inbox, 429 for too many calls.
-/// The endpoints only read the request and call the services (<see cref="AppDeviceService"/>, <see cref="AppSyncService"/>, <see cref="AppEditService"/>).
+/// The endpoints only read the request and call the services (<see cref="AppSyncService"/>, <see cref="AppEditService"/>, <see cref="AppTeamService"/>).
 /// </summary>
 public static class AppsApi
 {
-    public const string Prefix = "/api/apps/v1";
-
-    /// <summary>The rate limit of the sign-in (start and poll): per address.</summary>
-    public const string SignInPolicy = "appsignin";
-
     /// <summary>The rate limit of the other calls: per token.</summary>
     public const string CallPolicy = "apps";
 
@@ -31,49 +26,26 @@ public static class AppsApi
 
     private const int MaxBody = 1024 * 1024;
 
-    public static void MapAppsApi(this WebApplication app)
+    /// <summary>The group of the API for apps (<see cref="Hosting.DoAddresses.AppApi"/>): JSON of its own, no anti-forgery, nothing cached. A host maps the sign-in of its devices into it.</summary>
+    public static RouteGroupBuilder AppsGroup(this IEndpointRouteBuilder routes)
+        => routes.MapGroup(routes.ServiceProvider.GetRequiredService<Hosting.DoAddresses>().AppApi).DisableAntiforgery().AddEndpointFilter(PlainAsync);
+
+    /// <summary>
+    /// Maps the calls of the API for apps into <paramref name="api"/> (<see cref="AppsGroup"/>); <paramref name="guard"/> is the host's: it lets only a signed-in device
+    /// through (the standalone MatDo: its bearer scheme; MatCloud: <c>DeviceEndpoints.ForApp</c>).
+    /// </summary>
+    public static void MapAppsApi(this RouteGroupBuilder api, Func<RouteGroupBuilder, RouteGroupBuilder> guard)
     {
-        var api = app.MapGroup(Prefix).DisableAntiforgery().AddEndpointFilter(PlainAsync);
-
-        // ---- the sign-in of a device (no token yet) ------------------------------------------------------------------------------------------
-        api.MapPost("device/start", async (HttpContext http, AppDeviceService devices, InstanceService instance) =>
-        {
-            if (await BodyAsync(http) is not { } body)
-            {
-                return BadBody();
-            }
-
-            var url = (await instance.SettingsAsync()).PublicUrl ?? $"{http.Request.Scheme}://{http.Request.Host}{http.Request.PathBase}";
-            return Results.Json(await devices.StartAsync(Text(body, "client"), Text(body, "deviceName"), url, http.RequestAborted), Json);
-        }).AllowAnonymous().RequireRateLimiting(SignInPolicy);
-
-        api.MapPost("device/poll", async (HttpContext http, AppDeviceService devices) =>
-        {
-            if (await BodyAsync(http) is not { } body)
-            {
-                return BadBody();
-            }
-
-            var poll = await devices.PollAsync(Text(body, "deviceCode"), http.RequestAborted);
-            return poll.State switch
-            {
-                DevicePollState.Pending => Error(StatusCodes.Status428PreconditionRequired, "authorization_pending", L("Api.Apps.Pending")),
-                DevicePollState.Token => Results.Json(new { token = poll.Token, accountName = poll.AccountName }, Json),
-                DevicePollState.Denied => Error(StatusCodes.Status400BadRequest, "access_denied", L("Api.Apps.Denied")),
-                _ => Error(StatusCodes.Status400BadRequest, "expired_token", L("Api.Apps.Expired")),
-            };
-        }).AllowAnonymous().RequireRateLimiting(SignInPolicy);
 
         // ---- everything else with a token -----------------------------------------------------------------------------------------------
-        var policy = new AuthorizationPolicyBuilder(AppTokenHandler.SchemeName).RequireAuthenticatedUser().Build();
-        var my = api.MapGroup(string.Empty).RequireAuthorization(policy).RequireRateLimiting(CallPolicy).AddEndpointFilter(LanguageAsync);
+        var my = guard(api.MapGroup(string.Empty)).RequireRateLimiting(CallPolicy).AddEndpointFilter(LanguageAsync);
 
-        my.MapGet("me", async (CurrentUser me, AppSyncService sync, CancellationToken ct) => Results.Json(await sync.MeAsync(me.RequiredId, ct), Json));
+        my.MapGet("me", async (CurrentPerson me, AppSyncService sync, CancellationToken ct) => Results.Json(await sync.MeAsync(me.RequiredId, ct), Json));
 
-        my.MapGet("changes", async (string? since, CurrentUser me, AppSyncService sync, CancellationToken ct)
+        my.MapGet("changes", async (string? since, CurrentPerson me, AppSyncService sync, CancellationToken ct)
             => Results.Json(await sync.ChangesAsync(me.RequiredId, since, ct), Json));
 
-        my.MapGet("tasks/completed", async (string? before, int? limit, CurrentUser me, AppSyncService sync, CancellationToken ct) =>
+        my.MapGet("tasks/completed", async (string? before, int? limit, CurrentPerson me, AppSyncService sync, CancellationToken ct) =>
         {
             DateTime? until = null;
             if (!string.IsNullOrEmpty(before))
@@ -90,40 +62,40 @@ public static class AppsApi
         });
 
         // ---- projects and sections ------------------------------------------------------------------------------------------------------
-        my.MapPost("projects", (HttpContext http, CurrentUser me, AppEditService edit, AppSyncService sync)
+        my.MapPost("projects", (HttpContext http, CurrentPerson me, AppEditService edit, AppSyncService sync)
             => WithBodyAsync(http, async body => await ProjectAsync(await edit.CreateProjectAsync(me.RequiredId, body), me, sync)));
-        my.MapPatch("projects/{id}", (string id, HttpContext http, CurrentUser me, AppEditService edit, AppSyncService sync)
+        my.MapPatch("projects/{id}", (string id, HttpContext http, CurrentPerson me, AppEditService edit, AppSyncService sync)
             => WithIdAsync(id, http, async (n, body) => await ProjectAsync(await edit.PatchProjectAsync(me.RequiredId, n, body), me, sync)));
-        my.MapDelete("projects/{id}", async (string id, CurrentUser me, AppEditService edit)
+        my.MapDelete("projects/{id}", async (string id, CurrentPerson me, AppEditService edit)
             => ApiId.TryParse(id, out var n) ? Done(await edit.DeleteProjectAsync(me.RequiredId, n)) : Fail(ApiFailure.NotFound()));
-        my.MapGet("projects/{id}/members", async (string id, CurrentUser me, AppSyncService sync, CancellationToken ct)
+        my.MapGet("projects/{id}/members", async (string id, CurrentPerson me, AppSyncService sync, CancellationToken ct)
             => ApiId.TryParse(id, out var n) && await sync.MembersAsync(me.RequiredId, n, ct) is { } members ? Results.Json(members, Json) : Fail(ApiFailure.NotFound()));
-        my.MapPost("projects/{id}/sections", (string id, HttpContext http, CurrentUser me, AppEditService edit, AppSyncService sync)
+        my.MapPost("projects/{id}/sections", (string id, HttpContext http, CurrentPerson me, AppEditService edit, AppSyncService sync)
             => WithIdAsync(id, http, async (n, body) => await ProjectAsync(await edit.AddSectionAsync(me.RequiredId, n, body), me, sync)));
-        my.MapPatch("sections/{id}", (string id, HttpContext http, CurrentUser me, AppEditService edit, AppSyncService sync)
+        my.MapPatch("sections/{id}", (string id, HttpContext http, CurrentPerson me, AppEditService edit, AppSyncService sync)
             => WithIdAsync(id, http, async (n, body) => await ProjectAsync(await edit.PatchSectionAsync(me.RequiredId, n, body), me, sync)));
-        my.MapDelete("sections/{id}", async (string id, CurrentUser me, AppEditService edit, AppSyncService sync)
+        my.MapDelete("sections/{id}", async (string id, CurrentPerson me, AppEditService edit, AppSyncService sync)
             => ApiId.TryParse(id, out var n) ? await ProjectAsync(await edit.DeleteSectionAsync(me.RequiredId, n), me, sync) : Fail(ApiFailure.NotFound()));
 
         // ---- teams (the pages /Teams, /Teams/Members, /Teams/Putzplan) ------------------------------------------------------------------------
-        my.MapGet("teams", async (CurrentUser me, AppTeamService teams) => Results.Json(await teams.ListAsync(me.RequiredId), Json));
-        my.MapPost("teams", (HttpContext http, CurrentUser me, AppTeamService teams)
+        my.MapGet("teams", async (CurrentPerson me, AppTeamService teams) => Results.Json(await teams.ListAsync(me.RequiredId), Json));
+        my.MapPost("teams", (HttpContext http, CurrentPerson me, AppTeamService teams)
             => WithBodyAsync(http, async body => await TeamAsync(await teams.CreateAsync(me.RequiredId, body), me, teams)));
-        my.MapPatch("teams/{id}", (string id, HttpContext http, CurrentUser me, AppTeamService teams)
+        my.MapPatch("teams/{id}", (string id, HttpContext http, CurrentPerson me, AppTeamService teams)
             => WithIdAsync(id, http, async (n, body) => await TeamAsync(await teams.PatchAsync(me.RequiredId, n, body), me, teams)));
-        my.MapDelete("teams/{id}", async (string id, CurrentUser me, AppTeamService teams)
+        my.MapDelete("teams/{id}", async (string id, CurrentPerson me, AppTeamService teams)
             => ApiId.TryParse(id, out var n) ? Done(await teams.DeleteAsync(me.RequiredId, n)) : Fail(ApiFailure.NotFound()));
-        my.MapGet("teams/{id}/members", async (string id, CurrentUser me, AppTeamService teams)
+        my.MapGet("teams/{id}/members", async (string id, CurrentPerson me, AppTeamService teams)
             => ApiId.TryParse(id, out var n) && await teams.MembersAsync(me.RequiredId, n) is { } members ? Results.Json(members, Json) : Fail(ApiFailure.NotFound()));
-        my.MapPost("teams/{id}/members", (string id, HttpContext http, CurrentUser me, AppTeamService teams)
+        my.MapPost("teams/{id}/members", (string id, HttpContext http, CurrentPerson me, AppTeamService teams)
             => WithIdAsync(id, http, async (n, body) => await MembersAsync(await teams.AddMemberAsync(me.RequiredId, n, body), n, me, teams, StatusCodes.Status201Created)));
-        my.MapPatch("teams/{id}/members/{memberId}", (string id, string memberId, HttpContext http, CurrentUser me, AppTeamService teams)
+        my.MapPatch("teams/{id}/members/{memberId}", (string id, string memberId, HttpContext http, CurrentPerson me, AppTeamService teams)
             => ApiId.TryParse(memberId, out var m)
                 ? WithIdAsync(id, http, async (n, body) => await MembersAsync(await teams.SetRoleAsync(me.RequiredId, n, m, body), n, me, teams))
                 : Task.FromResult(Fail(ApiFailure.NotFound())));
-        my.MapDelete("teams/{id}/members/{memberId}", async (string id, string memberId, CurrentUser me, AppTeamService teams)
+        my.MapDelete("teams/{id}/members/{memberId}", async (string id, string memberId, CurrentPerson me, AppTeamService teams)
             => ApiId.TryParse(id, out var n) && ApiId.TryParse(memberId, out var m) ? Done(await teams.RemoveMemberAsync(me.RequiredId, n, m)) : Fail(ApiFailure.NotFound()));
-        my.MapGet("teams/{id}/plan", async (string id, string? from, CurrentUser me, AppTeamService teams) =>
+        my.MapGet("teams/{id}/plan", async (string id, string? from, CurrentPerson me, AppTeamService teams) =>
         {
             DateOnly? week = null;
             if (!string.IsNullOrEmpty(from))
@@ -140,36 +112,36 @@ public static class AppsApi
         });
 
         // ---- labels ---------------------------------------------------------------------------------------------------------------------
-        my.MapPost("labels", (HttpContext http, CurrentUser me, AppEditService edit, AppSyncService sync)
+        my.MapPost("labels", (HttpContext http, CurrentPerson me, AppEditService edit, AppSyncService sync)
             => WithBodyAsync(http, async body => await LabelAsync(await edit.CreateLabelAsync(me.RequiredId, body), me, sync)));
-        my.MapPatch("labels/{id}", (string id, HttpContext http, CurrentUser me, AppEditService edit, AppSyncService sync)
+        my.MapPatch("labels/{id}", (string id, HttpContext http, CurrentPerson me, AppEditService edit, AppSyncService sync)
             => WithIdAsync(id, http, async (n, body) => await LabelAsync(await edit.PatchLabelAsync(me.RequiredId, n, body), me, sync)));
-        my.MapDelete("labels/{id}", async (string id, CurrentUser me, AppEditService edit)
+        my.MapDelete("labels/{id}", async (string id, CurrentPerson me, AppEditService edit)
             => ApiId.TryParse(id, out var n) ? Done(await edit.DeleteLabelAsync(me.RequiredId, n)) : Fail(ApiFailure.NotFound()));
 
         // ---- tasks ----------------------------------------------------------------------------------------------------------------------
-        my.MapPost("tasks", (HttpContext http, CurrentUser me, AppEditService edit, AppSyncService sync)
+        my.MapPost("tasks", (HttpContext http, CurrentPerson me, AppEditService edit, AppSyncService sync)
             => WithBodyAsync(http, async body => await TaskAsync(await edit.CreateTaskAsync(me.RequiredId, body, await SourceAsync(http)), me, sync)));
-        my.MapPost("tasks/quick", (HttpContext http, CurrentUser me, AppEditService edit, AppSyncService sync)
+        my.MapPost("tasks/quick", (HttpContext http, CurrentPerson me, AppEditService edit, AppSyncService sync)
             => WithBodyAsync(http, async body => await TaskAsync(await edit.QuickAsync(me.RequiredId, body, await SourceAsync(http)), me, sync)));
-        my.MapPost("tasks/reorder", (HttpContext http, CurrentUser me, AppEditService edit)
+        my.MapPost("tasks/reorder", (HttpContext http, CurrentPerson me, AppEditService edit)
             => WithBodyAsync(http, async body => Done(await edit.ReorderAsync(me.RequiredId, body))));
-        my.MapPatch("tasks/{id}", (string id, HttpContext http, CurrentUser me, AppEditService edit, AppSyncService sync)
+        my.MapPatch("tasks/{id}", (string id, HttpContext http, CurrentPerson me, AppEditService edit, AppSyncService sync)
             => WithIdAsync(id, http, async (n, body) => await TaskAsync(await edit.PatchTaskAsync(me.RequiredId, n, body), me, sync)));
-        my.MapPost("tasks/{id}/complete", async (string id, CurrentUser me, AppEditService edit, AppSyncService sync)
+        my.MapPost("tasks/{id}/complete", async (string id, CurrentPerson me, AppEditService edit, AppSyncService sync)
             => ApiId.TryParse(id, out var n) ? await AfterAsync(await edit.CompleteAsync(me.RequiredId, n, me.Today), n, me, sync) : Fail(ApiFailure.NotFound()));
-        my.MapPost("tasks/{id}/reopen", async (string id, CurrentUser me, AppEditService edit, AppSyncService sync)
+        my.MapPost("tasks/{id}/reopen", async (string id, CurrentPerson me, AppEditService edit, AppSyncService sync)
             => ApiId.TryParse(id, out var n) ? await AfterAsync(await edit.ReopenAsync(me.RequiredId, n), n, me, sync) : Fail(ApiFailure.NotFound()));
-        my.MapDelete("tasks/{id}", async (string id, CurrentUser me, AppEditService edit)
+        my.MapDelete("tasks/{id}", async (string id, CurrentPerson me, AppEditService edit)
             => ApiId.TryParse(id, out var n) ? Done(await edit.DeleteTaskAsync(me.RequiredId, n)) : Fail(ApiFailure.NotFound()));
-        my.MapPost("tasks/{id}/comments", (string id, HttpContext http, CurrentUser me, AppEditService edit, AppSyncService sync)
+        my.MapPost("tasks/{id}/comments", (string id, HttpContext http, CurrentPerson me, AppEditService edit, AppSyncService sync)
             => WithIdAsync(id, http, async (n, body) => await AfterAsync(await edit.AddCommentAsync(me.RequiredId, n, body), n, me, sync)));
-        my.MapDelete("tasks/{id}/comments/{commentId}", async (string id, string commentId, CurrentUser me, AppEditService edit, AppSyncService sync)
+        my.MapDelete("tasks/{id}/comments/{commentId}", async (string id, string commentId, CurrentPerson me, AppEditService edit, AppSyncService sync)
             => ApiId.TryParse(id, out var n) && ApiId.TryParse(commentId, out var c)
                 ? await AfterAsync(await edit.DeleteCommentAsync(me.RequiredId, n, c), n, me, sync)
                 : Fail(ApiFailure.NotFound()));
 
-        my.MapPost("parse", (HttpContext http, CurrentUser me, AppEditService edit) => WithBodyAsync(http, async body =>
+        my.MapPost("parse", (HttpContext http, CurrentPerson me, AppEditService edit) => WithBodyAsync(http, async body =>
         {
             try
             {
@@ -182,7 +154,7 @@ public static class AppsApi
         }));
 
         // ---- the live stream: "changed" whenever something the person sees changed elsewhere, a ping every 25 s ---------------------------
-        my.MapGet("events", async (HttpContext http, CurrentUser me, LiveService live) =>
+        my.MapGet("events", async (HttpContext http, CurrentPerson me, LiveService live) =>
         {
             var ct = http.RequestAborted;
             http.Response.Headers.ContentType = "text/event-stream";
@@ -228,14 +200,11 @@ public static class AppsApi
         });
     }
 
-    /// <summary>The rate limits: the sign-in per address (30 a minute: start and a poll every 3 s), the calls per token (600 a minute).</summary>
+    /// <summary>The rate limit of the calls: per token (600 a minute).</summary>
     public static void AddAppsRateLimits(Microsoft.AspNetCore.RateLimiting.RateLimiterOptions o)
     {
-        o.AddPolicy(SignInPolicy, http => System.Threading.RateLimiting.RateLimitPartition.GetFixedWindowLimiter(
-            http.Connection.RemoteIpAddress?.ToString() ?? "unknown",
-            _ => new System.Threading.RateLimiting.FixedWindowRateLimiterOptions { PermitLimit = 30, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
         o.AddPolicy(CallPolicy, http => System.Threading.RateLimiting.RateLimitPartition.GetFixedWindowLimiter(
-            http.Request.Headers.Authorization.ToString() is { Length: > 0 } token ? AppDeviceService.Hash(token) : http.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            http.Request.Headers.Authorization.ToString() is { Length: > 0 } token ? Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(token))) : http.Connection.RemoteIpAddress?.ToString() ?? "unknown",
             _ => new System.Threading.RateLimiting.FixedWindowRateLimiterOptions { PermitLimit = 600, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
     }
 
@@ -243,7 +212,7 @@ public static class AppsApi
     public static async ValueTask RejectedAsync(Microsoft.AspNetCore.RateLimiting.OnRejectedContext context, CancellationToken ct)
     {
         var http = context.HttpContext;
-        if (http.Request.Path.StartsWithSegments(Prefix))
+        if (http.Request.Path.StartsWithSegments(http.RequestServices.GetRequiredService<Hosting.DoAddresses>().AppApi))
         {
             if (http.Features.Get<IStatusCodePagesFeature>() is { } pages)
             {
@@ -255,42 +224,38 @@ public static class AppsApi
         }
     }
 
-    private static async Task<IResult> AfterAsync(ApiFailure? failure, long taskId, CurrentUser me, AppSyncService sync)
+    private static async Task<IResult> AfterAsync(ApiFailure? failure, long taskId, CurrentPerson me, AppSyncService sync)
         => failure is not null ? Fail(failure)
             : await sync.TaskAsync(me.RequiredId, taskId) is { } task ? Results.Json(task, Json) : Fail(ApiFailure.NotFound());
 
-    private static async Task<IResult> TaskAsync(ApiOutcome outcome, CurrentUser me, AppSyncService sync)
+    private static async Task<IResult> TaskAsync(ApiOutcome outcome, CurrentPerson me, AppSyncService sync)
         => outcome.Failure is { } failure ? Fail(failure)
             : await sync.TaskAsync(me.RequiredId, outcome.Id) is { } task ? Results.Json(task, Json, statusCode: outcome.Created ? StatusCodes.Status201Created : StatusCodes.Status200OK)
             : Fail(ApiFailure.NotFound());
 
-    private static async Task<IResult> ProjectAsync(ApiOutcome outcome, CurrentUser me, AppSyncService sync)
+    private static async Task<IResult> ProjectAsync(ApiOutcome outcome, CurrentPerson me, AppSyncService sync)
         => outcome.Failure is { } failure ? Fail(failure)
             : await sync.ProjectAsync(me.RequiredId, outcome.Id) is { } project ? Results.Json(project, Json, statusCode: outcome.Created ? StatusCodes.Status201Created : StatusCodes.Status200OK)
             : Fail(ApiFailure.NotFound());
 
-    private static async Task<IResult> TeamAsync(ApiOutcome outcome, CurrentUser me, AppTeamService teams)
+    private static async Task<IResult> TeamAsync(ApiOutcome outcome, CurrentPerson me, AppTeamService teams)
         => outcome.Failure is { } failure ? Fail(failure)
             : await teams.FindAsync(me.RequiredId, outcome.Id) is { } team ? Results.Json(team, Json, statusCode: outcome.Created ? StatusCodes.Status201Created : StatusCodes.Status200OK)
             : Fail(ApiFailure.NotFound());
 
-    private static async Task<IResult> MembersAsync(ApiFailure? failure, long teamId, CurrentUser me, AppTeamService teams, int status = StatusCodes.Status200OK)
+    private static async Task<IResult> MembersAsync(ApiFailure? failure, long teamId, CurrentPerson me, AppTeamService teams, int status = StatusCodes.Status200OK)
         => failure is not null ? Fail(failure)
             : await teams.MembersAsync(me.RequiredId, teamId) is { } members ? Results.Json(members, Json, statusCode: status)
             : Fail(ApiFailure.NotFound());
 
-    private static async Task<IResult> LabelAsync(ApiOutcome outcome, CurrentUser me, AppSyncService sync)
+    private static async Task<IResult> LabelAsync(ApiOutcome outcome, CurrentPerson me, AppSyncService sync)
         => outcome.Failure is { } failure ? Fail(failure)
             : await sync.LabelAsync(me.RequiredId, outcome.Id) is { } label ? Results.Json(label, Json, statusCode: outcome.Created ? StatusCodes.Status201Created : StatusCodes.Status200OK)
             : Fail(ApiFailure.NotFound());
 
     /// <summary>The source of a task made by this device: <c>Mobile</c> for MatDo for iPhone, <c>App</c> otherwise.</summary>
-    private static async Task<Data.TaskSource> SourceAsync(HttpContext http)
-    {
-        var devices = http.RequestServices.GetRequiredService<AppDeviceService>();
-        var me = http.RequestServices.GetRequiredService<CurrentUser>();
-        return AppEditService.SourceOf(me.AppDeviceId is { } id ? await devices.ClientAsync(id) : null);
-    }
+    private static Task<Data.TaskSource> SourceAsync(HttpContext http)
+        => Task.FromResult(AppEditService.SourceOf(http.RequestServices.GetRequiredService<CurrentPerson>().AppDeviceClient));
 
     private static IResult Done(ApiFailure? failure) => failure is null ? Results.NoContent() : Fail(failure);
 
@@ -298,9 +263,9 @@ public static class AppsApi
         => Results.Json(failure.Field is null ? new { error = failure.Error, message = failure.Message } : (object)new { error = failure.Error, message = failure.Message, field = failure.Field },
             Json, statusCode: failure.Status);
 
-    private static IResult Error(int status, string error, string message) => Fail(new ApiFailure(status, error, message));
+    public static IResult Error(int status, string error, string message) => Fail(new ApiFailure(status, error, message));
 
-    private static IResult BadBody() => Error(StatusCodes.Status400BadRequest, "invalid_body", L("Api.Apps.Body"));
+    public static IResult BadBody() => Error(StatusCodes.Status400BadRequest, "invalid_body", L("Api.Apps.Body"));
 
     private static async Task<IResult> WithBodyAsync(HttpContext http, Func<ApiBody, Task<IResult>> work)
         => await BodyAsync(http) is { } body ? await work(body) : BadBody();
@@ -316,7 +281,7 @@ public static class AppsApi
     }
 
     /// <summary>The JSON object of the request (an empty body is an empty object); null when it is not one or too big.</summary>
-    private static async Task<ApiBody?> BodyAsync(HttpContext http)
+    public static async Task<ApiBody?> BodyAsync(HttpContext http)
     {
         if (http.Request.ContentLength is > MaxBody)
         {
@@ -351,7 +316,7 @@ public static class AppsApi
         }
     }
 
-    private static string? Text(ApiBody body, string name)
+    public static string? Text(ApiBody body, string name)
     {
         try
         {
@@ -381,7 +346,7 @@ public static class AppsApi
     private static ValueTask<object?> LanguageAsync(EndpointFilterInvocationContext context, EndpointFilterDelegate next)
     {
         var http = context.HttpContext;
-        var language = http.RequestServices.GetRequiredService<CurrentUser>().Snapshot?.Language;
+        var language = http.RequestServices.GetRequiredService<CurrentPerson>().Language;
         CultureInfo.CurrentUICulture = Languages.UiCulture(Languages.IsSupported(language) ? language! : http.Request.Headers.AcceptLanguage.ToString());
         return next(context);
     }

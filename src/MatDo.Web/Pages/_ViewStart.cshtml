@@ -1,3 +1,5 @@
+@inject MatDo.Hosting.IDoHost Host
 @{
-    Layout = "_Layout";
+    // MatDo's pages are drawn in the host's layout (the standalone MatDo: its _Layout; MatCloud: its own), MatDesign docs/PRODUCT-MODULES.md section 1
+    Layout = Host.Layout;
 }

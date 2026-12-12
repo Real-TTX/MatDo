@@ -52,9 +52,9 @@ public sealed class QuickAddInput
 public sealed record QuickAddPreview(ParseResult Parse, long? ProjectId, string? ProjectName, string? ProjectColor, bool ProjectIsNew, string? SectionName);
 
 /// <summary>Turns a line of text into a task: the parser with the projects, labels, sections and keywords of the person. The editor and the webhook both come here.</summary>
-public sealed class QuickAddService(AppDbContext db, ProjectService projects, TaskService tasks)
+public sealed class QuickAddService(MatDoDb db, ProjectService projects, TaskService tasks)
 {
-    public async Task<ParseContext> ContextAsync(User user, IReadOnlySet<TokenKind>? disabled = null)
+    public async Task<ParseContext> ContextAsync(Person user, IReadOnlySet<TokenKind>? disabled = null)
     {
         var visible = await projects.Visible(user.Id).Where(p => !p.IsArchived).Select(p => new { p.Id, p.Name, p.IsInbox }).AsNoTracking().ToListAsync();
         var ids = visible.Select(p => p.Id).ToList();
@@ -87,7 +87,7 @@ public sealed class QuickAddService(AppDbContext db, ProjectService projects, Ta
         };
     }
 
-    public async Task<QuickAddPreview> PreviewAsync(User user, string text, IReadOnlySet<TokenKind>? disabled = null)
+    public async Task<QuickAddPreview> PreviewAsync(Person user, string text, IReadOnlySet<TokenKind>? disabled = null)
     {
         var ctx = await ContextAsync(user, disabled);
         var parse = QuickAddParser.Parse(text, ctx);
@@ -96,7 +96,7 @@ public sealed class QuickAddService(AppDbContext db, ProjectService projects, Ta
         return new QuickAddPreview(parse, project?.Id, name, project?.Color, project is null && parse.ProjectIsNew, parse.Section);
     }
 
-    public async Task<(TaskItem? Task, string? Error)> CreateAsync(User user, QuickAddInput input)
+    public async Task<(TaskItem? Task, string? Error)> CreateAsync(Person user, QuickAddInput input)
     {
         var ctx = await ContextAsync(user, input.Disabled);
         var parse = QuickAddParser.Parse(input.Text, ctx);

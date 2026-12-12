@@ -15,12 +15,15 @@ public sealed record ApiOutcome(long Id, ApiFailure? Failure = null, bool Create
 /// The changes of the API for apps (ThixDo): tasks from fields and from a line of text (the quick add of the server), the partial change of a task, projects with
 /// their sections, labels, comments. They go the way of MatDo's pages – the same services (<see cref="QuickAddService"/>, <see cref="TaskService"/>,
 /// <see cref="ProjectService"/>), the soft delete, the audit columns, and the open windows are told (<see cref="LiveService.TasksChangedAsync"/>; the apps hear
-/// it from <see cref="AppDbContext"/>). Whatever the person may not see is "not found"; a value that does not fit answers the field it is about.
+/// it from <see cref="MatDoDb"/>). Whatever the person may not see is "not found"; a value that does not fit answers the field it is about.
 /// </summary>
-public sealed partial class AppEditService(AppDbContext db, ProjectService projects, TaskService tasks, QuickAddService quick, LiveService live)
+public sealed partial class AppEditService(MatDoDb db, ProjectService projects, TaskService tasks, QuickAddService quick, LiveService live)
 {
     /// <summary>The source of a task made by a client: the phone app is <c>Mobile</c>, everything else <c>App</c>.</summary>
-    public static TaskSource SourceOf(string? client) => AppDeviceService.IsIos(client) ? TaskSource.Mobile : TaskSource.App;
+    public static TaskSource SourceOf(string? client) => IsIos(client) ? TaskSource.Mobile : TaskSource.App;
+
+    /// <summary>The iPhone app: <c>matdo-ios</c> (<c>thixdo-ios</c> before it was named MatDo).</summary>
+    public static bool IsIos(string? client) => client is "matdo-ios" or "thixdo-ios";
 
     // ---- tasks -------------------------------------------------------------------------------------------------------------------------------
 
@@ -78,7 +81,7 @@ public sealed partial class AppEditService(AppDbContext db, ProjectService proje
                 SortOrder = body.Int("sortOrder") ?? await tasks.NextSortOrderAsync(project.Id),
             };
 
-            var user = await db.Users.AsNoTracking().FirstAsync(u => u.Id == userId);
+            var user = await db.People.AsNoTracking().FirstAsync(u => u.Id == userId);
             if (await ApplyAsync(user, task, project, body, isNew: true) is { } failure)
             {
                 return ApiOutcome.Fail(failure);
@@ -141,7 +144,7 @@ public sealed partial class AppEditService(AppDbContext db, ProjectService proje
                 return ApiOutcome.Fail(ApiFailure.Invalid("projectId", Text.T("Projects.NotFound")));
             }
 
-            var user = await db.Users.AsNoTracking().FirstAsync(u => u.Id == userId);
+            var user = await db.People.AsNoTracking().FirstAsync(u => u.Id == userId);
             var (task, error) = await quick.CreateAsync(user, new QuickAddInput
             {
                 Text = text.Length > 2000 ? text[..2000] : text,
@@ -238,7 +241,7 @@ public sealed partial class AppEditService(AppDbContext db, ProjectService proje
                 }
             }
 
-            var user = await db.Users.AsNoTracking().FirstAsync(u => u.Id == userId);
+            var user = await db.People.AsNoTracking().FirstAsync(u => u.Id == userId);
             if (await ApplyAsync(user, task, project, body, isNew: false) is { } failure)
             {
                 return ApiOutcome.Fail(failure);
@@ -611,7 +614,7 @@ public sealed partial class AppEditService(AppDbContext db, ProjectService proje
     /// <summary>What the quick add reads in a text (<c>POST parse</c>), with the marks for the live highlighting of the editor.</summary>
     public async Task<ApiParse> ParseAsync(long userId, string text)
     {
-        var user = await db.Users.AsNoTracking().FirstAsync(u => u.Id == userId);
+        var user = await db.People.AsNoTracking().FirstAsync(u => u.Id == userId);
         var preview = await quick.PreviewAsync(user, text.Length > 2000 ? text[..2000] : text);
         var p = preview.Parse;
         long? sectionId = null;
@@ -708,7 +711,7 @@ public sealed partial class AppEditService(AppDbContext db, ProjectService proje
     }
 
     /// <summary>The fields of a task (content, description, priority, dates, repetition, deadline, section, assignee, order) from the body onto it.</summary>
-    private async Task<ApiFailure?> ApplyAsync(User user, TaskItem task, Project project, ApiBody body, bool isNew)
+    private async Task<ApiFailure?> ApplyAsync(Person user, TaskItem task, Project project, ApiBody body, bool isNew)
     {
         if (!isNew && body.Has("content"))
         {
@@ -843,7 +846,7 @@ public sealed partial class AppEditService(AppDbContext db, ProjectService proje
     }
 
     /// <summary><c>labels</c> (the person's label ids) and <c>labelNames</c> (names; unknown ones are made when the person lets MatDo make labels).</summary>
-    private async Task<ApiFailure?> LabelsAsync(User user, long taskId, ApiBody body)
+    private async Task<ApiFailure?> LabelsAsync(Person user, long taskId, ApiBody body)
     {
         if (!body.Has("labels") && !body.Has("labelNames"))
         {

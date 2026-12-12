@@ -1,5 +1,5 @@
 @model TaskListModel
-@inject CurrentUser Me
+@inject CurrentPerson Me
 @*
     A list of tasks (LIST-15: a list of rows that are ticked off one by one). A row: the round check in the colour of the priority (a form: it works without the script;
     tasks.js sends it in the background and lets the row go), the task as a link to its page (title, the first line of the description, date, repeating, deadline,
@@ -37,8 +37,7 @@ else
                 }
                 else
                 {
-                    <form class="md-task__check" method="post" action="@(t.IsCompleted ? "/Tasks/Add?handler=Reopen" : "/Tasks/Add?handler=Complete")" data-task-toggle>
-                        @Html.AntiForgeryToken()
+                    <form class="md-task__check" method="post" asp-page="/Tasks/Add" asp-page-handler="@(t.IsCompleted ? "Reopen" : "Complete")" data-task-toggle>
                         <input type="hidden" name="id" value="@t.Id" />
                         <input type="hidden" name="ReturnUrl" value="@Model.ReturnUrl" />
                         <button type="submit" class="md-check @Ui.PriorityClass(t.Priority) @(t.IsCompleted ? "is-checked" : "")"
@@ -47,7 +46,7 @@ else
                         </button>
                     </form>
                 }
-                <a class="mat-item__main md-task__main" href="/Tasks/Edit?id=@t.Id">
+                <a class="mat-item__main md-task__main" asp-page="/Tasks/Edit" asp-route-id="@t.Id">
                     <span class="mat-item__body">
                         <span class="md-task__title">@t.Content</span>
                         @if (!string.IsNullOrEmpty(desc))

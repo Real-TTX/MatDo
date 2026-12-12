@@ -1,7 +1,6 @@
 @inject Assets Toolkit
 @inject CurrentUser Me
 @inject MenuService Menus
-@inject QuickAddEditor Editors
 @inject InstanceService Instance
 @{
     // A page fills these in: Title, PageSub (one line under it), Crumbs (the breadcrumb: a list of (Text, Url?)), Width ("narrow" or "wide"),
@@ -13,16 +12,11 @@
     var width = ViewData["Width"] as string;
     var ownHead = ViewData["OwnHead"] is true;
     var menu = await Menus.GetAsync();
-    var here = Context.Request.Path + Context.Request.QueryString;
-    // the dialog of the quick add starts with what the page is about (QuickAddDefaults of the page: a project, today, a label)
-    var qa = ViewData[QuickAddContext.Key] as QuickAddContext;
-    var dialogEditor = await Editors.CreateAsync("md-qa-dialog", here.ToString(), projectId: qa?.ProjectId, sectionId: qa?.SectionId, due: qa?.Due, inDialog: true,
-        labels: qa?.Label is { } label ? [label] : null);
     var themeAttr = user.Theme is "light" or "dark" ? $" data-theme=\"{user.Theme}\"" : string.Empty;
     var look = await Instance.LookAsync();
     var lookAttr = AppLook.Attribute(look);
-    var area = MenuService.AreaOf(Context.Request.Path.Value);
-    var areas = MenuService.Areas(Me.IsAdmin);
+    var area = ShellMenus.AreaOf(Context.Request.Path.Value);
+    var areas = ShellMenus.Areas(Me.IsAdmin);
     var current = areas.First(a => a.Id == area);
 }
 <!DOCTYPE html>
@@ -44,7 +38,7 @@
     <meta name="apple-mobile-web-app-title" content="@Ui.AppName" />
     <script src="~/matui/matui.boot.js" asp-append-version="true"></script>
     <link rel="stylesheet" href="~/matui/matui.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/css/app.css" asp-append-version="true" />
+    <partial name="_MatDoHead" />
 </head>
 <body>
     <a class="mat-skip" href="#main">@L["Shell.SkipToContent"]</a>
@@ -172,21 +166,6 @@
        shell, the command new-task clicks the quick-add button of the top bar; MatPlatform's MatAppMenuTagHelper names the shells (data-app-shell from MAT_FRAME_ANCESTORS). *@
     <template data-app-menu>@Html.Raw(AppMenus.ToJson(AppMenus.For(menu, Me.IsAdmin)))</template>
 
-    <partial name="_TaskMenu" />
-
-    <dialog class="mat-dialog md-quick" id="md-quick" aria-labelledby="md-quick-title">
-        <div class="mat-dialog__form">
-            <div class="mat-dialog__head">
-                @Ui.Icon("plus")
-                <h2 class="mat-dialog__title" id="md-quick-title">@L["QuickAdd.DialogTitle"]</h2>
-                <button type="button" class="mat-btn mat-btn--ghost mat-btn--icon mat-dialog__close" data-dialog-close aria-label="@L["Common.Dialog.Close"]">@Ui.Icon("x")</button>
-            </div>
-            <div class="mat-dialog__body">
-                <partial name="_QuickAdd" model="dialogEditor" />
-            </div>
-        </div>
-    </dialog>
-
     @* the anti-forgery token of the page: the scripts send it with their requests *@
     <form hidden data-page-token>@Html.AntiForgeryToken()</form>
 
@@ -200,16 +179,10 @@
         <div data-toast="@flashError" data-tone="danger" hidden></div>
     }
 
-    @ClientTexts.Script()
     <script src="~/matui/matui.js" asp-append-version="true"></script>
-    <script src="~/js/offline.js" asp-append-version="true"></script>
-    <script src="~/js/pick.js" asp-append-version="true"></script>
-    <script src="~/js/quickadd.js" asp-append-version="true"></script>
-    <script src="~/js/tasks.js" asp-append-version="true"></script>
-    <script src="~/js/views.js" asp-append-version="true"></script>
-    <script src="~/js/drag.js" asp-append-version="true"></script>
+    @* MatDo itself: the menu of a task, the quick add dialog, its texts and scripts (MatDo.Web) *@
+    <partial name="_MatDoShell" />
     <script src="~/js/pwa.js" asp-append-version="true"></script>
-    <script src="~/js/live.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

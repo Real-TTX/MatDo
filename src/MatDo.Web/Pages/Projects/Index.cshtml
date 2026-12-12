@@ -9,7 +9,7 @@
 
     @if (Model.Items.Count == 0)
     {
-        <partial name="_Empty" model="@(new EmptyStateModel("hash", L[Model.Toolbar.Total == 0 ? "Projects.Empty.Title" : "Projects.NoMatch"].Value, L[Model.Toolbar.Total == 0 ? "Projects.Empty.Text" : "Lists.ChangeTools"].Value, Model.Toolbar.Total == 0, "/Projects/Edit", L["Projects.New"].Value, Model.Toolbar.UrlReset()))" />
+        <partial name="_Empty" model="@(new EmptyStateModel("hash", L[Model.Toolbar.Total == 0 ? "Projects.Empty.Title" : "Projects.NoMatch"].Value, L[Model.Toolbar.Total == 0 ? "Projects.Empty.Text" : "Lists.ChangeTools"].Value, Model.Toolbar.Total == 0, Url.Page("/Projects/Edit"), L["Projects.New"].Value, Model.Toolbar.UrlReset()))" />
     }
     else
     {
@@ -21,7 +21,7 @@
                 @foreach (var p in Model.Items)
                 {
                     <tr>
-                        <td data-label="@L["Projects.Col.Project"]"><a class="md-name" href="/Projects/View?id=@p.Id">@Ui.Icon("hash", null, p.Color)<span>@p.Name</span></a></td>
+                        <td data-label="@L["Projects.Col.Project"]"><a class="md-name" asp-page="/Projects/View" asp-route-id="@p.Id">@Ui.Icon("hash", null, p.Color)<span>@p.Name</span></a></td>
                         <td data-label="@L["Projects.Col.Team"]">@(p.TeamName ?? L["Projects.Personal"].Value)</td>
                         <td data-label="@L["Projects.Col.Open"]" class="mat-num mat-mono">@p.Open</td>
                         <td data-label="@L["Common.Status"]" class="mat-hide-sm">
@@ -29,7 +29,7 @@
                             else if (p.IsFavorite) { <span class="mat-pill mat-pill--accent">@Ui.Icon("star")@L["Common.Favorite"]</span> }
                             else { <span class="mat-pill mat-pill--ok">@L["Common.Active"]</span> }
                         </td>
-                        <td class="mat-table__cell-actions"><div class="mat-table__actions"><a class="mat-btn mat-btn--ghost mat-btn--icon mat-btn--sm" href="/Projects/Edit?id=@p.Id" aria-label="@L["Common.EditNamed", p.Name]" data-tip="@L["Common.Edit"]">@Ui.Icon("edit")</a></div></td>
+                        <td class="mat-table__cell-actions"><div class="mat-table__actions"><a class="mat-btn mat-btn--ghost mat-btn--icon mat-btn--sm" asp-page="/Projects/Edit" asp-route-id="@p.Id" aria-label="@L["Common.EditNamed", p.Name]" data-tip="@L["Common.Edit"]">@Ui.Icon("edit")</a></div></td>
                     </tr>
                 }
             </tbody>
@@ -39,6 +39,6 @@
     <partial name="_Pager" model="Model.Pager" />
 
     <div class="mat-actions">
-        <a class="mat-btn mat-btn--primary" href="/Projects/Edit">@Ui.Icon("plus")<span>@L["Projects.New"]</span></a>
+        <a class="mat-btn mat-btn--primary" asp-page="/Projects/Edit">@Ui.Icon("plus")<span>@L["Projects.New"]</span></a>
     </div>
 </div>

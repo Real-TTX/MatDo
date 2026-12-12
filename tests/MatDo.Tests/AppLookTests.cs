@@ -48,7 +48,7 @@ public sealed class AppLookTests
             dir = dir.Parent;
         }
 
-        var css = File.ReadAllText(Path.Combine(dir!.FullName, "src", "MatDo", "wwwroot", "css", "app.css"));
+        var css = File.ReadAllText(Path.Combine(dir!.FullName, "src", "MatDo.Web", "wwwroot", "css", "app.css"));
         Assert.All(ProjectService.Colors, c => Assert.Contains($".mat-icon[data-colour=\"{c.Value}\" i] {{ --mat-swatch: {c.Value}; }}", css));
     }
 }

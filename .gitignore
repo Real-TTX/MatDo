@@ -33,3 +33,6 @@ tmp/
 node_modules/
 .build/
 .swiftpm/
+
+# Browser checks (tests/e2e)
+node_modules/

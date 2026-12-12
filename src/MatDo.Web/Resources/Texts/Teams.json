@@ -59,5 +59,6 @@
   "Teams.Members.CannotAdd": { "en": "This person cannot be added. They need a MatDo account with exactly this address and must not be a member yet.", "de": "Diese Person kann nicht hinzugefügt werden. Sie braucht ein MatDo-Konto mit genau dieser Adresse und darf noch nicht Mitglied sein." },
   "Teams.Members.NotFound": { "en": "This member does not exist.", "de": "Dieses Mitglied gibt es nicht." },
   "Teams.Members.NeedsOwner": { "en": "A team needs at least one owner.", "de": "Ein Team braucht mindestens einen Eigentümer." },
-  "Teams.Members.LastOwner": { "en": "The last owner cannot leave the team. Make someone else owner first, or delete the team.", "de": "Der letzte Eigentümer kann das Team nicht verlassen. Bitte zuerst jemand anderen zum Eigentümer machen oder das Team löschen." }
+  "Teams.Members.LastOwner": { "en": "The last owner cannot leave the team. Make someone else owner first, or delete the team.", "de": "Der letzte Eigentümer kann das Team nicht verlassen. Bitte zuerst jemand anderen zum Eigentümer machen oder das Team löschen." },
+  "Teams.AddMember.Required": { "en": "Please enter the email address.", "de": "Bitte die E-Mail-Adresse eingeben." }
 }

@@ -6,7 +6,7 @@
     ViewData["Width"] = Model.View == ProjectViews.List ? "narrow" : "wide";
     ViewData["Crumbs"] = Model.Project.IsInbox
         ? new List<(string, string?)> { (L["Project.Inbox"].Value, null) }
-        : new List<(string, string?)> { (Model.Project.Team?.Name ?? L["Menu.MyProjects"].Value, Model.Project.TeamId is null ? "/Projects" : $"/Teams/Members?id={Model.Project.TeamId}"), (Model.Project.Name, null) };
+        : new List<(string, string?)> { (Model.Project.Team?.Name ?? L["Menu.MyProjects"].Value, Model.Project.TeamId is null ? Url.Page("/Projects/Index") : Url.Page("/Teams/Members", new { id = Model.Project.TeamId })), (Model.Project.Name, null) };
     var sub = Model.Project.Team is { } team ? L["Projects.View.TeamOpen", team.Name, Model.Toolbar.Counted(Model.Toolbar.Total)].Value
         : L["Projects.View.Open", Model.Toolbar.Counted(Model.Toolbar.Total)].Value;
     var views = new (string Value, string Icon, string Label)[]
@@ -39,7 +39,7 @@
         @{ var editLabel = L["Projects.View.Edit"].Value; }
         @if (Model.CanManage && !Model.Project.IsInbox)
         {
-            <a class="mat-btn mat-btn--secondary mat-btn--sm md-btn-collapse" href="/Projects/Edit?id=@Model.Project.Id" aria-label="@editLabel" data-tip="@editLabel">@Ui.Icon("edit")<span>@editLabel</span></a>
+            <a class="mat-btn mat-btn--secondary mat-btn--sm md-btn-collapse" asp-page="/Projects/Edit" asp-route-id="@Model.Project.Id" aria-label="@editLabel" data-tip="@editLabel">@Ui.Icon("edit")<span>@editLabel</span></a>
         }
     </div>
 </div>
@@ -78,7 +78,7 @@
             <section class="md-group md-section" aria-labelledby="h-@list.Id" data-drop-group data-group-section="@sec.Id" data-drop-name="@sec.Name">
                 <div class="md-group__head">
                     <h2 class="md-group__title" id="h-@list.Id">@sec.Name <span class="md-group__count">@list.Rows.Count</span></h2>
-                    <a class="mat-btn mat-btn--ghost mat-btn--icon mat-btn--sm" href="/Sections/Edit?id=@sec.Id" aria-label="@L["Sections.EditNamed", sec.Name]" data-tip="@L["Sections.Edit"]">@Ui.Icon("edit")</a>
+                    <a class="mat-btn mat-btn--ghost mat-btn--icon mat-btn--sm" asp-page="/Sections/Edit" asp-route-id="@sec.Id" aria-label="@L["Sections.EditNamed", sec.Name]" data-tip="@L["Sections.Edit"]">@Ui.Icon("edit")</a>
                 </div>
                 <partial name="_TaskList" model="list" />
                 <partial name="_QuickAdd" model="editor" />

@@ -132,14 +132,14 @@ public sealed class ProjectViewTests(MatDoFactory site) : IClassFixture<MatDoFac
         var b = long.Parse((string)(await OkAsync(await api.PostJsonAsync(P("tasks"), new { content = "Spüle", projectId = pid, sectionId = done.ToString() }), HttpStatusCode.Created))["id"]!);
 
         Assert.Equal(HttpStatusCode.OK, (await PostAppAsync(browser, $"/api/app/tasks/{a}/move", new { sectionId = done, ids = new[] { a, b } })).StatusCode);
-        var tasks = await kit.WithAsync(s => s.GetRequiredService<AppDbContext>().Tasks.AsNoTracking().Where(t => t.Id == a || t.Id == a1 || t.Id == b).ToDictionaryAsync(t => t.Id));
+        var tasks = await kit.WithAsync(s => s.GetRequiredService<MatDoDb>().Tasks.AsNoTracking().Where(t => t.Id == a || t.Id == a1 || t.Id == b).ToDictionaryAsync(t => t.Id));
         Assert.Equal(done, tasks[a].SectionId);
         Assert.Equal(done, tasks[a1].SectionId);
         Assert.True(tasks[a].SortOrder < tasks[b].SortOrder);
 
         // a sub-task moved on its own is a card of its own; no section = the column without one
         Assert.Equal(HttpStatusCode.OK, (await PostAppAsync(browser, $"/api/app/tasks/{a1}/move", new { sectionId = (long?)null, ids = new[] { a1 } })).StatusCode);
-        var sub = await kit.WithAsync(s => s.GetRequiredService<AppDbContext>().Tasks.AsNoTracking().SingleAsync(t => t.Id == a1));
+        var sub = await kit.WithAsync(s => s.GetRequiredService<MatDoDb>().Tasks.AsNoTracking().SingleAsync(t => t.Id == a1));
         Assert.Null(sub.SectionId);
         Assert.Null(sub.ParentId);
 
@@ -169,7 +169,7 @@ public sealed class ProjectViewTests(MatDoFactory site) : IClassFixture<MatDoFac
         var moved = await PostAppAsync(browser, $"/api/app/tasks/{a}/project", new { projectId = gid });
         Assert.Equal(HttpStatusCode.OK, moved.StatusCode);
         Assert.Contains("Garten", await moved.Content.ReadAsStringAsync());
-        var tasks = await kit.WithAsync(s => s.GetRequiredService<AppDbContext>().Tasks.AsNoTracking().Where(t => t.Id == a || t.Id == a1).ToDictionaryAsync(t => t.Id));
+        var tasks = await kit.WithAsync(s => s.GetRequiredService<MatDoDb>().Tasks.AsNoTracking().Where(t => t.Id == a || t.Id == a1).ToDictionaryAsync(t => t.Id));
         Assert.Equal(gid, tasks[a].ProjectId);
         Assert.Equal(gid, tasks[a1].ProjectId);
         Assert.Null(tasks[a].SectionId);
@@ -177,7 +177,7 @@ public sealed class ProjectViewTests(MatDoFactory site) : IClassFixture<MatDoFac
 
         // a sub-task dragged on its own leaves its parent
         Assert.Equal(HttpStatusCode.OK, (await PostAppAsync(browser, $"/api/app/tasks/{a1}/project", new { projectId = long.Parse((string)home["id"]!) })).StatusCode);
-        var sub = await kit.WithAsync(s => s.GetRequiredService<AppDbContext>().Tasks.AsNoTracking().SingleAsync(t => t.Id == a1));
+        var sub = await kit.WithAsync(s => s.GetRequiredService<MatDoDb>().Tasks.AsNoTracking().SingleAsync(t => t.Id == a1));
         Assert.Null(sub.ParentId);
 
         // a project or a task of another person is not found

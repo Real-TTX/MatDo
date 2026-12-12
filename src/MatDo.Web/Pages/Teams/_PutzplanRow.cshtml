@@ -3,7 +3,7 @@
     var e = Model.Entry;
 }
 <li class="md-putz__item@(e.IsNext ? " md-putz__item--next" : "")@(e.Done ? " md-putz__item--done" : "")">
-    <a class="md-putz__task" href="/Tasks/Edit?id=@e.TaskId">
+    <a class="md-putz__task" asp-page="/Tasks/Edit" asp-route-id="@e.TaskId">
         <span class="md-putz__name">@e.Content</span>
         <span class="md-putz__meta">@Ui.Icon("hash")@e.ProjectName · @Dates.Short(e.Date)</span>
     </a>

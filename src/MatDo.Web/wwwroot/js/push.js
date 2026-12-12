@@ -35,7 +35,7 @@
 
   function send(subscription) {
     var json = subscription.toJSON();
-    return post('/api/app/push/subscribe', { endpoint: json.endpoint, p256dh: json.keys.p256dh, auth: json.keys.auth });
+    return post(MatDoHost.api('/push/subscribe'), { endpoint: json.endpoint, p256dh: json.keys.p256dh, auth: json.keys.auth });
   }
 
   function key(base64) {
@@ -71,7 +71,7 @@
     // the question of the browser must come from the click itself (Safari)
     Notification.requestPermission().then(function (permission) {
       if (permission !== 'granted') { throw new Error(permission); }
-      return fetch('/api/app/push/key', { credentials: 'same-origin', headers: { 'Accept': 'application/json' } }).then(function (r) { return r.json(); });
+      return fetch(MatDoHost.api('/push/key'), { credentials: 'same-origin', headers: { 'Accept': 'application/json' } }).then(function (r) { return r.json(); });
     }).then(function (data) {
       return registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key(data.key) });
     }).then(send).then(function () {
@@ -87,13 +87,13 @@
     registration.pushManager.getSubscription().then(function (subscription) {
       if (!subscription) { return null; }
       var endpoint = subscription.endpoint;
-      return subscription.unsubscribe().then(function () { return post('/api/app/push/unsubscribe', { endpoint: endpoint }); });
+      return subscription.unsubscribe().then(function () { return post(MatDoHost.api('/push/unsubscribe'), { endpoint: endpoint }); });
     }).then(function () { location.reload(); }, function () { off.disabled = false; show(t('Js.Push.Failed'), ['test', 'off']); });
   });
 
   test.addEventListener('click', function () {
     test.disabled = true;
-    post('/api/app/push/test').then(function (data) {
+    post(MatDoHost.api('/push/test')).then(function (data) {
       show(t('Js.Push.Sent', data.sent), ['test', 'off']);
     }, function () { show(t('Js.Push.Failed'), ['test', 'off']); }).then(function () { test.disabled = false; });
   });

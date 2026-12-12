@@ -1,6 +1,6 @@
 using System.Web;
 
-namespace MatDo.Services;
+namespace MatDo.Controls;
 
 public sealed record FilterOption(string Value, string Label);
 
