@@ -48,6 +48,8 @@ public sealed class DoModule : ICloudModule
             o.AppApi = "/api/v1/do";
             o.Webhook = "/api/v1/do/webhook";
         });
+        // MatDo's rate limits (the calls of a device per token, the webhook per token) join the host's
+        services.Configure<Microsoft.AspNetCore.RateLimiting.RateLimiterOptions>(o => o.AddMatDoRateLimits());
         services.AddScoped<DoImport>();
         services.AddScoped<DoPersonFilter>();
     }

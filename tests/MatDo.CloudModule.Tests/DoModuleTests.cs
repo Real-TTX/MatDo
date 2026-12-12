@@ -163,12 +163,14 @@ public sealed class DoModuleTests
             module.AddServices(builder.Services);
             builder.Services.AddAuthentication("test").AddScheme<AuthenticationSchemeOptions, SignedIn>("test", null);
             builder.Services.AddAuthorization();
+            builder.Services.AddRateLimiter(_ => { });
             // MatCloud finds MatDo.Web as a dependency of the adapter package; the test host names it
             builder.Services.AddRazorPages(o => module.ConfigurePages(o.Conventions)).AddApplicationPart(typeof(MatDoWeb).Assembly);
             await using var app = builder.Build();
             app.UseRouting();
             app.UseAuthentication();
             app.UseAuthorization();
+            app.UseRateLimiter();
             module.MapEndpoints(app);
             app.MapRazorPages();
             await app.Services.MigrateMatDoAsync();
@@ -203,6 +205,10 @@ public sealed class DoModuleTests
             Assert.Equal("/Do/Tasks?q=Milch", await Where("/Do/Search?q=Milch"));
             Assert.Equal("/Do/Tasks/Completed?page=2", await Where("/Do/Completed?page=2"));
             Assert.Equal("/Do/Today?qa=qa-today#qa-today", await Where("/Do/Add?returnUrl=%2FDo"));
+
+            // the app API under /api/v1/do with MatDo's own rate limit registered by the adapter (a host without it would answer 500)
+            cloud.Current = new Actor(7, false, DeviceId: 1, DeviceName: "ANNA-PC", App: "do");
+            Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/api/v1/do/me")).StatusCode);
             await app.StopAsync();
         }
         finally
