@@ -46,7 +46,7 @@ public sealed record ProjectSection
     public int SortOrder { get; init; }
 
     [JsonExtensionData]
-    public Dictionary<string, JsonElement>? Extra { get; init; }
+    public Dictionary<string, JsonElement>? Extra { get; set; }
 }
 
 /// <summary>A project with its sections. Exactly one project of a list is the inbox ("Eingang").</summary>
@@ -90,7 +90,7 @@ public sealed record TaskProject : ITaskRecord
     public string? TeamName { get; init; }
 
     [JsonExtensionData]
-    public Dictionary<string, JsonElement>? Extra { get; init; }
+    public Dictionary<string, JsonElement>? Extra { get; set; }
 }
 
 /// <summary>The views of a project (<see cref="TaskProject.View"/>, the field <c>view</c> of the format and of MatDo's app API).</summary>
@@ -130,7 +130,7 @@ public sealed record TaskLabel : ITaskRecord
     public int SortOrder { get; init; }
 
     [JsonExtensionData]
-    public Dictionary<string, JsonElement>? Extra { get; init; }
+    public Dictionary<string, JsonElement>? Extra { get; set; }
 }
 
 /// <summary>A comment of a task.</summary>
@@ -145,7 +145,7 @@ public sealed record TaskComment
     public DateTimeOffset CreatedAt { get; init; }
 
     [JsonExtensionData]
-    public Dictionary<string, JsonElement>? Extra { get; init; }
+    public Dictionary<string, JsonElement>? Extra { get; set; }
 }
 
 /// <summary>One check-off of a task: when, by whom, for which date, and the date a repeating task moved to.</summary>
@@ -162,7 +162,7 @@ public sealed record TaskCompletion
     public DateOnly? NextDue { get; init; }
 
     [JsonExtensionData]
-    public Dictionary<string, JsonElement>? Extra { get; init; }
+    public Dictionary<string, JsonElement>? Extra { get; set; }
 }
 
 /// <summary>A task. Dates are "floating" (the person's day, no zone), like MatDo.</summary>
@@ -227,7 +227,7 @@ public sealed record TaskItem : ITaskRecord
     public IReadOnlyList<TaskCompletion> Completions { get; init; } = [];
 
     [JsonExtensionData]
-    public Dictionary<string, JsonElement>? Extra { get; init; }
+    public Dictionary<string, JsonElement>? Extra { get; set; }
 
     public const int MaxCompletions = 100;
 
@@ -261,7 +261,7 @@ public sealed record ListSettings
     public Dictionary<string, List<string>> Keywords { get; init; } = new(StringComparer.OrdinalIgnoreCase);
 
     [JsonExtensionData]
-    public Dictionary<string, JsonElement>? Extra { get; init; }
+    public Dictionary<string, JsonElement>? Extra { get; set; }
 
     /// <summary>MatDo's default keywords of a new person (German).</summary>
     public static ListSettings Default => new()
