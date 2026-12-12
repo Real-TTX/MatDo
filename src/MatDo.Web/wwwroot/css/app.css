@@ -447,6 +447,9 @@ html[lang="de"] .md-offline-page [lang="en"], html[lang="en"] .md-offline-page [
 .md-putz__item--done .md-putz__name { color: var(--mat-text-muted); text-decoration: line-through; }
 
 /* the history of a task: who checked it off, when, for which date */
+.md-order { list-style: none; margin: 0 0 var(--mat-space-3); padding: 0; display: grid; gap: var(--mat-space-1); }
+.md-order__item { padding: var(--mat-space-1) var(--mat-space-2); border-radius: var(--mat-radius); color: var(--mat-text-muted); }
+.md-order__item.is-current { background: var(--mat-accent-soft); color: var(--mat-text); font-weight: 600; }
 .md-history { list-style: none; margin: 0; padding: 0; }
 .md-history__item { display: flex; align-items: flex-start; gap: var(--mat-space-3); padding: var(--mat-space-2) 0; border-top: 1px solid var(--mat-border); }
 .md-history__item:first-child { border-top: 0; }

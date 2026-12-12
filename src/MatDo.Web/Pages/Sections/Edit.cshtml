@@ -4,6 +4,7 @@
     ViewData["Title"] = L["Sections.Edit"].Value;
     ViewData["Crumbs"] = new List<(string, string?)> { (Model.Project.IsInbox ? L["Project.Inbox"].Value : Model.Project.Name, Url.Page("/Projects/View", new { id = Model.Project.Id })), (Model.Name, null) };
     ViewData["Width"] = "narrow";
+    var at = Model.Siblings.FindIndex(s => s.Id == Model.Id);
 }
 
 <form class="mat-form" method="post" novalidate>
@@ -11,9 +12,26 @@
     <div class="mat-card">
         <div class="mat-card__body mat-form">
             <md-field name="Name" label="@L["Common.Name"]" required value="@Model.Name" maxlength="120" autofocus msg-required="@L["Common.NameRequired"]" />
-            <md-field name="SortOrder" kind="number" label="@L["Sections.Order"]" value="@Model.SortOrder" min="0" max="10000" />
         </div>
     </div>
     <md-buttons save="@L["Common.Save"]" back="@Url.Page("/Projects/View", new { id = Model.Project.Id })" delete-handler="Delete" delete-label="@L["Sections.Delete"]"
                 delete-confirm="@L["Sections.DeleteConfirm"]" />
 </form>
+
+@if (Model.Siblings.Count > 1)
+{
+    @* the place among the sections of the project: one step up or down at a time (no number to type) *@
+    <section class="md-block" id="order" aria-labelledby="h-order">
+        <h2 class="md-block__title" id="h-order">@Ui.Icon("list")@L["Sections.Order"]</h2>
+        <ol class="md-order">
+            @foreach (var s in Model.Siblings)
+            {
+                <li class="md-order__item @(s.Id == Model.Id ? "is-current" : "")" aria-current="@(s.Id == Model.Id ? "true" : null)">@s.Name</li>
+            }
+        </ol>
+        <form class="mat-btn-row mat-btn-row--plain" method="post" asp-page-handler="Move" asp-route-id="@Model.Id">
+            <button type="submit" class="mat-btn mat-btn--secondary mat-btn--sm" name="by" value="-1" disabled="@(at <= 0)">@Ui.Icon("arrow-up")<span>@L["Sections.MoveUp"]</span></button>
+            <button type="submit" class="mat-btn mat-btn--secondary mat-btn--sm" name="by" value="1" disabled="@(at < 0 || at >= Model.Siblings.Count - 1)">@Ui.Icon("arrow-down")<span>@L["Sections.MoveDown"]</span></button>
+        </form>
+    </section>
+}

@@ -95,6 +95,14 @@ public sealed class EditModel(MatDoDb db, ProjectService projects, TeamService t
             }
         }
 
+        // a second project of the same name: not among the person's own projects, not within a team
+        var cut = name.Length > 120 ? name[..120] : name;
+        if (ModelState.IsValid && (project is null || !string.Equals(project.Name, cut, StringComparison.CurrentCultureIgnoreCase) || project.TeamId != teamId)
+            && await projects.NameTakenAsync(project?.OwnerId ?? UserId, teamId, cut, project?.Id ?? 0))
+        {
+            ModelState.AddModelError(nameof(Name), Text.T("Projects.Taken", cut));
+        }
+
         if (!ModelState.IsValid)
         {
             await ChoicesAsync();
@@ -114,7 +122,7 @@ public sealed class EditModel(MatDoDb db, ProjectService projects, TeamService t
                 .ExecuteUpdateAsync(s => s.SetProperty(x => x.AssigneeId, (long?)null).SetProperty(x => x.UpdateDate, now));
         }
 
-        project.Name = name.Length > 120 ? name[..120] : name;
+        project.Name = cut;
         project.Color = Color.ToLowerInvariant();
         project.TeamId = teamId;
         project.IsFavorite = IsFavorite;

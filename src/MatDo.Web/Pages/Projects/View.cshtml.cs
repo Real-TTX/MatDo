@@ -259,12 +259,14 @@ public sealed class ViewModel(MatDoDb db, ProjectService projects, TaskService t
         {
             FlashError(Text.T("Common.NameRequired"));
         }
+        else if (await projects.SectionNameTakenAsync(id, name.Length > 120 ? name[..120] : name))
+        {
+            FlashError(Text.T("Sections.Taken", name));
+        }
         else
         {
-            var order = (await db.Sections.Where(s => s.ProjectId == id).MaxAsync(s => (int?)s.SortOrder) ?? 0) + 1;
-            db.Sections.Add(new Section { ProjectId = id, Name = name.Length > 120 ? name[..120] : name, SortOrder = order });
-            await db.SaveChangesAsync();
-            Flash(Text.T("Common.CreatedNamed", name));
+            var section = await projects.AddSectionAsync(id, name);
+            Flash(Text.T("Common.CreatedNamed", section.Name));
         }
 
         return RedirectToPage("/Projects/View", new { id });

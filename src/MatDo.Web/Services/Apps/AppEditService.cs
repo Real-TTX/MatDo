@@ -391,6 +391,12 @@ public sealed partial class AppEditService(MatDoDb db, ProjectService projects, 
 
             project.SortOrder = body.Int("sortOrder") ?? await projects.NextSortOrderAsync(userId);
             var sections = body.Objects("sections") ?? [];
+            var names = sections.Select(s => Cut(s.Text("name")?.Trim() ?? string.Empty, 120)).Where(n => n.Length > 0).ToList();
+            if (names.Count != names.Distinct(StringComparer.CurrentCultureIgnoreCase).Count())
+            {
+                return ApiOutcome.Fail(ApiFailure.Invalid("sections", Text.T("Sections.TakenInList")));
+            }
+
             db.Projects.Add(project);
             await db.SaveChangesAsync();
             var order = 0;
@@ -486,6 +492,11 @@ public sealed partial class AppEditService(MatDoDb db, ProjectService projects, 
                 return ApiOutcome.Fail(ApiFailure.Invalid("name", Text.T("Common.NameRequired")));
             }
 
+            if (await projects.SectionNameTakenAsync(projectId, Cut(name, 120)))
+            {
+                return ApiOutcome.Fail(ApiFailure.Invalid("name", Text.T("Sections.Taken", name)));
+            }
+
             await projects.AddSectionAsync(projectId, name, body.Int("sortOrder"));
             await TellAsync(projectId, null, null);
             return new ApiOutcome(projectId);
@@ -512,6 +523,11 @@ public sealed partial class AppEditService(MatDoDb db, ProjectService projects, 
                 if (name.Length == 0)
                 {
                     return ApiOutcome.Fail(ApiFailure.Invalid("name", Text.T("Common.NameRequired")));
+                }
+
+                if (!string.Equals(Cut(name, 120), section.Name, StringComparison.CurrentCultureIgnoreCase) && await projects.SectionNameTakenAsync(section.ProjectId, Cut(name, 120), section.Id))
+                {
+                    return ApiOutcome.Fail(ApiFailure.Invalid("name", Text.T("Sections.Taken", name)));
                 }
 
                 section.Name = Cut(name, 120);
@@ -880,6 +896,7 @@ public sealed partial class AppEditService(MatDoDb db, ProjectService projects, 
     /// <summary>The fields of a project from the body: name (not the inbox's), colour, parent, team, favourite, archived.</summary>
     private async Task<ApiFailure?> ApplyAsync(long userId, Project project, ApiBody body, bool isNew)
     {
+        var (nameBefore, teamBefore) = (project.Name, project.TeamId);
         if (isNew || body.Has("name"))
         {
             var name = body.Text("name")?.Trim() ?? string.Empty;
@@ -982,6 +999,13 @@ public sealed partial class AppEditService(MatDoDb db, ProjectService projects, 
             }
 
             project.View = view ?? ProjectViews.List;
+        }
+
+        // a second project of the same name: not among the person's own projects, not within a team (as the page)
+        if (!project.IsInbox && (isNew || !string.Equals(project.Name, nameBefore, StringComparison.CurrentCultureIgnoreCase) || project.TeamId != teamBefore)
+            && await projects.NameTakenAsync(project.OwnerId, project.TeamId, project.Name, project.Id))
+        {
+            return ApiFailure.Invalid("name", Text.T("Projects.Taken", project.Name));
         }
 
         return null;

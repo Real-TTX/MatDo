@@ -89,6 +89,51 @@ public sealed class ProjectService(MatDoDb db)
         return db.Sections.Include(s => s.Project).FirstOrDefaultAsync(s => s.Id == id && ids.Contains(s.ProjectId));
     }
 
+    /// <summary>
+    /// Has another project this name (case-insensitive, an archived one too; the inbox not)? A personal project is compared with the personal projects of its
+    /// owner, a project of a team with the projects of the team. The pages and the API for apps refuse a second one at the field of the name.
+    /// </summary>
+    public Task<bool> NameTakenAsync(long ownerId, long? teamId, string name, long exceptId = 0)
+    {
+        var lower = name.Trim().ToLower();
+        var same = db.Projects.Where(p => p.Id != exceptId && !p.IsInbox && p.Name.ToLower() == lower);
+        return (teamId is { } team ? same.Where(p => p.TeamId == team) : same.Where(p => p.TeamId == null && p.OwnerId == ownerId)).AnyAsync();
+    }
+
+    /// <summary>Has another section of the project this name (case-insensitive)? The pages and the API for apps refuse a second one.</summary>
+    public Task<bool> SectionNameTakenAsync(long projectId, string name, long exceptId = 0)
+    {
+        var lower = name.Trim().ToLower();
+        return db.Sections.AnyAsync(s => s.ProjectId == projectId && s.Id != exceptId && s.Name.ToLower() == lower);
+    }
+
+    /// <summary>
+    /// Moves a section one place up (<paramref name="by"/> -1) or down (+1) among the sections of its project and numbers them 1, 2, 3 … in their order.
+    /// False when it is first or last already.
+    /// </summary>
+    public async Task<bool> MoveSectionAsync(Section section, int by)
+    {
+        var all = await db.Sections.Where(s => s.ProjectId == section.ProjectId).OrderBy(s => s.SortOrder).ThenBy(s => s.Id).ToListAsync();
+        var at = all.FindIndex(s => s.Id == section.Id);
+        var to = at + Math.Sign(by);
+        if (at < 0 || by == 0 || to < 0 || to >= all.Count)
+        {
+            return false;
+        }
+
+        (all[at], all[to]) = (all[to], all[at]);
+        for (var i = 0; i < all.Count; i++)
+        {
+            if (all[i].SortOrder != i + 1)
+            {
+                all[i].SortOrder = i + 1;
+            }
+        }
+
+        await db.SaveChangesAsync();
+        return true;
+    }
+
     public async Task<Section> AddSectionAsync(long projectId, string name, int? sortOrder = null)
     {
         var order = sortOrder ?? (await db.Sections.Where(s => s.ProjectId == projectId).MaxAsync(s => (int?)s.SortOrder) ?? 0) + 1;
