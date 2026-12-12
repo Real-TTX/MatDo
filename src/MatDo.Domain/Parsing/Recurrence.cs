@@ -1,7 +1,7 @@
 using System.Globalization;
-using MatDo.Localization;
+using MatDo.Domain.Texts;
 
-namespace MatDo.Services;
+namespace MatDo.Domain.Parsing;
 
 /// <summary>
 /// The rules of repeating tasks, as short texts: a pattern, then options after <c>;</c>.

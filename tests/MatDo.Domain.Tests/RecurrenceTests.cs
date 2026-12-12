@@ -1,6 +1,4 @@
-using MatDo.Services;
-
-namespace MatDo.Tests;
+namespace MatDo.Domain.Tests;
 
 public sealed class RecurrenceTests
 {
@@ -64,8 +62,8 @@ public sealed class RecurrenceTests
     [Fact]
     public void Describe()
     {
-        string De(string rule) => MatDo.Localization.Languages.In("de", () => Recurrence.Describe(rule));
-        string En(string rule) => MatDo.Localization.Languages.In("en", () => Recurrence.Describe(rule));
+        string De(string rule) => Languages.In("de", () => Recurrence.Describe(rule));
+        string En(string rule) => Languages.In("en", () => Recurrence.Describe(rule));
         Assert.Equal("Jeden Montag", De("w:1:1"));
         Assert.Equal("Every Monday", En("w:1:1"));
         Assert.Equal("Jeden Montag, Mittwoch und Freitag", De("w:1:1,3,5"));

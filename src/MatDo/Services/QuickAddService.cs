@@ -1,6 +1,5 @@
 using MatDo.Data;
 using MatDo.Localization;
-using MatDo.Services.Parsing;
 using Microsoft.EntityFrameworkCore;
 
 namespace MatDo.Services;
@@ -29,7 +28,7 @@ public sealed class QuickAddInput
 
     public TimeOnly? DueTime { get; init; }
 
-    /// <summary>A repeat chosen by hand (a rule, see <see cref="Services.Recurrence"/>): wins over the one of the text, starts on the date (today without one).</summary>
+    /// <summary>A repeat chosen by hand (a rule, see <see cref="MatDo.Domain.Parsing.Recurrence"/>): wins over the one of the text, starts on the date (today without one).</summary>
     public string? Recurrence { get; init; }
 
     /// <summary>The date was removed by hand: no date, whatever the text says.</summary>
@@ -190,11 +189,11 @@ public sealed class QuickAddService(AppDbContext db, ProjectService projects, Ta
             task.DueTime = parse.DueTime ?? input.DueTime;
         }
 
-        if (!input.NoDate && Services.Recurrence.Parse(input.Recurrence) is { } manual)
+        if (!input.NoDate && MatDo.Domain.Parsing.Recurrence.Parse(input.Recurrence) is { } manual)
         {
             task.Recurrence = manual.ToString();
             task.RecurrenceText = null;
-            task.DueDate = Services.Recurrence.FirstOnOrAfter(task.Recurrence, task.DueDate ?? Dates.Today(user.TimeZone));
+            task.DueDate = MatDo.Domain.Parsing.Recurrence.FirstOnOrAfter(task.Recurrence, task.DueDate ?? Dates.Today(user.TimeZone));
         }
 
         if (input.AssigneeId is { } assignee && project.TeamId is not null

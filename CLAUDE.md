@@ -14,7 +14,7 @@ copied from MatDesign itself: `http://localhost:8060/ui/matui.css`, `matui.js`, 
 
 ## Build / run / test
 
-- `dotnet build MatDo.slnx` (note `.slnx`), `dotnet test` (xunit: parser, recurrence, catalog ...; `tests/MatDo.Tests/Platform` starts the app with `WebApplicationFactory` and needs PostgreSQL in `MATDO_TEST_DB` (an admin connection string, a database per test class), skipped without it; CI has a postgres service).
+- `dotnet build MatDo.slnx` (note `.slnx`), `dotnet test` (xunit: `tests/MatDo.Domain.Tests` = parser, recurrence, records and the shared fixtures; `tests/MatDo.Tests` = catalog, services ...; `tests/MatDo.Tests/Platform` starts the app with `WebApplicationFactory` and needs PostgreSQL in `MATDO_TEST_DB` (an admin connection string, a database per test class), skipped without it; CI has a postgres service).
 - **Run / test the app: rebuild the container** – `./scripts/redeploy.ps1` (`-Clean` removes the volumes). Stack `docker-compose.local.yml`: web 6006, pgAdmin 6007, Postgres 6008.
   The local network has a fixed subnet (10.253.66.0/24): this PC runs out of Docker address pools.
 - Compose files: `docker-compose.yml` (main, `:latest`), `docker-compose.dev.yml` (dev, `:nightly`, pgAdmin), `docker-compose.local.yml` (build). **No `${}` placeholders, no environment
@@ -26,13 +26,23 @@ copied from MatDesign itself: `http://localhost:8060/ui/matui.css`, `matui.js`, 
 ## Map
 
 ```
+src/MatDo.Domain                THE domain, a package for the whole family (MatDesign docs/DOMAIN-PACKAGES.md): MatDo takes it as a project, MatDo Desktop and
+                                MatCloud's module "do" as the NuGet package MatDo.Domain (GitHub Packages, workflow domain.yml: a new <Version> in the csproj is
+                                published and tagged MatDo.Domain/v<version>; a change without one fails). Pure, trimmable (IsAotCompatible), no reflection.
+  Parsing/QuickAddParser.cs     THE parser (pure): candidates per kind, accepted left to right (longer first, one per kind, labels many); the rest is the title
+  Parsing/Recurrence.cs         rules d:n, wd, w:n[:dows 1,4], m:n[:day|L|1x1|Lx5], y:n, options ;c (from the check-off) ;u=date (end); NextDue() for checking off
+                                (null after the end: completed), FirstOnOrAfter() for a start date; the parser also reads "bis 31.12.", "ab Erledigung", "every!"
+  Parsing/KeywordKind.cs        the kinds of keywords (stored numbers)
+  Texts/Dates.cs, Text.cs       dates in words, the texts of the domain (EN/DE, the same as the catalog: DomainTextTests); Languages.Resolver = the request's
+                                language (Localization/Languages.cs, a module initializer); MatDo uses Dates through a global alias (MatDo.csproj)
+  Records/                      the records of the format (ThixDo docs/FORMAT.md: a folder list, MatCloud's general sync), RecordFormat (source-generated JSON),
+                                TaskRules (check-off, reopen, merge per field) – MatDo's own API keeps its bodies (Services/Apps/AppRecords.cs)
+  Fixtures/*.json               the shared cases (quickadd, recurrence): MatDo.Domain.Tests checks them (MATDO_WRITE_FIXTURES=1 writes them anew), MatDo for iOS
+                                passes them too (Swift package MatDoFixtures of Package.swift, taken by the commit of a tag MatDo.Domain/v*)
 src/MatDo
   Program.cs                    composition root (cookie auth with DB sessions, MatIdentity sign-in, the bearer scheme of the apps, platform contract, razor conventions, rate limits "webhook"/"signin"/"appsignin"/"apps", /health, APIs)
   Infrastructure.cs             HealthCheck (--healthcheck on /api/health), Database.MigrateWithRetry, SecurityHeaders (CSP: no inline script/style), MaintenanceService, EmptyStringBinderProvider
   Data/Entities.cs, AppDbContext.cs   PascalCase singular tables, Id BIGINT, audit columns, UpdateState soft delete (SaveChanges), Token (uuid) on UserSession and WebhookToken
-  Services/Parsing/QuickAddParser.cs  THE parser (pure): candidates per kind, accepted left to right (longer first, one per kind, labels many); the rest is the title
-  Services/Recurrence.cs        rules d:n, wd, w:n[:dows 1,4], m:n[:day|L|1x1|Lx5], y:n, options ;c (from the check-off) ;u=date (end); NextDue() for checking off
-                                (null after the end: completed), FirstOnOrAfter() for a start date; the parser also reads "bis 31.12.", "ab Erledigung", "every!"
   Services/AppMenus.cs          the menus of MatDo in a shell's bar (MatOS shows them in its status bar while MatDo's window is in front, like the menu bar of a Mac): MatDo,
                                 File (new-task clicks the quick-add button of the top bar, data-app-command), Go; _Layout writes them into <template data-app-menu>, matui.js
                                 gives them to the shell (MatUi 0.13.0 with MatUi.appMenu, MatDesign PR #7), MatPlatform's MatAppMenuTagHelper adds data-app-shell from MAT_FRAME_ANCESTORS
@@ -42,7 +52,7 @@ src/MatDo
   Services/ProjectCalendar.cs   the calendar of a project (pure): a month (its weeks from Monday) or a week, paging, the later dates of a repeating task (Occurrences)
   Localization/                 TextCatalog + CatalogLocalizer (L, Text.T), Languages (en/de, provider, cookie), ClientTexts (html attributes, Js.* block)
   Resources/Texts/*.json        the texts, EN and DE
-  Services/TeamService.cs, MenuService.cs (menus of the switcher), Dates.cs (German formatting, user time zone), Ui.cs, TaskTools.cs (toolbar of task lists), QuickAddEditor.cs (editors of a page)
+  Services/TeamService.cs, MenuService.cs (menus of the switcher), Ui.cs, TaskTools.cs (toolbar of task lists), QuickAddEditor.cs (editors of a page)
   Api/WebhookApi.cs             POST /api/v1/webhook/{token} (+ Bearer variant): JSON / form / text → task, 201 JSON with message
   Api/AppApi.cs                 /api/app/parse (live parse), repeat (presets, days of a month, a rule read back), tasks/{id}/complete|reopen|due|priority|delete|move|project, tasks/reorder (cookie + RequestVerificationToken header)
   Api/AppsApi.cs                THE API for apps /api/apps/v1 (ThixDo desktop + iOS; contract ThixDo docs/MATDO-API.md, notes docs/APP-API.md): device/start|poll,

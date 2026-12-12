@@ -15,6 +15,8 @@
 
   <ItemGroup>
     <Using Include="Xunit" />
+    <Using Include="MatDo.Domain.Parsing" />
+    <Using Include="MatDo.Domain.Texts.Dates" Alias="Dates" />
   </ItemGroup>
 
   <ItemGroup>

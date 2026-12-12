@@ -1,7 +1,6 @@
 using System.Globalization;
-using MatDo.Localization;
 
-namespace MatDo.Services;
+namespace MatDo.Domain.Texts;
 
 /// <summary>Dates as a person reads them, in the language of the interface (English or German), and "today" in the time zone of a person.</summary>
 public static class Dates

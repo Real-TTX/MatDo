@@ -1,0 +1,490 @@
+{
+  "about": "The rules of repeating tasks of MatDo (MatDo.Domain Recurrence): their next date on a check-off, their first date from a start, which rules are valid and how they read back and are described (German, English), the parts of a month a date can repeat on. Written by MatDo's tests (FixtureTests); every port must give the same answers.",
+  "nextDue": [
+    {
+      "rule": "d:1",
+      "due": "2026-10-19",
+      "today": "2026-10-19",
+      "expect": "2026-10-20"
+    },
+    {
+      "rule": "d:3",
+      "due": "2026-10-19",
+      "today": "2026-10-19",
+      "expect": "2026-10-22"
+    },
+    {
+      "rule": "d:1",
+      "due": "2026-10-10",
+      "today": "2026-10-19",
+      "expect": "2026-10-20"
+    },
+    {
+      "rule": "wd",
+      "due": "2026-10-23",
+      "today": "2026-10-23",
+      "expect": "2026-10-26"
+    },
+    {
+      "rule": "w:1",
+      "due": "2026-10-19",
+      "today": "2026-10-19",
+      "expect": "2026-10-26"
+    },
+    {
+      "rule": "w:2",
+      "due": "2026-10-19",
+      "today": "2026-10-19",
+      "expect": "2026-11-02"
+    },
+    {
+      "rule": "w:1:1,4",
+      "due": "2026-10-19",
+      "today": "2026-10-19",
+      "expect": "2026-10-22"
+    },
+    {
+      "rule": "w:1:1,4",
+      "due": "2026-10-22",
+      "today": "2026-10-22",
+      "expect": "2026-10-26"
+    },
+    {
+      "rule": "w:2:1,3,5",
+      "due": "2026-10-23",
+      "today": "2026-10-23",
+      "expect": "2026-11-02"
+    },
+    {
+      "rule": "m:1",
+      "due": "2026-01-31",
+      "today": "2026-01-31",
+      "expect": "2026-02-28"
+    },
+    {
+      "rule": "m:1:15",
+      "due": "2026-10-15",
+      "today": "2026-10-15",
+      "expect": "2026-11-15"
+    },
+    {
+      "rule": "m:1:L",
+      "due": "2026-01-31",
+      "today": "2026-01-31",
+      "expect": "2026-02-28"
+    },
+    {
+      "rule": "m:1:L",
+      "due": "2026-02-28",
+      "today": "2026-02-28",
+      "expect": "2026-03-31"
+    },
+    {
+      "rule": "m:1:1x1",
+      "due": "2026-10-05",
+      "today": "2026-10-05",
+      "expect": "2026-11-02"
+    },
+    {
+      "rule": "m:1:Lx5",
+      "due": "2026-10-30",
+      "today": "2026-10-30",
+      "expect": "2026-11-27"
+    },
+    {
+      "rule": "m:2:31",
+      "due": "2026-10-31",
+      "today": "2026-10-31",
+      "expect": "2026-12-31"
+    },
+    {
+      "rule": "y:1",
+      "due": "2024-02-29",
+      "today": "2024-02-29",
+      "expect": "2025-02-28"
+    },
+    {
+      "rule": "y:2",
+      "due": "2026-05-31",
+      "today": "2026-05-31",
+      "expect": "2028-05-31"
+    },
+    {
+      "rule": "m:3;c",
+      "due": "2026-01-10",
+      "today": "2026-01-20",
+      "expect": "2026-04-20"
+    },
+    {
+      "rule": "m:3",
+      "due": "2026-01-10",
+      "today": "2026-01-20",
+      "expect": "2026-04-10"
+    },
+    {
+      "rule": "w:1:1;u=2026-10-26",
+      "due": "2026-10-19",
+      "today": "2026-10-19",
+      "expect": "2026-10-26"
+    },
+    {
+      "rule": "w:1:1;u=2026-10-25",
+      "due": "2026-10-19",
+      "today": "2026-10-19",
+      "expect": null
+    },
+    {
+      "rule": "d:1",
+      "due": null,
+      "today": "2026-10-19",
+      "expect": "2026-10-20"
+    },
+    {
+      "rule": "d:2;c",
+      "due": null,
+      "today": "2026-10-19",
+      "expect": "2026-10-21"
+    },
+    {
+      "rule": "wd;c",
+      "due": "2026-10-16",
+      "today": "2026-10-24",
+      "expect": "2026-10-26"
+    },
+    {
+      "rule": "m:1:31",
+      "due": "2026-10-31",
+      "today": "2026-11-05",
+      "expect": "2026-11-30"
+    }
+  ],
+  "firstOnOrAfter": [
+    {
+      "rule": "d:1",
+      "start": "2026-10-19",
+      "expect": "2026-10-19"
+    },
+    {
+      "rule": "wd",
+      "start": "2026-10-24",
+      "expect": "2026-10-26"
+    },
+    {
+      "rule": "w:1:5",
+      "start": "2026-10-19",
+      "expect": "2026-10-23"
+    },
+    {
+      "rule": "w:1:1,4",
+      "start": "2026-10-20",
+      "expect": "2026-10-22"
+    },
+    {
+      "rule": "w:2:3",
+      "start": "2026-10-22",
+      "expect": "2026-10-28"
+    },
+    {
+      "rule": "m:1:15",
+      "start": "2026-10-19",
+      "expect": "2026-11-15"
+    },
+    {
+      "rule": "m:1:15",
+      "start": "2026-10-15",
+      "expect": "2026-10-15"
+    },
+    {
+      "rule": "m:1:L",
+      "start": "2026-02-03",
+      "expect": "2026-02-28"
+    },
+    {
+      "rule": "m:1:1x1",
+      "start": "2026-10-06",
+      "expect": "2026-11-02"
+    },
+    {
+      "rule": "m:1:Lx5",
+      "start": "2026-10-31",
+      "expect": "2026-11-27"
+    },
+    {
+      "rule": "m:1:31",
+      "start": "2026-11-01",
+      "expect": "2026-11-30"
+    },
+    {
+      "rule": "y:1",
+      "start": "2026-10-19",
+      "expect": "2026-10-19"
+    },
+    {
+      "rule": "m:1:L;u=2026-10-01",
+      "start": "2026-10-19",
+      "expect": "2026-10-31"
+    }
+  ],
+  "rules": [
+    {
+      "rule": "d:1",
+      "valid": true,
+      "text": "d:1",
+      "de": "Jeden Tag",
+      "en": "Every day"
+    },
+    {
+      "rule": "d:0",
+      "valid": false,
+      "text": null,
+      "de": null,
+      "en": null
+    },
+    {
+      "rule": "d:3",
+      "valid": true,
+      "text": "d:3",
+      "de": "Alle 3 Tage",
+      "en": "Every 3 days"
+    },
+    {
+      "rule": "wd",
+      "valid": true,
+      "text": "wd",
+      "de": "Jeden Werktag",
+      "en": "Every weekday"
+    },
+    {
+      "rule": "w:1",
+      "valid": true,
+      "text": "w:1",
+      "de": "Jede Woche",
+      "en": "Every week"
+    },
+    {
+      "rule": "w:2:1,3,5",
+      "valid": true,
+      "text": "w:2:1,3,5",
+      "de": "Alle 2 Wochen am Montag, Mittwoch und Freitag",
+      "en": "Every 2 weeks on Monday, Wednesday and Friday"
+    },
+    {
+      "rule": "w:1:0",
+      "valid": false,
+      "text": null,
+      "de": null,
+      "en": null
+    },
+    {
+      "rule": "w:1:8",
+      "valid": false,
+      "text": null,
+      "de": null,
+      "en": null
+    },
+    {
+      "rule": "m:1",
+      "valid": true,
+      "text": "m:1",
+      "de": "Jeden Monat",
+      "en": "Every month"
+    },
+    {
+      "rule": "m:1:15",
+      "valid": true,
+      "text": "m:1:15",
+      "de": "Jeden Monat am 15.",
+      "en": "Every month on the 15."
+    },
+    {
+      "rule": "m:1:32",
+      "valid": false,
+      "text": null,
+      "de": null,
+      "en": null
+    },
+    {
+      "rule": "m:1:L",
+      "valid": true,
+      "text": "m:1:L",
+      "de": "Jeden Monat am letzten Tag",
+      "en": "Every month on the last day"
+    },
+    {
+      "rule": "m:1:1x1",
+      "valid": true,
+      "text": "m:1:1x1",
+      "de": "Jeden ersten Montag im Monat",
+      "en": "Every first Monday of the month"
+    },
+    {
+      "rule": "m:1:Lx5",
+      "valid": true,
+      "text": "m:1:Lx5",
+      "de": "Jeden letzten Freitag im Monat",
+      "en": "Every last Friday of the month"
+    },
+    {
+      "rule": "m:1:5x1",
+      "valid": false,
+      "text": null,
+      "de": null,
+      "en": null
+    },
+    {
+      "rule": "m:1:L;c",
+      "valid": true,
+      "text": "m:1:L;c",
+      "de": "Jeden Monat am letzten Tag ab Erledigung",
+      "en": "Every month on the last day after completion"
+    },
+    {
+      "rule": "m:1:Lx5;u=2027-01-31",
+      "valid": true,
+      "text": "m:1:Lx5;u=2027-01-31",
+      "de": "Jeden letzten Freitag im Monat bis 31. Jan. 2027",
+      "en": "Every last Friday of the month until 31 Jan 2027"
+    },
+    {
+      "rule": "m:3;c;u=2026-12-31",
+      "valid": true,
+      "text": "m:3;c;u=2026-12-31",
+      "de": "Alle 3 Monate ab Erledigung bis 31. Dez. 2026",
+      "en": "Every 3 months after completion until 31 Dec 2026"
+    },
+    {
+      "rule": "d:1;z",
+      "valid": false,
+      "text": null,
+      "de": null,
+      "en": null
+    },
+    {
+      "rule": "y:1",
+      "valid": true,
+      "text": "y:1",
+      "de": "Jedes Jahr",
+      "en": "Every year"
+    },
+    {
+      "rule": "y:1;c",
+      "valid": true,
+      "text": "y:1;c",
+      "de": "Jedes Jahr ab Erledigung",
+      "en": "Every year after completion"
+    },
+    {
+      "rule": "x:1",
+      "valid": false,
+      "text": null,
+      "de": null,
+      "en": null
+    },
+    {
+      "rule": "",
+      "valid": false,
+      "text": null,
+      "de": null,
+      "en": null
+    },
+    {
+      "rule": "w:1:1,4",
+      "valid": true,
+      "text": "w:1:1,4",
+      "de": "Jeden Montag und Donnerstag",
+      "en": "Every Monday and Thursday"
+    },
+    {
+      "rule": "m:12:L;c;u=2030-01-01",
+      "valid": true,
+      "text": "m:12:L;c;u=2030-01-01",
+      "de": "Alle 12 Monate am letzten Tag ab Erledigung bis 1. Jan. 2030",
+      "en": "Every 12 months on the last day after completion until 1 Jan 2030"
+    },
+    {
+      "rule": "w:1:1",
+      "valid": true,
+      "text": "w:1:1",
+      "de": "Jeden Montag",
+      "en": "Every Monday"
+    },
+    {
+      "rule": "m:2:4x3",
+      "valid": true,
+      "text": "m:2:4x3",
+      "de": "Alle 2 Monate am vierten Mittwoch",
+      "en": "Every 2 months on the fourth Wednesday"
+    }
+  ],
+  "monthParts": [
+    {
+      "due": "2026-11-27",
+      "parts": [
+        "27",
+        "4x5",
+        "Lx5",
+        "L"
+      ],
+      "de": [
+        "Jeden Monat am 27.",
+        "Jeden vierten Freitag im Monat",
+        "Jeden letzten Freitag im Monat",
+        "Jeden Monat am letzten Tag"
+      ]
+    },
+    {
+      "due": "2026-11-03",
+      "parts": [
+        "3",
+        "1x2",
+        "L"
+      ],
+      "de": [
+        "Jeden Monat am 3.",
+        "Jeden ersten Dienstag im Monat",
+        "Jeden Monat am letzten Tag"
+      ]
+    },
+    {
+      "due": "2026-10-31",
+      "parts": [
+        "31",
+        "Lx6",
+        "L"
+      ],
+      "de": [
+        "Jeden Monat am 31.",
+        "Jeden letzten Samstag im Monat",
+        "Jeden Monat am letzten Tag"
+      ]
+    },
+    {
+      "due": "2026-02-28",
+      "parts": [
+        "28",
+        "4x6",
+        "Lx6",
+        "L"
+      ],
+      "de": [
+        "Jeden Monat am 28.",
+        "Jeden vierten Samstag im Monat",
+        "Jeden letzten Samstag im Monat",
+        "Jeden Monat am letzten Tag"
+      ]
+    },
+    {
+      "due": "2026-10-19",
+      "parts": [
+        "19",
+        "3x1",
+        "L"
+      ],
+      "de": [
+        "Jeden Monat am 19.",
+        "Jeden dritten Montag im Monat",
+        "Jeden Monat am letzten Tag"
+      ]
+    }
+  ]
+}

@@ -1,8 +1,10 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/MatDo/MatDo.csproj" />
+    <Project Path="src/MatDo.Domain/MatDo.Domain.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/MatDo.Domain.Tests/MatDo.Domain.Tests.csproj" />
     <Project Path="tests/MatDo.Tests/MatDo.Tests.csproj" />
   </Folder>
 </Solution>

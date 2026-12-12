@@ -79,3 +79,10 @@ public sealed class AccountLanguageProvider : RequestCultureProvider
             : null);
     }
 }
+
+/// <summary>The texts of the domain package (repetitions, dates in words) speak the language of the request, as MatDo's own texts do.</summary>
+internal static class DomainLanguage
+{
+    [System.Runtime.CompilerServices.ModuleInitializer]
+    internal static void Follow() => MatDo.Domain.Texts.Languages.Resolver = () => Languages.Current;
+}

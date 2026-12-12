@@ -3,7 +3,6 @@ using System.Globalization;
 using MatDo.Controls;
 using MatDo.Data;
 using MatDo.Services;
-using MatDo.Services.Parsing;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -141,7 +140,7 @@ public sealed class EditModel(AppDbContext db, ProjectService projects, TaskServ
             }
         }
 
-        rule = Services.Recurrence.Parse(rule)?.ToString();
+        rule = MatDo.Domain.Parsing.Recurrence.Parse(rule)?.ToString();
 
         if (rule is not null && due is null)
         {
@@ -151,7 +150,7 @@ public sealed class EditModel(AppDbContext db, ProjectService projects, TaskServ
         // a repeat chosen in the panel starts on its first day on or after the date ("every Mon and Thu" from a Saturday: Monday)
         if (rule is not null && rule != Item.Recurrence && string.IsNullOrWhiteSpace(DueText))
         {
-            due = Services.Recurrence.FirstOnOrAfter(rule, due!.Value);
+            due = MatDo.Domain.Parsing.Recurrence.FirstOnOrAfter(rule, due!.Value);
         }
 
         if (!ModelState.IsValid)

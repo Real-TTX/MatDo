@@ -1,7 +1,4 @@
-using MatDo.Data;
-using MatDo.Services.Parsing;
-
-namespace MatDo.Tests;
+namespace MatDo.Domain.Tests;
 
 public sealed class QuickAddParserTests
 {

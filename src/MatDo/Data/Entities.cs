@@ -36,17 +36,6 @@ public enum TeamRole
     Member = 2,
 }
 
-/// <summary>What a keyword of the quick add introduces ("Projekt EIMER", "Label Einkauf", "Priorität 1" ...).</summary>
-public enum KeywordKind
-{
-    Project = 1,
-    Label = 2,
-    Priority = 3,
-    Description = 4,
-    Deadline = 5,
-    Section = 6,
-}
-
 /// <summary>Where a task came from.</summary>
 public enum TaskSource
 {
@@ -282,7 +271,7 @@ public sealed class TaskItem : SoftEntity
 
     public TimeOnly? DueTime { get; set; }
 
-    /// <summary>The rule of a repeating task (<see cref="Services.Recurrence"/>), and the words it was given in.</summary>
+    /// <summary>The rule of a repeating task (<see cref="MatDo.Domain.Parsing.Recurrence"/>), and the words it was given in.</summary>
     public string? Recurrence { get; set; }
 
     public string? RecurrenceText { get; set; }

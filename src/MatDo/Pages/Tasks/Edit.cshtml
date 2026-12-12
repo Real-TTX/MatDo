@@ -13,7 +13,7 @@
     crumbs.Add((t.Content, null));
     ViewData["Crumbs"] = crumbs;
     var due = Dates.ParseIso(Model.DueDate);
-    var repeatName = Model.Recurrence.Length > 0 ? MatDo.Services.Recurrence.Describe(Model.Recurrence) : string.Empty;
+    var repeatName = Model.Recurrence.Length > 0 ? MatDo.Domain.Parsing.Recurrence.Describe(Model.Recurrence) : string.Empty;
     var dueText = string.Join(" · ", new[] { due is { } dd ? Dates.Relative(dd, Dates.ParseTime(Model.DueTime), Model.Today) : string.Empty, repeatName }.Where(x => x.Length > 0));
     var deadlineText = Dates.ParseIso(Model.Deadline) is { } dl ? Dates.Relative(dl, Model.Today) : string.Empty;
 }

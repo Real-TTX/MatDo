@@ -1,8 +1,7 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
-using MatDo.Data;
 
-namespace MatDo.Services.Parsing;
+namespace MatDo.Domain.Parsing;
 
 /// <summary>What the parser finds in a text: the kind and where it stands (for the highlight in the editor).</summary>
 public enum TokenKind
@@ -195,12 +194,12 @@ public static partial class QuickAddParser
         }
 
         // a repeat: with its end date and "after completion"; a date that was given too is where it starts (the first day of the rule on or after it)
-        if (accepted.FirstOrDefault(a => a.Slots.Contains(Slot.Recurrence)) is { } rec && Services.Recurrence.Parse(rec.Rule) is { } rule)
+        if (accepted.FirstOrDefault(a => a.Slots.Contains(Slot.Recurrence)) is { } rec && Recurrence.Parse(rec.Rule) is { } rule)
         {
             rule = rule with { FromDone = rule.FromDone || fromDone, Until = until };
             result.Recurrence = rule.ToString();
             result.RecurrenceText = string.Join(' ', ruleWords);
-            result.DueDate = result.DueDate is { } start ? Services.Recurrence.FirstOnOrAfter(result.Recurrence, start) : rec.Date;
+            result.DueDate = result.DueDate is { } start ? Recurrence.FirstOnOrAfter(result.Recurrence, start) : rec.Date;
         }
 
         // a time without a day: today, or tomorrow when the time has passed already
@@ -211,7 +210,7 @@ public static partial class QuickAddParser
 
         if (result.Recurrence is not null && result.DueDate is { } first && result.DueTime is { } at && first == ctx.Today && at <= ctx.Now)
         {
-            result.DueDate = Services.Recurrence.Next(result.Recurrence, first, ctx.Today);
+            result.DueDate = Recurrence.Next(result.Recurrence, first, ctx.Today);
         }
 
         result.Title = Title(text, accepted);
@@ -616,7 +615,7 @@ public static partial class QuickAddParser
         foreach (Match m in RecurrenceRegex.Matches(text))
         {
             var rule = RuleOf(m);
-            if (rule is null || !Services.Recurrence.IsValid(rule))
+            if (rule is null || !Recurrence.IsValid(rule))
             {
                 continue;
             }
@@ -626,7 +625,7 @@ public static partial class QuickAddParser
                 rule += ";c";
             }
 
-            var c = new Candidate { Kind = TokenKind.Recurrence, Start = m.Index, Length = m.Length, Rule = rule, Date = Services.Recurrence.FirstOnOrAfter(rule, ctx.Today), Name = m.Value };
+            var c = new Candidate { Kind = TokenKind.Recurrence, Start = m.Index, Length = m.Length, Rule = rule, Date = Recurrence.FirstOnOrAfter(rule, ctx.Today), Name = m.Value };
             c.Slots.Add(Slot.Recurrence);
             list.Add(c);
         }

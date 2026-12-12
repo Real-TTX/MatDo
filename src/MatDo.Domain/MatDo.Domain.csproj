@@ -1,0 +1,43 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    MatDo.Domain: the domain of MatDo, once for every app of the family – the quick add parser, the rules of repeating tasks, the dates and texts of
+    the domain, the records of the format (a folder list, the items of MatCloud's general sync, the bodies of the app API) and the rules of tasks
+    (check-off, reopen, the merge per field). MatDo's server takes it as a project, MatDo Desktop (Real-TTX/MatDoDesktop) and MatCloud's module "do"
+    as the NuGet package MatDo.Domain from GitHub Packages (MatDesign docs/DOMAIN-PACKAGES.md). Pure: no files, no clock, no database, no reflection
+    (trimmable, IsAotCompatible). The fixtures (Fixtures/*.json) are the cases every port must pass: the tests here and MatDo for iOS (Swift).
+
+    The version is set here by hand (SemVer): CI (.github/workflows/domain.yml) publishes a version that is not published yet and tags it
+    MatDo.Domain/v<version>; a change of this folder without a new version fails the run.
+  -->
+  <PropertyGroup>
+    <RootNamespace>MatDo.Domain</RootNamespace>
+    <AssemblyName>MatDo.Domain</AssemblyName>
+
+    <Version>1.0.0</Version>
+    <AssemblyVersion>1.0.0.0</AssemblyVersion>
+    <FileVersion>1.0.0.0</FileVersion>
+    <InformationalVersion>$(Version)</InformationalVersion>
+
+    <IsPackable>true</IsPackable>
+    <PackageId>MatDo.Domain</PackageId>
+    <Description>The domain of MatDo: quick add parser, repetitions, records of the format and the rules of tasks.</Description>
+    <RepositoryUrl>https://github.com/Real-TTX/MatDo</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageProjectUrl>https://github.com/Real-TTX/MatDo/tree/main/src/MatDo.Domain</PackageProjectUrl>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+
+    <IsAotCompatible>true</IsAotCompatible>
+    <IsTrimmable>true</IsTrimmable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="\" />
+    <None Include="Fixtures\*.json" Pack="true" PackagePath="fixtures\" />
+  </ItemGroup>
+
+</Project>
