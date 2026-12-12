@@ -55,13 +55,14 @@ public sealed class ListImportTests
                 new R.TaskItem { Id = "t6", ProjectId = "inbox", Content = "Erledigt ohne Haken", IsCompleted = true, CompletedAt = At.AddHours(1), CreatedAt = At, UpdatedAt = At },
                 new R.TaskItem { Id = "t7", ProjectId = "inbox", ParentId = "t8", Content = "Kreis A", CreatedAt = At, UpdatedAt = At },
                 new R.TaskItem { Id = "t8", ProjectId = "inbox", ParentId = "t7", Content = "Kreis B", CreatedAt = At, UpdatedAt = At },
+                new R.TaskItem { Id = "6f0c2b1e-0000-4000-8000-0000000000aa", ProjectId = "inbox", Content = "Mit UUID", CreatedAt = At, UpdatedAt = At },
             ],
             Settings: new R.ListSettings { Keywords = new(StringComparer.OrdinalIgnoreCase) { ["project"] = ["Projekt", "Liste"], ["label"] = ["Tag"], ["unknown"] = ["x"] } },
             Unreadable: 2);
 
         var counts = await host.WithAsync(s => s.GetRequiredService<ListImportService>().ImportAsync(anna, "cloud", list));
         Assert.NotNull(counts);
-        Assert.Equal((2, 3, 2, 8, 1, 1, 3), (counts.Projects, counts.Sections, counts.Labels, counts.Tasks, counts.Comments, counts.Completions, counts.Keywords));
+        Assert.Equal((2, 3, 2, 9, 1, 1, 3), (counts.Projects, counts.Sections, counts.Labels, counts.Tasks, counts.Comments, counts.Completions, counts.Keywords));
         Assert.Equal((2, 1, 1, 1, 1, 1, 1), (counts.Unreadable, counts.UnknownFields, counts.NewerFormat, counts.TruncatedComments, counts.InvalidRules, counts.MergedLabels, counts.MadeCompletions));
 
         // a second time: nothing
@@ -97,12 +98,17 @@ public sealed class ListImportTests
 
             var t5 = await db.Tasks.SingleAsync(t => t.Id == Id(LegacyKind.Task, "t5"));
             Assert.Equal(("w:1:6", TaskSource.Mobile), (t5.Recurrence, t5.Source));
+            Assert.Null(t5.ClientId); // "t5" is no uuid
             var done5 = await db.TaskCompletions.SingleAsync(c => c.TaskId == t5.Id);
             Assert.Equal((7L, new DateOnly(2026, 12, 13)), (done5.UserId!.Value, done5.NextDue!.Value));
 
             var t6 = await db.Tasks.SingleAsync(t => t.Id == Id(LegacyKind.Task, "t6"));
             Assert.True(t6.IsCompleted);
             Assert.Equal(At.AddHours(1).UtcDateTime, (await db.TaskCompletions.SingleAsync(c => c.TaskId == t6.Id)).CompletedAt);
+
+            // a task whose old key is a uuid keeps it as its clientId (a replayed create of the same task finds it)
+            var uuid = await db.Tasks.SingleAsync(t => t.Id == Id(LegacyKind.Task, "6f0c2b1e-0000-4000-8000-0000000000aa"));
+            Assert.Equal(Guid.Parse("6f0c2b1e-0000-4000-8000-0000000000aa"), uuid.ClientId);
 
             // a circle of parents gives no parent at all
             Assert.Null((await db.Tasks.SingleAsync(t => t.Id == Id(LegacyKind.Task, "t7"))).ParentId);
@@ -114,6 +120,6 @@ public sealed class ListImportTests
 
         // the housekeeping forgets the old keys after 90 days
         Assert.Equal(0, await host.WithAsync(s => s.GetRequiredService<ListImportService>().ForgetAsync(DateTime.UtcNow.AddDays(89))));
-        Assert.True(await host.WithAsync(s => s.GetRequiredService<ListImportService>().ForgetAsync(DateTime.UtcNow.AddDays(91))) >= 15);
+        Assert.True(await host.WithAsync(s => s.GetRequiredService<ListImportService>().ForgetAsync(DateTime.UtcNow.AddDays(91))) >= 16);
     }
 }

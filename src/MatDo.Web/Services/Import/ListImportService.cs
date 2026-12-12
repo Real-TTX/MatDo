@@ -227,6 +227,9 @@ public sealed class ListImportService(MatDoDb db, PeopleService people)
                 },
                 CreateDate = record.CreatedAt == default ? record.UpdatedAt.UtcDateTime : record.CreatedAt.UtcDateTime,
                 CreateUserId = me,
+
+                // the old key (a uuid) is the task's clientId: a device that replays the create of a task the old store had already gets this one back
+                ClientId = Guid.TryParse(record.Id, out var clientId) ? clientId : null,
             };
             foreach (var key in record.Labels.Distinct(StringComparer.Ordinal))
             {
