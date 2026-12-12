@@ -185,6 +185,76 @@ public sealed class TaskPageTests(MatDoFactory site) : IClassFixture<MatDoFactor
         Assert.DoesNotContain("id=\"h-done-", await (await browser.GetAsync("/Tasks/Completed?sort=name")).Content.ReadAsStringAsync());
     }
 
+    [DbFact]
+    public async Task A_page_that_was_open_while_a_device_changed_the_task_merges_per_field()
+    {
+        var (_, browser) = await kit.PersonAsync("tp-anna6@example.com", "Anna");
+        var api = kit.Client(await kit.TokenAsync(browser, "thixdo", "ANNA-PC"));
+        var created = await AppKit.ReadAsync(await api.PostJsonAsync(AppKit.Prefix + "tasks", new { content = "Bericht schreiben", description = "Entwurf" }));
+        var id = long.Parse((string)created["id"]!);
+
+        // the page is open; meanwhile the PC changes the description
+        var html = await (await browser.GetAsync($"/Tasks/Edit?id={id}")).Content.ReadAsStringAsync();
+        var form = PageForm.Read(html, "id=\"task-form\"");
+        Assert.True((await api.PatchJsonAsync(AppKit.Prefix + $"tasks/{id}", new { description = "vom PC" })).IsSuccessStatusCode);
+
+        // the page changes the title and the priority: both changes are in, and the message says so
+        form["Name"] = "Bericht fertig schreiben";
+        form["Priority"] = "1";
+        form["__RequestVerificationToken"] = Browser.Antiforgery(html);
+        var saved = await browser.PostAsync($"/Tasks/Edit?id={id}", form);
+        Assert.Equal(HttpStatusCode.Redirect, saved.StatusCode);
+        var task = (await TasksAsync(id))[id];
+        Assert.Equal(("Bericht fertig schreiben", 1, "vom PC"), (task.Content, task.Priority, task.Description));
+        Assert.Contains("both changes are in", await (await browser.GetAsync(Browser.PathOf(saved.Headers.Location!))).Content.ReadAsStringAsync());
+
+        // a field both changed: the page's change wins; the device's other change stays
+        html = await (await browser.GetAsync($"/Tasks/Edit?id={id}")).Content.ReadAsStringAsync();
+        form = PageForm.Read(html, "id=\"task-form\"");
+        Assert.True((await api.PatchJsonAsync(AppKit.Prefix + $"tasks/{id}", new { priority = 2, dueDate = "2027-01-04" })).IsSuccessStatusCode);
+        form["Priority"] = "3";
+        form["__RequestVerificationToken"] = Browser.Antiforgery(html);
+        await browser.PostAsync($"/Tasks/Edit?id={id}", form);
+        task = (await TasksAsync(id))[id];
+        Assert.Equal((3, new DateOnly(2027, 1, 4)), (task.Priority, task.DueDate!.Value));
+
+        // nobody changed it meanwhile: a plain save, what the page posts is what is stored
+        html = await (await browser.GetAsync($"/Tasks/Edit?id={id}")).Content.ReadAsStringAsync();
+        form = PageForm.Read(html, "id=\"task-form\"");
+        form["Description"] = string.Empty;
+        form["__RequestVerificationToken"] = Browser.Antiforgery(html);
+        saved = await browser.PostAsync($"/Tasks/Edit?id={id}", form);
+        Assert.Null((await TasksAsync(id))[id].Description);
+        Assert.DoesNotContain("both changes are in", await (await browser.GetAsync(Browser.PathOf(saved.Headers.Location!))).Content.ReadAsStringAsync());
+    }
+
+    [DbFact]
+    public async Task The_pages_of_a_project_and_a_label_merge_per_field_too()
+    {
+        var (_, browser) = await kit.PersonAsync("tp-anna7@example.com", "Anna");
+        var api = kit.Client(await kit.TokenAsync(browser, "thixdo", "ANNA-PC"));
+        var project = (string)(await AppKit.ReadAsync(await api.PostJsonAsync(AppKit.Prefix + "projects", new { name = "Garten" })))["id"]!;
+        var label = (string)(await AppKit.ReadAsync(await api.PostJsonAsync(AppKit.Prefix + "labels", new { name = "draussen" })))["id"]!;
+
+        var html = await (await browser.GetAsync($"/Projects/Edit?id={project}")).Content.ReadAsStringAsync();
+        var form = PageForm.Read(html, "name=\"Shown\"");
+        Assert.True((await api.PatchJsonAsync(AppKit.Prefix + $"projects/{project}", new { name = "Garten 2027", view = "board" })).IsSuccessStatusCode);
+        form["IsFavorite"] = "true";
+        form["__RequestVerificationToken"] = Browser.Antiforgery(html);
+        Assert.Equal(HttpStatusCode.Redirect, (await browser.PostAsync($"/Projects/Edit?id={project}", form)).StatusCode);
+        var p = await kit.WithAsync(s => s.GetRequiredService<MatDoDb>().Projects.AsNoTracking().SingleAsync(x => x.Id == long.Parse(project)));
+        Assert.Equal(("Garten 2027", "board", true), (p.Name, p.View, p.IsFavorite));
+
+        html = await (await browser.GetAsync($"/Labels/Edit?id={label}")).Content.ReadAsStringAsync();
+        form = PageForm.Read(html, "name=\"Shown\"");
+        Assert.True((await api.PatchJsonAsync(AppKit.Prefix + $"labels/{label}", new { name = "garten" })).IsSuccessStatusCode);
+        form["Color"] = "#299438";
+        form["__RequestVerificationToken"] = Browser.Antiforgery(html);
+        Assert.Equal(HttpStatusCode.Redirect, (await browser.PostAsync($"/Labels/Edit?id={label}", form)).StatusCode);
+        var l = await kit.WithAsync(s => s.GetRequiredService<MatDoDb>().Labels.AsNoTracking().SingleAsync(x => x.Id == long.Parse(label)));
+        Assert.Equal(("garten", "#299438"), (l.Name, l.Color));
+    }
+
     private Task<Dictionary<long, TaskItem>> TasksAsync(params long[] ids)
         => kit.WithAsync(s => s.GetRequiredService<MatDoDb>().Tasks.AsNoTracking().Where(t => ids.Contains(t.Id)).ToDictionaryAsync(t => t.Id));
 }
