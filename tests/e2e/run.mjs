@@ -43,6 +43,13 @@ try {
     await page.waitForSelector(`text=${title}`, { timeout: 10000 });
     check(await page.locator(`text=${title}`).count() > 0, 'the quick add dialog added a task for today');
 
+    // the shortcut of the app icon (/Today?quick=1, pwa.js) opens the quick add
+    await page.waitForLoadState('networkidle').catch(() => {});
+    await page.goto(base + '/Today?quick=1').catch(() => page.goto(base + '/Today?quick=1'));
+    check(await page.waitForSelector('#md-quick[open]', { timeout: 5000 }).then(() => true).catch(() => false), 'the shortcut of the app icon opens the quick add');
+    await page.keyboard.press('Escape');
+    await page.goto(base + '/Today');
+
     // checking it off goes through the browser API
     const row = page.locator('[data-task]', { hasText: title }).first();
     const done = page.waitForResponse(r => /\/api\/app\/tasks\/\d+\/complete$/.test(r.url()));

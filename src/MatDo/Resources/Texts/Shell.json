@@ -10,10 +10,6 @@
   "Shell.SignOut": { "en": "Sign out", "de": "Abmelden" },
   "Shell.Area.Tasks": { "en": "Tasks", "de": "Aufgaben" },
 
-  "Menu.ManageProjects": { "en": "Manage projects", "de": "Projekte verwalten" },
-  "Menu.ManageTeam": { "en": "Manage the team {0}", "de": "Team {0} verwalten" },
-  "Menu.Collaboration": { "en": "Collaboration", "de": "Zusammenarbeit" },
-  "Menu.OverdueCount": { "en": "{0} overdue", "de": "{0} überfällig" },
 
   "Settings.Profile": { "en": "Profile", "de": "Profil" },
   "Settings.Email.Hint": { "en": "The address you sign in with; an administrator can change it.", "de": "Die Adresse zum Anmelden; ein Administrator kann sie ändern." },

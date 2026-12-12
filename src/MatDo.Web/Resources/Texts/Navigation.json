@@ -1,5 +1,9 @@
 {
   "Menu.Favorites": { "en": "Favourites", "de": "Favoriten" },
   "Menu.MyProjects": { "en": "My projects", "de": "Meine Projekte" },
-  "Settings.Title": { "en": "Settings", "de": "Einstellungen" }
+  "Settings.Title": { "en": "Settings", "de": "Einstellungen" },
+  "Menu.Collaboration": { "en": "Collaboration", "de": "Zusammenarbeit" },
+  "Menu.ManageProjects": { "en": "Manage projects", "de": "Projekte verwalten" },
+  "Menu.ManageTeam": { "en": "Manage the team {0}", "de": "Team {0} verwalten" },
+  "Menu.OverdueCount": { "en": "{0} overdue", "de": "{0} überfällig" }
 }

@@ -1,0 +1,27 @@
+@*
+    The entries of MatDo's own settings for a host's settings menu (the keywords of the quick add, webhooks, notifications, keys); the host adds its own
+    (profile, password, data, devices). Every address from Url.Page.
+*@
+@{
+    var path = (Context.Request.PathBase + Context.Request.Path).Value ?? "/";
+    bool Under(string page)
+    {
+        var prefix = Url.Page(page) ?? "/";
+        return path.Equals(prefix, StringComparison.OrdinalIgnoreCase) || path.StartsWith(prefix + "/", StringComparison.OrdinalIgnoreCase);
+    }
+
+    string Cls(bool active) => "mat-nav__item" + (active ? " is-active" : string.Empty);
+    string Cur(bool active) => active ? "page" : null!;
+    var items = new (string Page, string Icon, string Text)[]
+    {
+        ("/Account/Keywords/Index", "type", L["Keywords.Title"].Value),
+        ("/Account/Webhooks/Index", "webhook", L["Webhooks.Title"].Value),
+        ("/Account/Notifications", "bell", L["Notifications.Title"].Value),
+        ("/Account/Hotkeys", "keyboard", L["Hotkeys.Title"].Value),
+    };
+}
+@foreach (var (page, icon, text) in items)
+{
+    var active = Under(page);
+    <li><a class="@Cls(active)" href="@Url.Page(page)" aria-current="@Cur(active)">@Ui.Icon(icon)<span>@text</span></a></li>
+}

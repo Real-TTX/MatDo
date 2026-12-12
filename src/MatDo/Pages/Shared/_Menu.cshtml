@@ -20,77 +20,7 @@
     string Badge(int n) => n > 99 ? "99+" : n.ToString(System.Globalization.CultureInfo.InvariantCulture);
 }
 <nav class="mat-nav__scroll" aria-label="@L["Shell.Area.Tasks"]" data-nav-panel="tasks" hidden="@(Model.Area != "tasks")">
-    <ul class="mat-nav__list">
-        <li>
-            <a class="mat-nav__item mat-nav__item--primary" href="/Today?qa=qa-today#qa-today" data-quick-open aria-haspopup="dialog">@Ui.Icon("plus")<span>@L["QuickAdd.Add"]</span></a>
-        </li>
-
-        <li>
-            @{ var inbox = project == m.InboxId || nav == "inbox"; }
-            <a class="@Cls(inbox)" href="/Inbox" aria-current="@Cur(inbox)" data-drop-project="@m.InboxId">@Ui.Icon("inbox")<span>@L["Project.Inbox"]</span>@if (m.Inbox > 0) { <span class="mat-nav__badge mat-nav__badge--plain">@Badge(m.Inbox)</span> }</a>
-        </li>
-        <li>
-            @{ var today = nav == "today"; }
-            <a class="@Cls(today)" href="/Today" aria-current="@Cur(today)" data-due-count="@m.Today" data-drop-today>@Ui.Icon("calendar-today")<span>@L["Today.Title"]</span>@if (m.Today > 0) { <span class="mat-nav__badge @(m.Overdue > 0 ? "" : "mat-nav__badge--plain")">@Badge(m.Today)@if (m.Overdue > 0) { <span class="mat-sr-only"> @L["Menu.OverdueCount", m.Overdue]</span> }</span> }</a>
-        </li>
-        <li>
-            @{ var upcoming = nav == "upcoming"; }
-            <a class="@Cls(upcoming)" href="/Upcoming" aria-current="@Cur(upcoming)">@Ui.Icon("calendar-days")<span>@L["Upcoming.Title"]</span>@if (m.Upcoming > 0) { <span class="mat-nav__badge mat-nav__badge--plain">@Badge(m.Upcoming)</span> }</a>
-        </li>
-        <li>
-            @{ var filter = nav == "filter"; }
-            <a class="@Cls(filter)" href="/Tasks" aria-current="@Cur(filter)">@Ui.Icon("sliders")<span>@L["Filter.Title"]</span></a>
-        </li>
-        <li>
-            @{ var labels = Under("/Labels"); }
-            <a class="@Cls(labels)" href="/Labels" aria-current="@Cur(labels)">@Ui.Icon("tag")<span>@L["Labels.Title"]</span></a>
-        </li>
-        <li>
-            @{ var done = nav == "done"; }
-            <a class="@Cls(done)" href="/Tasks/Completed" aria-current="@Cur(done)">@Ui.Icon("circle-check")<span>@L["Completed.Title"]</span></a>
-        </li>
-
-        @if (m.Favorites.Count > 0)
-        {
-            <li class="mat-nav__group" role="presentation">@L["Menu.Favorites"]</li>
-            @foreach (var p in m.Favorites)
-            {
-                <li><a class="@Cls(project == p.Id)" href="/Projects/View?id=@p.Id" aria-current="@Cur(project == p.Id)" data-drop-project="@p.Id">@Ui.Icon("hash", null, p.Color)<span>@p.Name</span>@if (p.Open > 0) { <span class="mat-nav__badge mat-nav__badge--plain">@Badge(p.Open)</span> }</a></li>
-            }
-        }
-
-        <li class="mat-nav__group mat-nav__group--action" role="presentation">
-            <span class="mat-nav__group-title">@L["Menu.MyProjects"]</span>
-            <a class="mat-nav__group-action @(Under("/Projects") && project is null ? "is-active" : "")" href="/Projects" aria-label="@L["Menu.ManageProjects"]" title="@L["Menu.ManageProjects"]">@Ui.Icon("settings")</a>
-        </li>
-        @foreach (var p in m.Personal)
-        {
-            <li><a class="@Cls(project == p.Id)" href="/Projects/View?id=@p.Id" aria-current="@Cur(project == p.Id)" data-drop-project="@p.Id">@Ui.Icon("hash", null, p.Color)<span>@p.Name</span>@if (p.Open > 0) { <span class="mat-nav__badge mat-nav__badge--plain">@Badge(p.Open)</span> }</a></li>
-        }
-        @if (m.Personal.Count == 0)
-        {
-            <li><a class="mat-nav__item md-muted" href="/Projects/Edit">@Ui.Icon("folder-plus")<span>@L["Projects.Create"]</span></a></li>
-        }
-
-        @foreach (var team in m.Teams)
-        {
-            <li class="mat-nav__group mat-nav__group--action" role="presentation">
-                <span class="mat-nav__group-title">@team.TeamName</span>
-                <a class="mat-nav__group-action" href="/Teams/Members?id=@team.TeamId" aria-label="@L["Menu.ManageTeam", team.TeamName]" title="@L["Menu.ManageTeam", team.TeamName]">@Ui.Icon("users")</a>
-            </li>
-            @foreach (var p in team.Projects)
-            {
-                <li><a class="@Cls(project == p.Id)" href="/Projects/View?id=@p.Id" aria-current="@Cur(project == p.Id)" data-drop-project="@p.Id">@Ui.Icon("hash", null, p.Color)<span>@p.Name</span>@if (p.Open > 0) { <span class="mat-nav__badge mat-nav__badge--plain">@Badge(p.Open)</span> }</a></li>
-            }
-            @if (team.Projects.Count == 0)
-            {
-                <li><a class="mat-nav__item md-muted" href="/Projects/Edit?team=@team.TeamId">@Ui.Icon("folder-plus")<span>@L["Projects.CreateTeam"]</span></a></li>
-            }
-        }
-
-        <li class="mat-nav__group" role="presentation">@L["Menu.Collaboration"]</li>
-        <li><a class="@Cls(Under("/Teams"))" href="/Teams" aria-current="@Cur(Under("/Teams"))">@Ui.Icon("users")<span>@L["Teams.Title"]</span></a></li>
-    </ul>
+    <partial name="_MatDoNav" model="Model.Menu" />
 </nav>
 
 <nav class="mat-nav__scroll" aria-label="@L["Settings.Title"]" data-nav-panel="settings" hidden="@(Model.Area != "settings")">

@@ -33,6 +33,9 @@ public sealed class DoModule : ICloudModule
 
     public IReadOnlyList<string> SyncCollections => [DoImport.Libraries];
 
+    /// <summary>MatDo's own stylesheet after MatCloud's MatUi (its scripts come with its pages' layout, _MatDoLayout).</summary>
+    public IReadOnlyList<string> Stylesheets => ["/_content/MatDo.Web/css/app.css"];
+
     public IReadOnlyList<Type> DbContexts => [typeof(MatDoDb)];
 
     public void AddServices(IServiceCollection services)

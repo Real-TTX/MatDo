@@ -7,11 +7,16 @@ public sealed class Assets
 {
     public Assets(IWebHostEnvironment env)
     {
-        Sprite = Read(env, "matui/matui-icons.svg") + Hosting.DoAssets.AppIcons;
+        MatUiSprite = Read(env, "matui/matui-icons.svg");
+        Sprite = MatUiSprite + Hosting.DoAssets.AppIcons;
         IconNames = System.Text.RegularExpressions.Regex.Matches(Sprite, "id=\"mat-i-([a-z0-9-]+)\"").Select(m => m.Groups[1].Value).ToHashSet();
     }
 
+    /// <summary>Both sprites (the pages without MatDo's shell: sign-in, registration).</summary>
     public string Sprite { get; }
+
+    /// <summary>MatUi's sprite only: the layout of the menu, whose pages get MatDo's icons with _MatDoShell.</summary>
+    public string MatUiSprite { get; }
 
     public IReadOnlySet<string> IconNames { get; }
 

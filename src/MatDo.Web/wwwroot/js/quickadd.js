@@ -126,7 +126,7 @@
       touched.value = 'false';
       disabled = {};
       tokens = []; parsed = null;
-      $('[data-qa-label]', root).forEach(function (c) { c.checked = c.defaultChecked; });
+      $$('[data-qa-label]', root).forEach(function (c) { c.checked = c.defaultChecked; });
       // the pickers (project, time) show the values the reset put back
       if (window.MatUi && MatUi.picker) { MatUi.picker.init(root); }
       paint(); renderChips(); autosize(input); autosize(desc);

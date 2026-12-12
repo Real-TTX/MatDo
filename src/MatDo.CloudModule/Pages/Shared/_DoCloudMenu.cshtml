@@ -1,9 +1,21 @@
 @model bool
+@inject MenuService Menus
 @*
     The menu of MatDo in MatCloud's switcher (ICloudModule.MenuPartial; the model says whether it is the open one). The links go through Url.Page, so they
-    follow MatDo.Web's pages under /Do. MatDo's full menu (projects, teams, counts) comes with MatDo.Web's own menu partial (PRODUCT-MODULES.md, before step 4).
+    follow MatDo.Web's pages under /Do. On MatDo's pages (the open menu) it is MatDo's own menu (_MatDoNav: counts, favourites, projects, teams) and its
+    settings (_MatDoSettingsNav); on MatCloud's other pages, where the switcher only might open it, the plain entries (no query of MatDo there).
 *@
 <nav class="mat-nav__scroll" aria-label="@L["Tasks.Noun"]" data-nav-panel="do" hidden="@(!Model)">
+    @if (Model)
+    {
+        <partial name="_MatDoNav" model="await Menus.GetAsync()" />
+        <ul class="mat-nav__list">
+            <li class="mat-nav__group" role="presentation">@L["Settings.Title"]</li>
+            <partial name="_MatDoSettingsNav" />
+        </ul>
+    }
+    else
+    {
     <ul class="mat-nav__list">
         <li><a class="mat-nav__item" href="@Url.Page("/Inbox")">@Ui.Icon("inbox")<span>@L["Project.Inbox"]</span></a></li>
         <li><a class="mat-nav__item" href="@Url.Page("/Today")">@Ui.Icon("calendar-today")<span>@L["Today.Title"]</span></a></li>
@@ -14,4 +26,5 @@
         <li><a class="mat-nav__item" href="@Url.Page("/Projects/Index")">@Ui.Icon("hash")<span>@L["Menu.MyProjects"]</span></a></li>
         <li><a class="mat-nav__item" href="@Url.Page("/Teams/Index")">@Ui.Icon("users")<span>@L["Teams.Title"]</span></a></li>
     </ul>
+    }
 </nav>

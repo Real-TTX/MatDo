@@ -1,0 +1,21 @@
+@inject MatDo.Hosting.IDoHost Host
+@*
+    The layout of MatDo's pages inside any host's layout (MatDesign docs/PRODUCT-MODULES.md section 1): the host draws its shell (menu, bar, brand, the
+    page's title from ViewData), this one adds what every page of MatDo needs after the host's MatUi script – where its pages and its API are, the menu of a
+    task, the quick add dialog, its icons, texts and scripts (_MatDoShell) – and hands the page's sections TopActions and Scripts through.
+    A host that draws _MatDoShell itself on its other pages (the standalone MatDo) skips it while ViewData["MatDo.Layout"] is set.
+*@
+@{
+    Layout = Host.Layout;
+    ViewData["MatDo.Layout"] = true;
+}
+@section TopActions {
+    @await RenderSectionAsync("TopActions", required: false)
+}
+
+@RenderBody()
+
+@section Scripts {
+    <partial name="_MatDoShell" />
+    @await RenderSectionAsync("Scripts", required: false)
+}

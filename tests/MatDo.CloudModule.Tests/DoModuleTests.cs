@@ -52,6 +52,11 @@ public sealed class DoModuleTests
         Assert.False(((ICloudModule)module).UsesGeneralSync);
         Assert.Equal(["libraries"], module.SyncCollections);
         Assert.Equal([typeof(MatDoDb)], module.DbContexts);
+
+        // its stylesheet is MatDo.Web's own file (the host refuses anything but /_content/<assembly>/)
+        var css = Assert.Single(((ICloudModule)module).Stylesheets);
+        Assert.StartsWith("/_content/MatDo.Web/", css);
+        Assert.True(File.Exists(Path.Combine(Root(), "src", "MatDo.Web", "wwwroot", css["/_content/MatDo.Web/".Length..])), css);
     }
 
     [Fact]
@@ -204,6 +209,17 @@ public sealed class DoModuleTests
         {
             await TestDb.DropAsync(database);
         }
+    }
+
+    private static string Root()
+    {
+        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "MatDo.slnx")))
+        {
+            dir = dir.Parent;
+        }
+
+        return dir!.FullName;
     }
 
     private static void Put<T>(FakeCloud cloud, string collection, T record, string? key = null) where T : class

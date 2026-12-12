@@ -42,7 +42,7 @@
 </head>
 <body>
     <a class="mat-skip" href="#main">@L["Shell.SkipToContent"]</a>
-    @Html.Raw(Toolkit.Sprite)
+    @Html.Raw(Toolkit.MatUiSprite)
 
     <div class="mat-app">
         <aside class="mat-nav" id="mat-nav">
@@ -181,8 +181,12 @@
 
     <script src="~/matui/matui.js" asp-append-version="true"></script>
     @* MatDo itself: the menu of a task, the quick add dialog, its texts and scripts (MatDo.Web) *@
-    <partial name="_MatDoShell" />
-    <script src="~/js/pwa.js" asp-append-version="true"></script>
+    @* on the shell's own pages; MatDo's pages bring it through their layout _MatDoLayout (in the section Scripts) *@
+    @if (ViewData["MatDo.Layout"] is not true)
+    {
+        <partial name="_MatDoShell" />
+    }
     @await RenderSectionAsync("Scripts", required: false)
+    <script src="~/js/pwa.js" asp-append-version="true"></script>
 </body>
 </html>

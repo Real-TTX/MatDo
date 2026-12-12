@@ -23,7 +23,7 @@
     <MatDoModuleVersion>1.0.0</MatDoModuleVersion>
 
     <!-- MatCloud's module contract the adapter is built against (GitHub Packages, nuget.config): its major is the one MatCloud checks at the start. -->
-    <MatCloudModulesVersion>1.1.0</MatCloudModulesVersion>
+    <MatCloudModulesVersion>1.2.0</MatCloudModulesVersion>
 
     <BuildNumber Condition="'$(BuildNumber)' == ''">0</BuildNumber>
     <Channel Condition="'$(Channel)' == ''">local</Channel>
