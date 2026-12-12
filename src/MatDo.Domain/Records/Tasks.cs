@@ -14,7 +14,7 @@ public enum RecordKind
 }
 
 /// <summary>
-/// One record of a list – a project, a label or a task – in the one JSON shape of every kind of list: a file of a folder list, an item of the ThixCloud,
+/// One record of a list – a project, a label or a task – in the one JSON shape of every kind of list: a file of a folder list, an item of the MatCloud,
 /// a body of MatDo's app API (docs/FORMAT.md). The identity is <see cref="Id"/> (a GUID in folder and cloud lists, MatDo's number as text), never a file
 /// name. <see cref="Extra"/> keeps the properties this MatDo does not know, so a newer client's fields survive an older one.
 /// </summary>
