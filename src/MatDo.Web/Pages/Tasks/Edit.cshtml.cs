@@ -13,6 +13,7 @@ public sealed record CommentView(long Id, string Author, bool Mine, string Text,
 /// <summary>
 /// The page of a task: what it is (name, description), where it stands (project, section), when (date, time, repeating, deadline), how important (priority), labels and the
 /// person it is given to; under it the sub-tasks (with their own editor) and the comments. Delete is on this page, apart from the other buttons.
+/// Saving merges per field (<see cref="FieldMerge"/>): a field the person did not change keeps what a device wrote while the page was open.
 /// </summary>
 public sealed class EditModel(MatDoDb db, ProjectService projects, TaskService tasks, QuickAddService quick, QuickAddEditor editors) : AppPageModel
 {
@@ -46,11 +47,21 @@ public sealed class EditModel(MatDoDb db, ProjectService projects, TaskService t
 
     [BindProperty] public string CommentText { get; set; } = string.Empty;
 
+    /// <summary>The values the page showed (JSON, <see cref="FieldMerge"/>).</summary>
+    [BindProperty] public string Shown { get; set; } = string.Empty;
+
+    /// <summary>The task's change date when the page was drawn (the base of the merge).</summary>
+    [BindProperty] public string ShownStamp { get; set; } = string.Empty;
+
     [BindProperty(SupportsGet = true)] public string ReturnUrl { get; set; } = string.Empty;
 
     public TaskItem Item { get; private set; } = null!;
 
+    /// <summary>The task this one is a sub-task of (null: a task of its own).</summary>
     public TaskItem? Parent { get; private set; }
+
+    /// <summary>Every task above this one, the top one first (the breadcrumbs: project › parents › task).</summary>
+    public List<TaskItem> Parents { get; private set; } = [];
 
     public List<Choice> ProjectChoices { get; private set; } = [];
 
@@ -91,9 +102,11 @@ public sealed class EditModel(MatDoDb db, ProjectService projects, TaskService t
         Recurrence = Item.Recurrence ?? string.Empty;
         Deadline = Item.DeadlineDate is { } dl ? Dates.Iso(dl) : string.Empty;
         Priority = Item.Priority;
-        LabelIds = string.Join(", ", Item.Labels.Select(l => l.LabelId));
+        LabelIds = string.Join(", ", Item.Labels.Where(l => l.Label?.OwnerId == UserId).Select(l => l.LabelId));
         AssigneeId = Item.AssigneeId?.ToString(CultureInfo.InvariantCulture) ?? string.Empty;
         RotationIds = string.Join(", ", Item.Rotations.OrderBy(r => r.SortOrder).ThenBy(r => r.Id).Select(r => r.UserId));
+        Shown = FieldMerge.Write(Fields());
+        ShownStamp = FieldMerge.Stamp(Item.UpdateDate);
         await ChoicesAsync();
         return Page();
     }
@@ -105,13 +118,15 @@ public sealed class EditModel(MatDoDb db, ProjectService projects, TaskService t
             return NotFound();
         }
 
+        // a device changed the task while the page was open: what the person left as it was takes the device's value
+        var merged = await MergeAsync();
         var content = Name.Trim();
         if (content.Length == 0)
         {
             ModelState.AddModelError(nameof(Name), Text.T("Common.NameRequired"));
         }
 
-        var project = Item.ParentId is null ? await projects.FindAsync(UserId, ProjectId) : Item.Project;
+        var project = await projects.FindAsync(UserId, ProjectId);
         if (project is null)
         {
             ModelState.AddModelError(nameof(ProjectId), Text.T("Projects.NotFound"));
@@ -163,20 +178,18 @@ public sealed class EditModel(MatDoDb db, ProjectService projects, TaskService t
         Item.Description = string.IsNullOrWhiteSpace(Description) ? null : Description.Trim();
         if (Item.ProjectId != project!.Id)
         {
-            Item.ProjectId = project.Id;
-            Item.SectionId = null;
-            Item.SortOrder = await tasks.NextSortOrderAsync(project.Id);
-            // the sub-tasks go along, to any depth
-            (await tasks.DescendantsAsync(Item.Id)).ForEach(c => { c.ProjectId = project.Id; c.SectionId = null; });
+            // another project (as the menu's drag): the task leaves its section and its parent, its sub-tasks go along to any depth
+            Item.ParentId = null;
+            await tasks.MoveToProjectAsync(Item, project, keepSection: false);
         }
 
-        if (long.TryParse(SectionId, out var section) && await db.Sections.AnyAsync(s => s.Id == section && s.ProjectId == Item.ProjectId))
+        long? section = long.TryParse(SectionId, out var s) && await db.Sections.AnyAsync(x => x.Id == s && x.ProjectId == Item.ProjectId) ? s : null;
+        if (section != Item.SectionId && (section is not null || string.IsNullOrEmpty(SectionId)))
         {
+            // another section (as a card moved on the board): a sub-task stands on its own there; its sub-tasks go along
             Item.SectionId = section;
-        }
-        else if (string.IsNullOrEmpty(SectionId))
-        {
-            Item.SectionId = null;
+            Item.ParentId = null;
+            (await tasks.DescendantsAsync(Item.Id)).ForEach(c => c.SectionId = section);
         }
 
         Item.DueDate = due;
@@ -203,8 +216,9 @@ public sealed class EditModel(MatDoDb db, ProjectService projects, TaskService t
         }
 
         await db.SaveChangesAsync();
-        Flash(Text.T("Common.Saved"));
-        return LocalRedirect(BackUrl);
+        Flash(Text.T(merged ? "Common.SavedMerged" : "Common.Saved"));
+        // a sub-task that left its parent goes back to its new place, not to the parent it left
+        return LocalRedirect(Parent is not null && Item.ParentId is null && string.IsNullOrEmpty(ReturnUrl) ? Url.Page("/Projects/View", new { id = Item.ProjectId })! : BackUrl);
     }
 
     public async Task<IActionResult> OnPostCompleteAsync()
@@ -217,6 +231,22 @@ public sealed class EditModel(MatDoDb db, ProjectService projects, TaskService t
         var (completed, next) = await tasks.CompleteAsync(UserId, Id, Today);
         Flash(completed ? Text.T("Tasks.CompletedNamed", Item.Content) : next is { } n ? Text.T("Tasks.NextDue", Dates.Relative(n, Today)) : Text.T("Common.Saved"));
         return LocalRedirect(completed ? BackUrl : Url.Page("/Tasks/Edit", new { id = Id })!);
+    }
+
+    /// <summary>Opens a completed task again (through <see cref="TaskService.ReopenAsync"/>: its check-off leaves the history; a task completed without one opens too).</summary>
+    public async Task<IActionResult> OnPostReopenAsync()
+    {
+        if (!await LoadAsync())
+        {
+            return NotFound();
+        }
+
+        if (Item.IsCompleted && await tasks.ReopenAsync(UserId, Id))
+        {
+            Flash(Text.T("Tasks.Reopened"));
+        }
+
+        return RedirectToPage("/Tasks/Edit", new { id = Id });
     }
 
     /// <summary>Takes the newest check-off back (a repeating task goes back to that date and that person).</summary>
@@ -262,8 +292,7 @@ public sealed class EditModel(MatDoDb db, ProjectService projects, TaskService t
         var text = CommentText.Trim();
         if (text.Length > 0)
         {
-            db.Comments.Add(new TaskComment { TaskId = Id, AuthorId = UserId, Text = text.Length > 5000 ? text[..5000] : text });
-            await db.SaveChangesAsync();
+            await tasks.AddCommentAsync(UserId, Id, text);
             Flash(Text.T("Comments.Saved"));
         }
 
@@ -286,6 +315,70 @@ public sealed class EditModel(MatDoDb db, ProjectService projects, TaskService t
         }
 
         return RedirectToPage("/Tasks/Edit", null, new { id = Id }, "comments");
+    }
+
+    /// <summary>The fields of the task as the page shows them (the person's own labels, the rotation in its order; date, time and repeat are one field).</summary>
+    private Dictionary<string, string> Fields() => new()
+    {
+        [nameof(Name)] = Item.Content,
+        [nameof(Description)] = Item.Description ?? string.Empty,
+        [nameof(ProjectId)] = Item.ProjectId.ToString(CultureInfo.InvariantCulture),
+        [nameof(SectionId)] = Item.SectionId?.ToString(CultureInfo.InvariantCulture) ?? string.Empty,
+        ["Due"] = When(Item.DueDate is { } d ? Dates.Iso(d) : string.Empty, Item.DueTime is { } t ? Dates.Time(t) : string.Empty, Item.Recurrence ?? string.Empty),
+        [nameof(Deadline)] = Item.DeadlineDate is { } dl ? Dates.Iso(dl) : string.Empty,
+        [nameof(Priority)] = Item.Priority.ToString(CultureInfo.InvariantCulture),
+        [nameof(LabelIds)] = FieldMerge.Ids(string.Join(',', Item.Labels.Where(l => l.Label?.OwnerId == UserId).Select(l => l.LabelId)), sorted: true),
+        [nameof(AssigneeId)] = Item.AssigneeId?.ToString(CultureInfo.InvariantCulture) ?? string.Empty,
+        [nameof(RotationIds)] = FieldMerge.Ids(string.Join(',', Item.Rotations.OrderBy(r => r.SortOrder).ThenBy(r => r.Id).Select(r => r.UserId)), sorted: false),
+    };
+
+    private static string When(string date, string time, string rule) => $"{date}|{time}|{rule}";
+
+    /// <summary>
+    /// The merge per field (<see cref="FieldMerge"/>): every field the person left as the page showed it while the task has another value now takes that value
+    /// (the date, time and repeat together). True when something of a device was kept.
+    /// </summary>
+    private async Task<bool> MergeAsync()
+    {
+        var own = (await db.Labels.Where(l => l.OwnerId == UserId).Select(l => l.Id).ToListAsync()).ToHashSet();
+        var mine = new Dictionary<string, string>
+        {
+            [nameof(Name)] = Name,
+            [nameof(Description)] = Description,
+            [nameof(ProjectId)] = ProjectId.ToString(CultureInfo.InvariantCulture),
+            [nameof(SectionId)] = SectionId,
+            // the date in words is always a change of the person
+            ["Due"] = string.IsNullOrWhiteSpace(DueText) ? When(DueDate, DueTime, Recurrence) : "\u0001" + DueText,
+            [nameof(Deadline)] = Deadline,
+            [nameof(Priority)] = Priority.ToString(CultureInfo.InvariantCulture),
+            [nameof(LabelIds)] = FieldMerge.Ids(string.Join(',', FieldMerge.Ids(LabelIds, sorted: true).Split(',').Where(x => long.TryParse(x, out var v) && own.Contains(v))), sorted: true),
+            [nameof(AssigneeId)] = AssigneeId,
+            [nameof(RotationIds)] = FieldMerge.Ids(RotationIds, sorted: false),
+        };
+        var current = Fields();
+        var theirs = FieldMerge.Theirs(Shown, ShownStamp, Item.UpdateDate, mine, current);
+        foreach (var key in theirs)
+        {
+            var value = current[key];
+            switch (key)
+            {
+                case nameof(Name): Name = value; break;
+                case nameof(Description): Description = value; break;
+                case nameof(ProjectId): ProjectId = long.Parse(value, CultureInfo.InvariantCulture); break;
+                case nameof(SectionId): SectionId = value; break;
+                case nameof(Deadline): Deadline = value; break;
+                case nameof(Priority): Priority = int.Parse(value, CultureInfo.InvariantCulture); break;
+                case nameof(LabelIds): LabelIds = value; break;
+                case nameof(AssigneeId): AssigneeId = value; break;
+                case nameof(RotationIds): RotationIds = value; break;
+                case "Due":
+                    var parts = value.Split('|', 3);
+                    (DueDate, DueTime, Recurrence) = (parts[0], parts[1], parts[2]);
+                    break;
+            }
+        }
+
+        return theirs.Count > 0;
     }
 
     /// <summary>Writes the rotation pool (the "Putzplan") of the task from the picker: only members of the project's team, in the order given. A rotation needs a current holder, so the assignee becomes its first person when it is not one of them.</summary>
@@ -333,7 +426,21 @@ public sealed class EditModel(MatDoDb db, ProjectService projects, TaskService t
         }
 
         Item = task;
-        Parent = task.ParentId is { } p ? await tasks.Visible(UserId).AsNoTracking().FirstOrDefaultAsync(t => t.Id == p) : null;
+        Parents = [];
+        var seen = new HashSet<long> { task.Id }; // a loop in the data never runs forever
+        for (var up = task.ParentId; up is { } p && seen.Add(p);)
+        {
+            var parent = await tasks.Visible(UserId).AsNoTracking().FirstOrDefaultAsync(t => t.Id == p);
+            if (parent is null)
+            {
+                break;
+            }
+
+            Parents.Insert(0, parent);
+            up = parent.ParentId;
+        }
+
+        Parent = Parents.Count > 0 ? Parents[^1] : null;
         ViewData["ActiveProject"] = task.ProjectId;
         return true;
     }

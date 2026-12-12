@@ -3,6 +3,8 @@
 @{ Layout = "_MatDoLayout"; }
 @{
     ViewData["Title"] = L["Projects.Title"].Value;
+    string ViewIcon(string view) => view == ProjectViews.Board ? "columns" : view == ProjectViews.Calendar ? "calendar" : "list";
+    string ViewName(string view) => L[view == ProjectViews.Board ? "Projects.Views.Board" : view == ProjectViews.Calendar ? "Projects.Views.Calendar" : "Projects.Views.List"].Value;
 }
 
 <div class="mat-list">
@@ -16,15 +18,29 @@
     {
         <md-table caption="@L["Projects.Title"]">
             <thead>
-                <tr><th scope="col">@L["Projects.Col.Project"]</th><th scope="col">@L["Projects.Col.Team"]</th><th scope="col" class="mat-num">@L["Projects.Col.Open"]</th><th scope="col" class="mat-hide-sm">@L["Common.Status"]</th><th scope="col"><span class="mat-sr-only">@L["Common.Actions"]</span></th></tr>
+                <tr><th scope="col">@L["Projects.Col.Project"]</th><th scope="col">@L["Projects.Col.Team"]</th><th scope="col" class="mat-num">@L["Projects.Col.Open"]</th><th scope="col" class="mat-num mat-hide-sm">@L["Projects.Col.Sections"]</th><th scope="col" class="mat-hide-sm">@L["Projects.Col.View"]</th><th scope="col" class="mat-hide-sm">@L["Common.Status"]</th><th scope="col"><span class="mat-sr-only">@L["Common.Actions"]</span></th></tr>
             </thead>
             <tbody>
+                @if (Model.Inbox is { } inbox)
+                {
+                    <tr>
+                        <td data-label="@L["Projects.Col.Project"]"><a class="md-name" asp-page="/Projects/View" asp-route-id="@inbox.Id">@Ui.Icon("inbox")<span>@L["Project.Inbox"]</span></a></td>
+                        <td data-label="@L["Projects.Col.Team"]">@L["Projects.Personal"]</td>
+                        <td data-label="@L["Projects.Col.Open"]" class="mat-num mat-mono">@inbox.Open</td>
+                        <td data-label="@L["Projects.Col.Sections"]" class="mat-num mat-mono mat-hide-sm">@Model.SectionCounts.GetValueOrDefault(inbox.Id)</td>
+                        <td data-label="@L["Projects.Col.View"]" class="mat-hide-sm"><span class="md-meta">@Ui.Icon(ViewIcon(inbox.View))@ViewName(inbox.View)</span></td>
+                        <td data-label="@L["Common.Status"]" class="mat-hide-sm"><span class="mat-pill mat-pill--ok">@L["Common.Active"]</span></td>
+                        <td class="mat-table__cell-actions"></td>
+                    </tr>
+                }
                 @foreach (var p in Model.Items)
                 {
                     <tr>
                         <td data-label="@L["Projects.Col.Project"]"><a class="md-name" asp-page="/Projects/View" asp-route-id="@p.Id">@Ui.Icon("hash", null, p.Color)<span>@p.Name</span></a></td>
                         <td data-label="@L["Projects.Col.Team"]">@(p.TeamName ?? L["Projects.Personal"].Value)</td>
                         <td data-label="@L["Projects.Col.Open"]" class="mat-num mat-mono">@p.Open</td>
+                        <td data-label="@L["Projects.Col.Sections"]" class="mat-num mat-mono mat-hide-sm">@Model.SectionCounts.GetValueOrDefault(p.Id)</td>
+                        <td data-label="@L["Projects.Col.View"]" class="mat-hide-sm"><span class="md-meta">@Ui.Icon(ViewIcon(p.View))@ViewName(p.View)</span></td>
                         <td data-label="@L["Common.Status"]" class="mat-hide-sm">
                             @if (p.IsArchived) { <span class="mat-pill mat-pill--plain">@L["Projects.Archived"]</span> }
                             else if (p.IsFavorite) { <span class="mat-pill mat-pill--accent">@Ui.Icon("star")@L["Common.Favorite"]</span> }

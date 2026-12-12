@@ -4,7 +4,11 @@ using Microsoft.EntityFrameworkCore;
 namespace MatDo.Services;
 
 /// <summary>One project as the menu and the lists show it.</summary>
-public sealed record ProjectInfo(long Id, string Name, string Color, bool IsInbox, bool IsFavorite, bool IsArchived, long? TeamId, string? TeamName, long? ParentId, int Open, int SortOrder);
+public sealed record ProjectInfo(long Id, string Name, string Color, bool IsInbox, bool IsFavorite, bool IsArchived, long? TeamId, string? TeamName, long? ParentId, int Open, int SortOrder)
+{
+    /// <summary>How the project is shown (<see cref="ProjectViews.Of"/>: list, board or calendar).</summary>
+    public string View { get; init; } = ProjectViews.List;
+}
 
 /// <summary>
 /// Who sees which project: a personal project (no team) only its owner, a project of a team every member of the team. Everything below a project
@@ -49,15 +53,23 @@ public sealed class ProjectService(MatDoDb db)
             .Where(p => includeArchived || !p.IsArchived)
             .Select(p => new
             {
-                p.Id, p.Name, p.Color, p.IsInbox, p.IsFavorite, p.IsArchived, p.TeamId, TeamName = p.Team != null ? p.Team.Name : null, p.ParentId, p.SortOrder,
+                p.Id, p.Name, p.Color, p.IsInbox, p.IsFavorite, p.IsArchived, p.TeamId, TeamName = p.Team != null ? p.Team.Name : null, p.ParentId, p.SortOrder, p.View,
                 Open = db.Tasks.Count(t => t.ProjectId == p.Id && !t.IsCompleted && t.ParentId == null),
             })
             .AsNoTracking()
             .ToListAsync();
         return rows
-            .Select(r => new ProjectInfo(r.Id, r.Name, r.Color, r.IsInbox, r.IsFavorite, r.IsArchived, r.TeamId, r.TeamName, r.ParentId, r.Open, r.SortOrder))
+            .Select(r => new ProjectInfo(r.Id, r.Name, r.Color, r.IsInbox, r.IsFavorite, r.IsArchived, r.TeamId, r.TeamName, r.ParentId, r.Open, r.SortOrder) { View = ProjectViews.Of(r.View) })
             .OrderByDescending(p => p.IsInbox).ThenBy(p => p.TeamName ?? string.Empty).ThenBy(p => p.SortOrder).ThenBy(p => p.Name, StringComparer.CurrentCultureIgnoreCase)
             .ToList();
+    }
+
+    /// <summary>The number of sections of each project the person sees (the list of projects).</summary>
+    public async Task<Dictionary<long, int>> SectionCountsAsync(long userId)
+    {
+        var ids = VisibleIds(userId);
+        return await db.Sections.Where(s => ids.Contains(s.ProjectId)).GroupBy(s => s.ProjectId)
+            .Select(g => new { g.Key, Count = g.Count() }).ToDictionaryAsync(x => x.Key, x => x.Count);
     }
 
     /// <summary>May the person change the project itself (name, colour, team, delete)? The owner, or the owner of its team.</summary>
@@ -87,6 +99,51 @@ public sealed class ProjectService(MatDoDb db)
     {
         var ids = VisibleIds(userId);
         return db.Sections.Include(s => s.Project).FirstOrDefaultAsync(s => s.Id == id && ids.Contains(s.ProjectId));
+    }
+
+    /// <summary>
+    /// Has another project this name (case-insensitive, an archived one too; the inbox not)? A personal project is compared with the personal projects of its
+    /// owner, a project of a team with the projects of the team. The pages and the API for apps refuse a second one at the field of the name.
+    /// </summary>
+    public Task<bool> NameTakenAsync(long ownerId, long? teamId, string name, long exceptId = 0)
+    {
+        var lower = name.Trim().ToLower();
+        var same = db.Projects.Where(p => p.Id != exceptId && !p.IsInbox && p.Name.ToLower() == lower);
+        return (teamId is { } team ? same.Where(p => p.TeamId == team) : same.Where(p => p.TeamId == null && p.OwnerId == ownerId)).AnyAsync();
+    }
+
+    /// <summary>Has another section of the project this name (case-insensitive)? The pages and the API for apps refuse a second one.</summary>
+    public Task<bool> SectionNameTakenAsync(long projectId, string name, long exceptId = 0)
+    {
+        var lower = name.Trim().ToLower();
+        return db.Sections.AnyAsync(s => s.ProjectId == projectId && s.Id != exceptId && s.Name.ToLower() == lower);
+    }
+
+    /// <summary>
+    /// Moves a section one place up (<paramref name="by"/> -1) or down (+1) among the sections of its project and numbers them 1, 2, 3 … in their order.
+    /// False when it is first or last already.
+    /// </summary>
+    public async Task<bool> MoveSectionAsync(Section section, int by)
+    {
+        var all = await db.Sections.Where(s => s.ProjectId == section.ProjectId).OrderBy(s => s.SortOrder).ThenBy(s => s.Id).ToListAsync();
+        var at = all.FindIndex(s => s.Id == section.Id);
+        var to = at + Math.Sign(by);
+        if (at < 0 || by == 0 || to < 0 || to >= all.Count)
+        {
+            return false;
+        }
+
+        (all[at], all[to]) = (all[to], all[at]);
+        for (var i = 0; i < all.Count; i++)
+        {
+            if (all[i].SortOrder != i + 1)
+            {
+                all[i].SortOrder = i + 1;
+            }
+        }
+
+        await db.SaveChangesAsync();
+        return true;
     }
 
     public async Task<Section> AddSectionAsync(long projectId, string name, int? sortOrder = null)

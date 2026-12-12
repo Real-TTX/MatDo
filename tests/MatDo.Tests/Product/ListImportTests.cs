@@ -45,7 +45,7 @@ public sealed class ListImportTests
             [
                 new R.TaskItem { Id = "t1", ProjectId = "p-work", SectionId = "s1", Content = "Angebot", Priority = 1, DueDate = new DateOnly(2026, 12, 15), DueTime = new TimeOnly(9, 30),
                     Labels = ["l1", "l2", "missing"], CreatedAt = At, UpdatedAt = At,
-                    Comments = [new R.TaskComment { Id = "c1", Author = "Anna", Text = new string('x', 6000), CreatedAt = At }] },
+                    Comments = [new R.TaskComment { Id = "c1", Author = "Anna", Text = new string('x', 12000), CreatedAt = At }] },
                 new R.TaskItem { Id = "t2", ProjectId = "p-work", SectionId = "s-in", ParentId = "t1", Content = "Preise", CreatedAt = At, UpdatedAt = At },
                 new R.TaskItem { Id = "t3", ProjectId = "p-second-inbox", Content = "In der zweiten Inbox", CreatedAt = At, UpdatedAt = At, Extra = extra },
                 new R.TaskItem { Id = "t4", ProjectId = "gone", Content = "Ohne Projekt", Recurrence = "nonsense", RecurrenceText = "irgendwann", CreatedAt = At, UpdatedAt = At },
@@ -86,7 +86,7 @@ public sealed class ListImportTests
             Assert.Equal((work.Id, Id(LegacyKind.Section, "s1"), 1, new TimeOnly(9, 30)), (t1.ProjectId, t1.SectionId!.Value, t1.Priority, t1.DueTime!.Value));
             Assert.Single(t1.Labels);
             Assert.Equal(Id(LegacyKind.Label, "l2"), Id(LegacyKind.Label, "l1"));
-            Assert.Equal(5000, (await db.Comments.SingleAsync(c => c.TaskId == t1.Id)).Text.Length);
+            Assert.Equal(10000, (await db.Comments.SingleAsync(c => c.TaskId == t1.Id)).Text.Length);
 
             var t2 = await db.Tasks.SingleAsync(t => t.Id == Id(LegacyKind.Task, "t2"));
             Assert.Equal((t1.Id, (long?)null), (t2.ParentId!.Value, t2.SectionId));

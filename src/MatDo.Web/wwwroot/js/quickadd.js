@@ -3,7 +3,8 @@
    While the title is typed, the server reads it (GET /api/app/parse, the same parser that creates the task): the parts it understood are marked in the text
    (a mirror behind the transparent textarea) and shown as chips under it. The x of a chip stops reading that kind (a date that is really part of the title).
    Date, priority and labels can also be picked with the buttons; what was picked by hand wins over the text. Enter adds the task, Shift+Enter is a new line,
-   Escape closes the editor. Q (outside a field) opens the dialog of the quick add. Without this script the form still works: the server reads the text. */
+   Escape closes the editor. Q (outside a field) opens the dialog of the quick add. After a task an editor of a list is open again (?qa=), the dialog stays
+   open for the next one (the page is drawn anew when it closes). Without this script the form still works: the server reads the text. */
 (function () {
   'use strict';
 
@@ -243,8 +244,16 @@
       submit.disabled = true;
       sendOrNote(body, title).then(function (data) {
         submit.disabled = false;
-        try { sessionStorage.setItem('md-toast', data && data.message ? data.message : title); } catch (x) { /* private mode */ }
         var dialog = root.closest('dialog');
+        if (dialog) {
+          // the dialog stays open for the next task (the same day of the calendar, the same project); the page is drawn anew when it closes
+          dialog.__added = true;
+          reset();
+          if (window.MatUi && window.MatUi.toast) { window.MatUi.toast(data && data.message ? data.message : title, { tone: 'success' }); }
+          input.focus();
+          return;
+        }
+        try { sessionStorage.setItem('md-toast', data && data.message ? data.message : title); } catch (x) { /* private mode */ }
         var url = new URL(location.href);
         if (!dialog) { url.searchParams.set('qa', root.id); url.hash = root.id; }
         location.replace(url.toString());
@@ -316,6 +325,8 @@
       var f = $('[data-qa-form]', dialog); if (f) { f.reset(); }
       var dd = $('[data-qa-default-due]', dialog), root = $('[data-quickadd]', dialog);
       if (dd && dd.hasAttribute('data-page-due')) { dd.value = dd.getAttribute('data-page-due'); dd.removeAttribute('data-page-due'); if (root && root.__qaRender) { root.__qaRender(); } }
+      // tasks were added while it was open: the page shows them now
+      if (dialog.__added) { dialog.__added = false; location.reload(); }
     });
     $$('[data-dialog-open="md-quick"]').forEach(function (b) { b.addEventListener('click', function () { setTimeout(function () { $('[data-qa-input]', dialog).focus(); }, 30); }); });
     $$('[data-quick-open]').forEach(function (a) { a.addEventListener('click', function (e) { e.preventDefault(); openQuick(); }); });

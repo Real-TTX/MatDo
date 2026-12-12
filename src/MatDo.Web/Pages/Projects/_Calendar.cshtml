@@ -5,7 +5,8 @@
     Today and Next, the title names the period and its calendar week. The tasks stand on their due day (time first); the later dates of a repeating task are
     shown dimmed with the repeat icon (they open the task, they are not moved: the task moves only as a whole, ProjectCalendar). The tasks without a date are
     a strip under it. calendar.js: a task dragged onto a day gets that day (POST /api/app/tasks/{id}/due: time and repetition stay, so a repeating task moves
-    only this date), onto the strip it loses its date; a day's number (a button) opens the quick add with that day. On a phone the month is a compact grid
+    only this date), onto the strip it loses its date; a day's number opens the quick add dialog with that day (it stays open for the next task). Without
+    the script the number is a link to the same page with that day chosen and its editor open (qa=qa-day: after each task it is open again, for the next one). On a phone the month is a compact grid
     with dots: a tap chooses the day, whose tasks and its "add" stand under the grid, a tap on the chosen day adds a task there; the week is a row per day. Everything is drawn here: the first frame is
     the finished calendar.
 *@
@@ -70,6 +71,13 @@
         </div>
     </div>
 
+    @if (c.DayEditor is not null)
+    {
+        <section class="md-cal__quick" aria-label="@c.DayEditor.AddLabel">
+            <partial name="_QuickAdd" model="c.DayEditor" />
+        </section>
+    }
+
     <div class="md-cal__grid" role="grid" aria-label="@c.Title">
         <div class="md-cal__row md-cal__row--head" role="row">
             @foreach (var h in heads)
@@ -87,7 +95,7 @@
                     <div class="md-cal__day @(d.IsToday ? "is-today" : "") @(d.InPeriod ? "" : "is-outside") @(d.Date == c.Selected ? "is-selected" : "") @(d.Date < Model.Today ? "is-past" : "")"
                          role="gridcell" data-drop-day="@iso" data-drop-name="@Dates.Relative(d.Date, Model.Today)" data-day="@iso" @Html.Raw(d.Date == c.Selected ? "aria-selected=\"true\"" : "")>
                         <div class="md-cal__dayhead">
-                            <button type="button" class="md-cal__num" data-cal-day="@iso" data-cal-name="@dayName" aria-current="@(d.IsToday ? "date" : null)"
+                            <a class="md-cal__num" href="@c.AddUrl(d.Date)" data-cal-day="@iso" data-cal-name="@dayName" aria-current="@(d.IsToday ? "date" : null)"
                                     aria-label="@L["Calendar.AddOn", dayName]@(d.Items.Count > 0 ? ", " + L["Calendar.Count", d.Items.Count].Value : "")">
                                 @if (week)
                                 {
@@ -95,7 +103,7 @@
                                 }
                                 <span class="md-cal__dnum">@d.Date.Day</span>
                                 <span class="md-cal__dots" aria-hidden="true">@for (var i = 0; i < Math.Min(3, d.Items.Count); i++) { <i class="md-cal__dot @Ui.PriorityClass(d.Items[i].Row.Priority)"></i> }</span>
-                            </button>
+                            </a>
                             <button type="button" class="mat-btn mat-btn--ghost mat-btn--icon mat-btn--sm md-cal__add" data-cal-add="@iso" data-cal-name="@dayName" aria-label="@L["Calendar.AddOn", dayName]" tabindex="-1">@Ui.Icon("plus")</button>
                         </div>
                         @{ await DayList(d, drag: true); }

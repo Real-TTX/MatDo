@@ -30,6 +30,12 @@ public sealed class CalendarModel
     public required DateOnly Selected { get; init; }
 
     public required Func<string?, DateOnly?, string> Url { get; init; }
+
+    /// <summary>The address that adds a task on a day without the script: the day chosen and its editor open (<c>qa=qa-day</c>, again after each task).</summary>
+    public required Func<DateOnly, string> AddUrl { get; init; }
+
+    /// <summary>The editor of a new task on the chosen day (only while <c>qa=qa-day</c> asks for it: the page without the script, or after a task added there).</summary>
+    public QuickAddModel? DayEditor { get; init; }
 }
 
 /// <summary>
@@ -41,6 +47,9 @@ public sealed class ViewModel(MatDoDb db, ProjectService projects, TaskService t
 {
     /// <summary>The month or week of the calendar this browser saw last (the period is the address's, the kind of period is remembered).</summary>
     public const string CalendarCookie = "md-cal";
+
+    /// <summary>The editor of a day of the calendar (<see cref="CalendarModel.DayEditor"/>).</summary>
+    public const string DayEditorId = "qa-day";
 
     public Project Project { get; private set; } = null!;
 
@@ -106,7 +115,7 @@ public sealed class ViewModel(MatDoDb db, ProjectService projects, TaskService t
         }
         else if (View == ProjectViews.Calendar)
         {
-            BuildCalendar(rows, cal, date, day);
+            await BuildCalendarAsync(id, rows, cal, date, day, qa);
         }
         else
         {
@@ -171,7 +180,7 @@ public sealed class ViewModel(MatDoDb db, ProjectService projects, TaskService t
         }
     }
 
-    private void BuildCalendar(List<TaskRow> rows, string? cal, string? date, string? day)
+    private async Task BuildCalendarAsync(long id, List<TaskRow> rows, string? cal, string? date, string? day, string qa)
     {
         var mode = ProjectCalendar.ModeOf(cal ?? Request.Cookies[CalendarCookie]);
         if (cal is not null)
@@ -212,6 +221,10 @@ public sealed class ViewModel(MatDoDb db, ProjectService projects, TaskService t
             Undated = rows.Where(r => r.DueDate is null && (Filtered || r.Depth == 0)).ToList(),
             Selected = selected,
             Url = PeriodUrl,
+            AddUrl = d => $"{PeriodUrl(mode, anchor)}&day={Dates.Iso(d)}&qa={DayEditorId}#{DayEditorId}",
+            DayEditor = qa == DayEditorId && chosen == selected && !Filtered
+                ? await editors.CreateAsync(DayEditorId, Here, projectId: id, due: selected, open: true, addLabel: Text.T("Calendar.AddOn", Dates.Long(selected)))
+                : null,
         };
     }
 
@@ -246,12 +259,14 @@ public sealed class ViewModel(MatDoDb db, ProjectService projects, TaskService t
         {
             FlashError(Text.T("Common.NameRequired"));
         }
+        else if (await projects.SectionNameTakenAsync(id, name.Length > 120 ? name[..120] : name))
+        {
+            FlashError(Text.T("Sections.Taken", name));
+        }
         else
         {
-            var order = (await db.Sections.Where(s => s.ProjectId == id).MaxAsync(s => (int?)s.SortOrder) ?? 0) + 1;
-            db.Sections.Add(new Section { ProjectId = id, Name = name.Length > 120 ? name[..120] : name, SortOrder = order });
-            await db.SaveChangesAsync();
-            Flash(Text.T("Common.CreatedNamed", name));
+            var section = await projects.AddSectionAsync(id, name);
+            Flash(Text.T("Common.CreatedNamed", section.Name));
         }
 
         return RedirectToPage("/Projects/View", new { id });

@@ -6,7 +6,10 @@ using Microsoft.EntityFrameworkCore;
 
 namespace MatDo.Pages.Labels;
 
-/// <summary>Create, rename and recolour a label; deleting it takes it off every task (the tasks stay).</summary>
+/// <summary>
+/// Create, rename and recolour a label; deleting it takes it off every task (the tasks stay). Saving merges per field (<see cref="FieldMerge"/>): a field the
+/// person did not change keeps what a device wrote while the page was open.
+/// </summary>
 public sealed class EditModel(MatDoDb db, TaskService tasks) : AppPageModel
 {
     [BindProperty(SupportsGet = true)] public long? Id { get; set; }
@@ -16,6 +19,12 @@ public sealed class EditModel(MatDoDb db, TaskService tasks) : AppPageModel
     [BindProperty] public string Color { get; set; } = "#808080";
 
     [BindProperty] public bool IsFavorite { get; set; }
+
+    /// <summary>The values the page showed (JSON, <see cref="FieldMerge"/>).</summary>
+    [BindProperty] public string Shown { get; set; } = string.Empty;
+
+    /// <summary>The label's change date when the page was drawn (the base of the merge).</summary>
+    [BindProperty] public string ShownStamp { get; set; } = string.Empty;
 
     public bool IsNew => Id is null;
 
@@ -32,6 +41,8 @@ public sealed class EditModel(MatDoDb db, TaskService tasks) : AppPageModel
             Name = label.Name;
             Color = label.Color;
             IsFavorite = label.IsFavorite;
+            Shown = FieldMerge.Write(Fields(label));
+            ShownStamp = FieldMerge.Stamp(label.UpdateDate);
         }
 
         return Page();
@@ -48,6 +59,9 @@ public sealed class EditModel(MatDoDb db, TaskService tasks) : AppPageModel
                 return NotFound();
             }
         }
+
+        // a device changed the label while the page was open: what the person left as it was takes the device's value
+        var merged = label is not null && Merge(label);
 
         // a label is one word in the quick add (@name): spaces become hyphens
         var name = string.Join('-', Name.Trim().TrimStart('@').Split(' ', StringSplitOptions.RemoveEmptyEntries));
@@ -74,8 +88,35 @@ public sealed class EditModel(MatDoDb db, TaskService tasks) : AppPageModel
         label.Color = Ui.IsColour(Color) ? Color.ToLowerInvariant() : "#808080";
         label.IsFavorite = IsFavorite;
         await db.SaveChangesAsync();
-        Flash(IsNew ? Text.T("Common.CreatedNamed", label.Name) : Text.T("Common.Saved"));
+        Flash(IsNew ? Text.T("Common.CreatedNamed", label.Name) : Text.T(merged ? "Common.SavedMerged" : "Common.Saved"));
         return RedirectToPage("/Labels/Index");
+    }
+
+    /// <summary>The fields of the label as the page shows them.</summary>
+    private static Dictionary<string, string> Fields(Label l) => new()
+    {
+        [nameof(Name)] = l.Name,
+        [nameof(Color)] = l.Color.ToLowerInvariant(),
+        [nameof(IsFavorite)] = l.IsFavorite.ToString(),
+    };
+
+    /// <summary>The merge per field (<see cref="FieldMerge"/>); true when something of a device was kept.</summary>
+    private bool Merge(Label label)
+    {
+        var mine = new Dictionary<string, string> { [nameof(Name)] = Name, [nameof(Color)] = Color.Trim().ToLowerInvariant(), [nameof(IsFavorite)] = IsFavorite.ToString() };
+        var current = Fields(label);
+        var theirs = FieldMerge.Theirs(Shown, ShownStamp, label.UpdateDate, mine, current);
+        foreach (var key in theirs)
+        {
+            switch (key)
+            {
+                case nameof(Name): Name = current[key]; break;
+                case nameof(Color): Color = current[key]; break;
+                case nameof(IsFavorite): IsFavorite = bool.Parse(current[key]); break;
+            }
+        }
+
+        return theirs.Count > 0;
     }
 
     public async Task<IActionResult> OnPostDeleteAsync()

@@ -50,8 +50,8 @@ public sealed record TaskRow(
 /// <summary>The search, filters and sort of a task list (the toolbar).</summary>
 public sealed record TaskQuery(string? Search = null, int? Priority = null, long? LabelId = null, string? Due = null, string Sort = "manual", bool Descending = false);
 
-/// <summary>A check-off on the page of a task: when, for which date, by whom, whose turn it was (when that was someone else), and whether it can be taken back.</summary>
-public sealed record CompletionView(long Id, DateTime At, DateOnly? DueDate, string? By, string? Turn, bool Undoable);
+/// <summary>A check-off on the page of a task: when, for which date, by whom, whose turn it was (when that was someone else), whether it can be taken back, and the date a repeating task moved on to.</summary>
+public sealed record CompletionView(long Id, DateTime At, DateOnly? DueDate, string? By, string? Turn, bool Undoable, DateOnly? NextDue = null);
 
 /// <summary>A check-off in the list of what was done.</summary>
 public sealed record CompletionEntry(long Id, long TaskId, DateTime At, DateOnly? DueDate, string? By, bool Undoable);
@@ -271,7 +271,7 @@ public sealed class TaskService(MatDoDb db, ProjectService projects)
             .Select(c => new { c.Id, c.CompletedAt, c.DueDate, c.NextDue, c.UserId, By = c.User!.DisplayName, c.AssigneeId, Turn = c.Assignee!.DisplayName })
             .AsNoTracking().ToListAsync();
         return rows.Select((r, i) => new CompletionView(r.Id, r.CompletedAt, r.DueDate, r.By, r.AssigneeId != r.UserId ? r.Turn : null,
-            i == 0 && CanUndo(task.IsCompleted, task.DueDate, r.NextDue))).ToList();
+            i == 0 && CanUndo(task.IsCompleted, task.DueDate, r.NextDue), r.NextDue)).ToList();
     }
 
     /// <summary>The tasks with at least one check-off (the list of what was done).</summary>
@@ -650,7 +650,7 @@ public sealed class TaskService(MatDoDb db, ProjectService projects)
             return null;
         }
 
-        var comment = new TaskComment { TaskId = taskId, AuthorId = userId, Text = text.Length > 5000 ? text[..5000] : text };
+        var comment = new TaskComment { TaskId = taskId, AuthorId = userId, Text = text.Length > TaskComment.MaxLength ? text[..TaskComment.MaxLength] : text };
         db.Comments.Add(comment);
         await db.SaveChangesAsync();
         return comment;

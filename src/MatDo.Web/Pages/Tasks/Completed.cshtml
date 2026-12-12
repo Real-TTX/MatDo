@@ -25,6 +25,18 @@
             }
         </div>
     }
+    else if (Model.Days.Count > 0)
+    {
+        @foreach (var (day, list) in Model.Days)
+        {
+            <section class="md-group" aria-labelledby="h-@list.Id">
+                <div class="md-group__head">
+                    <h2 class="md-group__title" id="h-@list.Id">@Model.DayTitle(day) <span class="md-group__count">@list.Rows.Count</span></h2>
+                </div>
+                <partial name="_TaskList" model="list" />
+            </section>
+        }
+    }
     else
     {
         <partial name="_TaskList" model="Model.List" />

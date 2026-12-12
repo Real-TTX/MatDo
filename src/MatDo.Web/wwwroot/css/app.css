@@ -447,6 +447,9 @@ html[lang="de"] .md-offline-page [lang="en"], html[lang="en"] .md-offline-page [
 .md-putz__item--done .md-putz__name { color: var(--mat-text-muted); text-decoration: line-through; }
 
 /* the history of a task: who checked it off, when, for which date */
+.md-order { list-style: none; margin: 0 0 var(--mat-space-3); padding: 0; display: grid; gap: var(--mat-space-1); }
+.md-order__item { padding: var(--mat-space-1) var(--mat-space-2); border-radius: var(--mat-radius); color: var(--mat-text-muted); }
+.md-order__item.is-current { background: var(--mat-accent-soft); color: var(--mat-text); font-weight: 600; }
 .md-history { list-style: none; margin: 0; padding: 0; }
 .md-history__item { display: flex; align-items: flex-start; gap: var(--mat-space-3); padding: var(--mat-space-2) 0; border-top: 1px solid var(--mat-border); }
 .md-history__item:first-child { border-top: 0; }
@@ -514,7 +517,8 @@ body[data-md-dragging] * { cursor: grabbing !important; }
 .md-cal__day.is-outside .md-cal__dnum { color: var(--mat-text-muted); }
 .md-cal__day.is-drop { background: var(--mat-accent-soft); box-shadow: inset 0 0 0 2px var(--mat-accent); }
 .md-cal__dayhead { display: flex; align-items: center; justify-content: space-between; }
-.md-cal__num { display: inline-flex; align-items: center; gap: var(--mat-space-1); min-height: 28px; padding: 0 6px; border: 0; border-radius: var(--mat-radius); background: none; color: var(--mat-text); font: inherit; font-size: var(--mat-fs-sm); cursor: pointer; }
+.md-cal__num { display: inline-flex; align-items: center; gap: var(--mat-space-1); min-height: 28px; padding: 0 6px; border: 0; border-radius: var(--mat-radius); background: none; color: var(--mat-text); font: inherit; font-size: var(--mat-fs-sm); text-decoration: none; cursor: pointer; }
+.md-cal__quick { margin-block-end: var(--mat-space-3); }
 .md-cal__num:hover { background: var(--mat-surface-3); }
 .md-cal__dnum { display: inline-grid; place-items: center; min-width: 24px; height: 24px; border-radius: 12px; font-weight: 600; }
 .md-cal__day.is-today .md-cal__dnum { background: var(--mat-accent); color: var(--mat-on-accent); }

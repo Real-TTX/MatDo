@@ -24,6 +24,7 @@
   "Common.Optional": { "en": "optional", "de": "optional" },
   "Common.Save": { "en": "Save", "de": "Speichern" },
   "Common.Saved": { "en": "Saved.", "de": "Gespeichert." },
+  "Common.SavedMerged": { "en": "Saved. It was changed on another device meanwhile: both changes are in.", "de": "Gespeichert. Es wurde inzwischen auf einem anderen Gerät geändert: Beide Änderungen sind darin." },
   "Common.SavedNamed": { "en": "“{0}” saved.", "de": "„{0}“ gespeichert." },
   "Common.Sections": { "en": "Sections", "de": "Bereiche" },
   "Common.Status": { "en": "Status", "de": "Status" },
