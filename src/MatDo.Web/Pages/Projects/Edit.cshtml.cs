@@ -23,6 +23,16 @@ public sealed class EditModel(MatDoDb db, ProjectService projects, TeamService t
 
     [BindProperty] public bool IsArchived { get; set; }
 
+    /// <summary>The view of the project (list, board, calendar); a newer client's view shows as the list and stays while the person does not choose another.</summary>
+    [BindProperty] public string View { get; set; } = ProjectViews.List;
+
+    public List<Choice> ViewChoices { get; } =
+    [
+        new(ProjectViews.List, Text.T("Projects.Views.List")),
+        new(ProjectViews.Board, Text.T("Projects.Views.Board")),
+        new(ProjectViews.Calendar, Text.T("Projects.Views.Calendar")),
+    ];
+
     public List<Choice> TeamChoices { get; private set; } = [];
 
     public int OpenTasks { get; private set; }
@@ -44,6 +54,7 @@ public sealed class EditModel(MatDoDb db, ProjectService projects, TeamService t
             Team = project.TeamId?.ToString(CultureInfo.InvariantCulture) ?? string.Empty;
             IsFavorite = project.IsFavorite;
             IsArchived = project.IsArchived;
+            View = ProjectViews.Of(project.View);
             OpenTasks = await db.Tasks.CountAsync(t => t.ProjectId == id && !t.IsCompleted);
         }
         else if (team is { } t)
@@ -127,6 +138,11 @@ public sealed class EditModel(MatDoDb db, ProjectService projects, TeamService t
         project.TeamId = teamId;
         project.IsFavorite = IsFavorite;
         project.IsArchived = IsArchived;
+        if (ProjectViews.IsKnown(View) && View != ProjectViews.Of(project.View))
+        {
+            project.View = View;
+        }
+
         await db.SaveChangesAsync();
         Flash(IsNew ? Text.T("Common.CreatedNamed", project.Name) : Text.T("Common.Saved"));
         return RedirectToPage("/Projects/View", new { id = project.Id });

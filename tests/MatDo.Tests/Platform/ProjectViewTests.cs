@@ -186,4 +186,50 @@ public sealed class ProjectViewTests(MatDoFactory site) : IClassFixture<MatDoFac
         Assert.Equal(HttpStatusCode.NotFound, (await PostAppAsync(browser, $"/api/app/tasks/{a}/project", new { projectId = long.Parse((string)bens["id"]!) })).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await PostAppAsync(ben, $"/api/app/tasks/{a}/project", new { projectId = long.Parse((string)bens["id"]!) })).StatusCode);
     }
+
+    [DbFact]
+    public async Task The_list_of_projects_starts_with_the_inbox_and_names_sections_and_views()
+    {
+        var (api, browser) = await PersonAsync("v-anna5@example.com", "Anna");
+        await OkAsync(await api.PostJsonAsync(P("projects"), new { name = "Garten", view = "board", sections = new[] { "Frühling", "Sommer" } }), HttpStatusCode.Created);
+
+        var html = await (await browser.GetAsync("/Projects")).Content.ReadAsStringAsync();
+        var body = html.Split("<tbody>")[1].Split("</tbody>")[0];
+        Assert.True(body.IndexOf(">Inbox<", StringComparison.Ordinal) is > 0 and var inbox && inbox < body.IndexOf(">Garten<", StringComparison.Ordinal), "the inbox is the first row");
+        var garden = body[body.IndexOf(">Garten<", StringComparison.Ordinal)..];
+        garden = garden[..garden.IndexOf("</tr>", StringComparison.Ordinal)];
+        Assert.Matches(">2</td>", garden);
+        Assert.Contains("Board", garden);
+
+        // a search that does not fit the inbox leaves it out; the archived projects too
+        Assert.DoesNotContain(">Inbox<", (await (await browser.GetAsync("/Projects?q=Gart")).Content.ReadAsStringAsync()).Split("<tbody>")[1].Split("</tbody>")[0]);
+    }
+
+    [DbFact]
+    public async Task The_view_is_a_field_of_the_page_of_the_project_and_a_newer_clients_view_stays()
+    {
+        var (api, browser) = await PersonAsync("v-anna6@example.com", "Anna");
+        var pid = (string)(await OkAsync(await api.PostJsonAsync(P("projects"), new { name = "Umzug" }), HttpStatusCode.Created))["id"]!;
+
+        var html = await (await browser.GetAsync($"/Projects/Edit?id={pid}")).Content.ReadAsStringAsync();
+        var form = PageForm.Read(html, "name=\"Name\"");
+        Assert.Equal("list", form["View"]);
+        form["View"] = "calendar";
+        form["__RequestVerificationToken"] = Browser.Antiforgery(html);
+        Assert.Equal(HttpStatusCode.Redirect, (await browser.PostAsync($"/Projects/Edit?id={pid}", form)).StatusCode);
+        Assert.Equal("calendar", await ViewOfAsync(api, pid));
+
+        // a newer client's view shows as the list and stays while the page does not choose another
+        await api.PatchJsonAsync(P($"projects/{pid}"), new { view = "timeline" });
+        html = await (await browser.GetAsync($"/Projects/Edit?id={pid}")).Content.ReadAsStringAsync();
+        form = PageForm.Read(html, "name=\"Name\"");
+        Assert.Equal("list", form["View"]);
+        form["Color"] = "#299438";
+        form["__RequestVerificationToken"] = Browser.Antiforgery(html);
+        Assert.Equal(HttpStatusCode.Redirect, (await browser.PostAsync($"/Projects/Edit?id={pid}", form)).StatusCode);
+        Assert.Equal("timeline", await ViewOfAsync(api, pid));
+    }
+
+    private static async Task<string> ViewOfAsync(HttpClient api, string pid)
+        => (string)(await OkAsync(await api.GetAsync(P("changes"))))["projects"]!.AsArray().Single(p => (string)p!["id"]! == pid)!["view"]!;
 }

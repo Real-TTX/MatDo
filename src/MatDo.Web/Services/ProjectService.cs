@@ -4,7 +4,11 @@ using Microsoft.EntityFrameworkCore;
 namespace MatDo.Services;
 
 /// <summary>One project as the menu and the lists show it.</summary>
-public sealed record ProjectInfo(long Id, string Name, string Color, bool IsInbox, bool IsFavorite, bool IsArchived, long? TeamId, string? TeamName, long? ParentId, int Open, int SortOrder);
+public sealed record ProjectInfo(long Id, string Name, string Color, bool IsInbox, bool IsFavorite, bool IsArchived, long? TeamId, string? TeamName, long? ParentId, int Open, int SortOrder)
+{
+    /// <summary>How the project is shown (<see cref="ProjectViews.Of"/>: list, board or calendar).</summary>
+    public string View { get; init; } = ProjectViews.List;
+}
 
 /// <summary>
 /// Who sees which project: a personal project (no team) only its owner, a project of a team every member of the team. Everything below a project
@@ -49,15 +53,23 @@ public sealed class ProjectService(MatDoDb db)
             .Where(p => includeArchived || !p.IsArchived)
             .Select(p => new
             {
-                p.Id, p.Name, p.Color, p.IsInbox, p.IsFavorite, p.IsArchived, p.TeamId, TeamName = p.Team != null ? p.Team.Name : null, p.ParentId, p.SortOrder,
+                p.Id, p.Name, p.Color, p.IsInbox, p.IsFavorite, p.IsArchived, p.TeamId, TeamName = p.Team != null ? p.Team.Name : null, p.ParentId, p.SortOrder, p.View,
                 Open = db.Tasks.Count(t => t.ProjectId == p.Id && !t.IsCompleted && t.ParentId == null),
             })
             .AsNoTracking()
             .ToListAsync();
         return rows
-            .Select(r => new ProjectInfo(r.Id, r.Name, r.Color, r.IsInbox, r.IsFavorite, r.IsArchived, r.TeamId, r.TeamName, r.ParentId, r.Open, r.SortOrder))
+            .Select(r => new ProjectInfo(r.Id, r.Name, r.Color, r.IsInbox, r.IsFavorite, r.IsArchived, r.TeamId, r.TeamName, r.ParentId, r.Open, r.SortOrder) { View = ProjectViews.Of(r.View) })
             .OrderByDescending(p => p.IsInbox).ThenBy(p => p.TeamName ?? string.Empty).ThenBy(p => p.SortOrder).ThenBy(p => p.Name, StringComparer.CurrentCultureIgnoreCase)
             .ToList();
+    }
+
+    /// <summary>The number of sections of each project the person sees (the list of projects).</summary>
+    public async Task<Dictionary<long, int>> SectionCountsAsync(long userId)
+    {
+        var ids = VisibleIds(userId);
+        return await db.Sections.Where(s => ids.Contains(s.ProjectId)).GroupBy(s => s.ProjectId)
+            .Select(g => new { g.Key, Count = g.Count() }).ToDictionaryAsync(x => x.Key, x => x.Count);
     }
 
     /// <summary>May the person change the project itself (name, colour, team, delete)? The owner, or the owner of its team.</summary>

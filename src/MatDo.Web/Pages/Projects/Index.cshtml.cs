@@ -6,7 +6,10 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace MatDo.Pages.Projects;
 
-/// <summary>The list of projects: the toolbar (search, filter by team and state, sort), the table, the pager, the list actions.</summary>
+/// <summary>
+/// The list of projects: the toolbar (search, filter by team and state, sort), the table (the inbox first, then the projects with their team, open tasks,
+/// sections and view), the pager, the list actions.
+/// </summary>
 public sealed class IndexModel(ProjectService projects, TeamService teams) : AppPageModel
 {
     private const int PageSize = 25;
@@ -17,9 +20,16 @@ public sealed class IndexModel(ProjectService projects, TeamService teams) : App
 
     public List<ProjectInfo> Items { get; private set; } = [];
 
+    /// <summary>The inbox as the first row (on the first page, while the tools do not leave it out).</summary>
+    public ProjectInfo? Inbox { get; private set; }
+
+    /// <summary>The number of sections of each project.</summary>
+    public Dictionary<long, int> SectionCounts { get; private set; } = [];
+
     public async Task OnGetAsync()
     {
-        var all = (await projects.ListAsync(UserId, includeArchived: true)).Where(p => !p.IsInbox).ToList();
+        var everything = await projects.ListAsync(UserId, includeArchived: true);
+        var all = everything.Where(p => !p.IsInbox).ToList();
         var search = ListQuery.Text(Request, "q");
         var team = ListQuery.Text(Request, "team");
         var state = ListQuery.Text(Request, "state");
@@ -88,6 +98,14 @@ public sealed class IndexModel(ProjectService projects, TeamService teams) : App
 
         var page = ListQuery.Page(Request);
         Items = ListQuery.Slice(filtered, page, PageSize).ToList();
+        var inbox = everything.FirstOrDefault(p => p.IsInbox);
+        if (inbox is not null && page == 1 && (team is null or "personal") && (state is null or "all")
+            && (search is null || Text.T("Project.Inbox").Contains(search, StringComparison.CurrentCultureIgnoreCase)))
+        {
+            Inbox = inbox;
+        }
+
+        SectionCounts = await projects.SectionCountsAsync(UserId);
         Pager = new PagerModel { Page = page, PageSize = PageSize, Total = filtered.Count, Url = Toolbar.UrlWithPage };
     }
 }

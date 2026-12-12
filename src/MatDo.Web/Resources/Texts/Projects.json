@@ -17,6 +17,8 @@
   "Projects.Col.Project": { "en": "Project", "de": "Projekt" },
   "Projects.Col.Team": { "en": "Team", "de": "Team" },
   "Projects.Col.Open": { "en": "Open", "de": "Offen" },
+  "Projects.Col.Sections": { "en": "Sections", "de": "Abschnitte" },
+  "Projects.Col.View": { "en": "View", "de": "Ansicht" },
   "Projects.Personal": { "en": "Personal", "de": "Persönlich" },
   "Projects.PersonalOnlyMe": { "en": "Personal (only me)", "de": "Persönlich (nur ich)" },
   "Projects.TeamNamed": { "en": "Team {0}", "de": "Team {0}" },
