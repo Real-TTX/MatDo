@@ -50,7 +50,11 @@ public sealed class EditModel(MatDoDb db, ProjectService projects, TaskService t
 
     public TaskItem Item { get; private set; } = null!;
 
+    /// <summary>The task this one is a sub-task of (null: a task of its own).</summary>
     public TaskItem? Parent { get; private set; }
+
+    /// <summary>Every task above this one, the top one first (the breadcrumbs: project › parents › task).</summary>
+    public List<TaskItem> Parents { get; private set; } = [];
 
     public List<Choice> ProjectChoices { get; private set; } = [];
 
@@ -111,7 +115,7 @@ public sealed class EditModel(MatDoDb db, ProjectService projects, TaskService t
             ModelState.AddModelError(nameof(Name), Text.T("Common.NameRequired"));
         }
 
-        var project = Item.ParentId is null ? await projects.FindAsync(UserId, ProjectId) : Item.Project;
+        var project = await projects.FindAsync(UserId, ProjectId);
         if (project is null)
         {
             ModelState.AddModelError(nameof(ProjectId), Text.T("Projects.NotFound"));
@@ -163,20 +167,18 @@ public sealed class EditModel(MatDoDb db, ProjectService projects, TaskService t
         Item.Description = string.IsNullOrWhiteSpace(Description) ? null : Description.Trim();
         if (Item.ProjectId != project!.Id)
         {
-            Item.ProjectId = project.Id;
-            Item.SectionId = null;
-            Item.SortOrder = await tasks.NextSortOrderAsync(project.Id);
-            // the sub-tasks go along, to any depth
-            (await tasks.DescendantsAsync(Item.Id)).ForEach(c => { c.ProjectId = project.Id; c.SectionId = null; });
+            // another project (as the menu's drag): the task leaves its section and its parent, its sub-tasks go along to any depth
+            Item.ParentId = null;
+            await tasks.MoveToProjectAsync(Item, project, keepSection: false);
         }
 
-        if (long.TryParse(SectionId, out var section) && await db.Sections.AnyAsync(s => s.Id == section && s.ProjectId == Item.ProjectId))
+        long? section = long.TryParse(SectionId, out var s) && await db.Sections.AnyAsync(x => x.Id == s && x.ProjectId == Item.ProjectId) ? s : null;
+        if (section != Item.SectionId && (section is not null || string.IsNullOrEmpty(SectionId)))
         {
+            // another section (as a card moved on the board): a sub-task stands on its own there; its sub-tasks go along
             Item.SectionId = section;
-        }
-        else if (string.IsNullOrEmpty(SectionId))
-        {
-            Item.SectionId = null;
+            Item.ParentId = null;
+            (await tasks.DescendantsAsync(Item.Id)).ForEach(c => c.SectionId = section);
         }
 
         Item.DueDate = due;
@@ -204,7 +206,8 @@ public sealed class EditModel(MatDoDb db, ProjectService projects, TaskService t
 
         await db.SaveChangesAsync();
         Flash(Text.T("Common.Saved"));
-        return LocalRedirect(BackUrl);
+        // a sub-task that left its parent goes back to its new place, not to the parent it left
+        return LocalRedirect(Parent is not null && Item.ParentId is null && string.IsNullOrEmpty(ReturnUrl) ? Url.Page("/Projects/View", new { id = Item.ProjectId })! : BackUrl);
     }
 
     public async Task<IActionResult> OnPostCompleteAsync()
@@ -217,6 +220,22 @@ public sealed class EditModel(MatDoDb db, ProjectService projects, TaskService t
         var (completed, next) = await tasks.CompleteAsync(UserId, Id, Today);
         Flash(completed ? Text.T("Tasks.CompletedNamed", Item.Content) : next is { } n ? Text.T("Tasks.NextDue", Dates.Relative(n, Today)) : Text.T("Common.Saved"));
         return LocalRedirect(completed ? BackUrl : Url.Page("/Tasks/Edit", new { id = Id })!);
+    }
+
+    /// <summary>Opens a completed task again (through <see cref="TaskService.ReopenAsync"/>: its check-off leaves the history; a task completed without one opens too).</summary>
+    public async Task<IActionResult> OnPostReopenAsync()
+    {
+        if (!await LoadAsync())
+        {
+            return NotFound();
+        }
+
+        if (Item.IsCompleted && await tasks.ReopenAsync(UserId, Id))
+        {
+            Flash(Text.T("Tasks.Reopened"));
+        }
+
+        return RedirectToPage("/Tasks/Edit", new { id = Id });
     }
 
     /// <summary>Takes the newest check-off back (a repeating task goes back to that date and that person).</summary>
@@ -262,8 +281,7 @@ public sealed class EditModel(MatDoDb db, ProjectService projects, TaskService t
         var text = CommentText.Trim();
         if (text.Length > 0)
         {
-            db.Comments.Add(new TaskComment { TaskId = Id, AuthorId = UserId, Text = text.Length > 5000 ? text[..5000] : text });
-            await db.SaveChangesAsync();
+            await tasks.AddCommentAsync(UserId, Id, text);
             Flash(Text.T("Comments.Saved"));
         }
 
@@ -333,7 +351,21 @@ public sealed class EditModel(MatDoDb db, ProjectService projects, TaskService t
         }
 
         Item = task;
-        Parent = task.ParentId is { } p ? await tasks.Visible(UserId).AsNoTracking().FirstOrDefaultAsync(t => t.Id == p) : null;
+        Parents = [];
+        var seen = new HashSet<long> { task.Id }; // a loop in the data never runs forever
+        for (var up = task.ParentId; up is { } p && seen.Add(p);)
+        {
+            var parent = await tasks.Visible(UserId).AsNoTracking().FirstOrDefaultAsync(t => t.Id == p);
+            if (parent is null)
+            {
+                break;
+            }
+
+            Parents.Insert(0, parent);
+            up = parent.ParentId;
+        }
+
+        Parent = Parents.Count > 0 ? Parents[^1] : null;
         ViewData["ActiveProject"] = task.ProjectId;
         return true;
     }

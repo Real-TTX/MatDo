@@ -212,7 +212,7 @@ public sealed class MatDoDb(DbContextOptions<MatDoDb> options, CurrentPerson? cu
             e.HasIndex(x => x.TaskId);
             e.HasOne<TaskItem>().WithMany().HasForeignKey(x => x.TaskId).OnDelete(DeleteBehavior.Cascade);
             e.HasOne(x => x.Author).WithMany().HasForeignKey(x => x.AuthorId).OnDelete(DeleteBehavior.Cascade);
-            e.Property(x => x.Text).HasMaxLength(5000);
+            e.Property(x => x.Text).HasMaxLength(TaskComment.MaxLength);
             e.HasQueryFilter(x => x.UpdateState != SoftEntity.Deleted);
         });
 

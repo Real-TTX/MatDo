@@ -24,6 +24,7 @@
   "Tasks.History.Gone": { "en": "A deleted account", "de": "Ein gelöschtes Konto" },
   "Tasks.History.For": { "en": "for {0}", "de": "für {0}" },
   "Tasks.History.Turn": { "en": "{0}’s turn", "de": "{0} war dran" },
+  "Tasks.History.Next": { "en": "→ {0}", "de": "→ {0}" },
   "Tasks.History.Undo": { "en": "Undo", "de": "Rückgängig" },
   "Tasks.History.Undone": { "en": "Taken back.", "de": "Zurückgenommen." },
   "Tasks.History.CannotUndo": { "en": "This can no longer be taken back: the task was changed since.", "de": "Das lässt sich nicht mehr zurücknehmen: Die Aufgabe wurde seitdem geändert." },

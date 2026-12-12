@@ -258,9 +258,9 @@ public sealed class ListImportService(MatDoDb db, PeopleService people)
             foreach (var c in record.Comments)
             {
                 var text = c.Text ?? string.Empty;
-                if (text.Length > 5000)
+                if (text.Length > Data.TaskComment.MaxLength)
                 {
-                    text = text[..5000];
+                    text = text[..Data.TaskComment.MaxLength];
                     counts.TruncatedComments++;
                 }
 

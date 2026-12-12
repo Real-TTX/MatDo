@@ -6,9 +6,9 @@
     ViewData["Title"] = t.Content;
     ViewData["OwnHead"] = true;
     var crumbs = new List<(string, string?)> { (t.Project!.IsInbox ? L["Project.Inbox"].Value : t.Project.Name, Url.Page("/Projects/View", new { id = t.ProjectId })) };
-    if (Model.Parent is not null)
+    foreach (var parent in Model.Parents)
     {
-        crumbs.Add((Model.Parent.Content, Url.Page("/Tasks/Edit", new { id = Model.Parent.Id })));
+        crumbs.Add((parent.Content, Url.Page("/Tasks/Edit", new { id = parent.Id })));
     }
     crumbs.Add((t.Content, null));
     ViewData["Crumbs"] = crumbs;
@@ -47,13 +47,11 @@
         <div class="mat-col-12 mat-col-lg-4">
             <div class="mat-card">
                 <div class="mat-card__body mat-form">
-                    @if (Model.Parent is null)
+                    @* a sub-task too: another project or section makes it a task of its own there *@
+                    <md-field name="ProjectId" kind="picker" label="@L["Tasks.Project"]" value="@Model.ProjectId" options="Model.ProjectChoices" picker="search" />
+                    @if (Model.SectionChoices.Count > 1)
                     {
-                        <md-field name="ProjectId" kind="picker" label="@L["Tasks.Project"]" value="@Model.ProjectId" options="Model.ProjectChoices" picker="search" />
-                        @if (Model.SectionChoices.Count > 1)
-                        {
-                            <md-field name="SectionId" kind="select" label="@L["Tasks.Section"]" value="@Model.SectionId" options="Model.SectionChoices" hint="@L["Tasks.Section.Hint"]" />
-                        }
+                        <md-field name="SectionId" kind="select" label="@L["Tasks.Section"]" value="@Model.SectionId" options="Model.SectionChoices" hint="@L["Tasks.Section.Hint"]" />
                     }
                     @* when: date, time, repeat and the date in words are one field, with the panel of the quick add (_DuePop, pick.js) *@
                     <div class="mat-field">
@@ -106,6 +104,11 @@
             var completeLabel = L[t.Recurrence is null ? "Tasks.Complete" : "Tasks.CompleteNext"].Value;
             <button type="submit" class="mat-btn mat-btn--secondary md-btn-collapse" formnovalidate asp-page="/Tasks/Edit" asp-page-handler="Complete" asp-route-id="@t.Id" aria-label="@completeLabel" data-tip="@completeLabel">@Ui.Icon("check")<span>@completeLabel</span></button>
         }
+        else
+        {
+            var reopenLabel = L["Tasks.Reopen"].Value;
+            <button type="submit" class="mat-btn mat-btn--secondary md-btn-collapse" formnovalidate asp-page="/Tasks/Edit" asp-page-handler="Reopen" asp-route-id="@t.Id" aria-label="@reopenLabel" data-tip="@reopenLabel">@Ui.Icon("back")<span>@reopenLabel</span></button>
+        }
     </md-buttons>
 </form>
 
@@ -130,6 +133,10 @@
                             @if (h.DueDate is { } hd)
                             {
                                 <span class="md-meta">@Ui.Icon(t.Recurrence is null ? "calendar" : "repeat")@L["Tasks.History.For", Dates.Short(hd)]</span>
+                            }
+                            @if (h.NextDue is { } nd)
+                            {
+                                <span class="md-meta">@L["Tasks.History.Next", Dates.Short(nd)]</span>
                             }
                             @if (h.Turn is { } turn)
                             {
@@ -174,7 +181,7 @@
         </ul>
     }
     <form class="mat-form md-comment-form" method="post" asp-page-handler="Comment" asp-route-id="@t.Id" novalidate>
-        <md-field name="CommentText" id="CommentText" kind="textarea" label="@L["Comments.New"]" rows="2" maxlength="5000" />
+        <md-field name="CommentText" id="CommentText" kind="textarea" label="@L["Comments.New"]" rows="2" maxlength="@TaskComment.MaxLength" />
         <div class="mat-btn-row mat-btn-row--plain">
             <button type="submit" class="mat-btn mat-btn--secondary mat-btn--sm">@Ui.Icon("message-square")<span>@L["Comments.Add"]</span></button>
         </div>

@@ -290,6 +290,9 @@ public sealed class TaskRotation : Entity
 
 public sealed class TaskComment : SoftEntity
 {
+    /// <summary>The longest comment: the pages, the API for apps and the move of old lists cut there.</summary>
+    public const int MaxLength = 10000;
+
     public long TaskId { get; set; }
 
     public long AuthorId { get; set; }
