@@ -109,6 +109,29 @@ public sealed class RecordFormatTests
     }
 
     [Fact]
+    public void A_missing_field_keeps_the_records_default()
+    {
+        foreach (var options in new[] { RecordFormat.Options, Chained })
+        {
+            var task = JsonSerializer.Deserialize<TaskItem>("""{"id":"t"}""", options)!;
+            Assert.Equal(4, task.Priority);
+            Assert.Equal(TaskSources.App, task.Source);
+            Assert.Equal("", task.Content);
+            Assert.NotNull(task.Labels);
+            Assert.NotNull(task.Comments);
+            Assert.NotNull(task.Completions);
+            var project = JsonSerializer.Deserialize<TaskProject>("""{"id":"p"}""", options)!;
+            Assert.Equal(ProjectViews.List, project.View);
+            Assert.Equal("#808080", project.Color);
+            Assert.NotNull(project.Sections);
+            var settings = JsonSerializer.Deserialize<ListSettings>("""{}""", options)!;
+            Assert.Equal(ListSettings.SettingsId, settings.Id);
+            Assert.NotNull(settings.Keywords);
+            Assert.Equal("", JsonSerializer.Deserialize<TaskLabel>("""{"id":"l"}""", options)!.UpdatedBy);
+        }
+    }
+
+    [Fact]
     public void Reading_is_case_insensitive_and_takes_seconds_of_a_time()
     {
         var task = JsonSerializer.Deserialize<TaskItem>("""{"ID":"t","Content":"x","dueTime":"07:30:00","priority":1}""", RecordFormat.Options)!;

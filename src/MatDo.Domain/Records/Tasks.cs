@@ -39,11 +39,11 @@ public interface ITaskRecord
 /// <summary>A section of a project (a heading its tasks are grouped under).</summary>
 public sealed record ProjectSection
 {
-    public string Id { get; init; } = "";
+    public string Id { get; set; } = "";
 
-    public string Name { get; init; } = "";
+    public string Name { get; set; } = "";
 
-    public int SortOrder { get; init; }
+    public int SortOrder { get; set; }
 
     [JsonExtensionData]
     public Dictionary<string, JsonElement>? Extra { get; set; }
@@ -52,42 +52,42 @@ public sealed record ProjectSection
 /// <summary>A project with its sections. Exactly one project of a list is the inbox ("Eingang").</summary>
 public sealed record TaskProject : ITaskRecord
 {
-    public string Id { get; init; } = "";
+    public string Id { get; set; } = "";
 
-    public long Revision { get; init; }
+    public long Revision { get; set; }
 
-    public DateTimeOffset UpdatedAt { get; init; }
+    public DateTimeOffset UpdatedAt { get; set; }
 
-    public string UpdatedBy { get; init; } = "";
+    public string UpdatedBy { get; set; } = "";
 
-    public int? FormatVersion { get; init; }
+    public int? FormatVersion { get; set; }
 
-    public string Name { get; init; } = "";
+    public string Name { get; set; } = "";
 
     /// <summary>One of MatDo's palette (<see cref="Palette"/>).</summary>
-    public string Color { get; init; } = "#808080";
+    public string Color { get; set; } = "#808080";
 
-    public string? ParentId { get; init; }
+    public string? ParentId { get; set; }
 
-    public bool IsInbox { get; init; }
+    public bool IsInbox { get; set; }
 
-    public bool IsFavorite { get; init; }
+    public bool IsFavorite { get; set; }
 
-    public bool IsArchived { get; init; }
+    public bool IsArchived { get; set; }
 
-    public int SortOrder { get; init; }
+    public int SortOrder { get; set; }
 
-    public IReadOnlyList<ProjectSection> Sections { get; init; } = [];
+    public IReadOnlyList<ProjectSection> Sections { get; set; } = [];
 
     /// <summary>How the project is shown: <see cref="ProjectViews.List"/>, <see cref="ProjectViews.Board"/> or <see cref="ProjectViews.Calendar"/> (docs/FORMAT.md ›
     /// Project). The project's, not a device's: every device and every member of a MatDo team sees the same. A newer client's view is kept as it came and
     /// shown as the list (<see cref="ProjectViews.Of"/>).</summary>
-    public string View { get; init; } = ProjectViews.List;
+    public string View { get; set; } = ProjectViews.List;
 
     /// <summary>The team of a MatDo project (read only, only from MatDo).</summary>
-    public string? TeamId { get; init; }
+    public string? TeamId { get; set; }
 
-    public string? TeamName { get; init; }
+    public string? TeamName { get; set; }
 
     [JsonExtensionData]
     public Dictionary<string, JsonElement>? Extra { get; set; }
@@ -111,23 +111,23 @@ public static class ProjectViews
 /// <summary>A label of tasks.</summary>
 public sealed record TaskLabel : ITaskRecord
 {
-    public string Id { get; init; } = "";
+    public string Id { get; set; } = "";
 
-    public long Revision { get; init; }
+    public long Revision { get; set; }
 
-    public DateTimeOffset UpdatedAt { get; init; }
+    public DateTimeOffset UpdatedAt { get; set; }
 
-    public string UpdatedBy { get; init; } = "";
+    public string UpdatedBy { get; set; } = "";
 
-    public int? FormatVersion { get; init; }
+    public int? FormatVersion { get; set; }
 
-    public string Name { get; init; } = "";
+    public string Name { get; set; } = "";
 
-    public string Color { get; init; } = "#808080";
+    public string Color { get; set; } = "#808080";
 
-    public bool IsFavorite { get; init; }
+    public bool IsFavorite { get; set; }
 
-    public int SortOrder { get; init; }
+    public int SortOrder { get; set; }
 
     [JsonExtensionData]
     public Dictionary<string, JsonElement>? Extra { get; set; }
@@ -136,13 +136,13 @@ public sealed record TaskLabel : ITaskRecord
 /// <summary>A comment of a task.</summary>
 public sealed record TaskComment
 {
-    public string Id { get; init; } = "";
+    public string Id { get; set; } = "";
 
-    public string Author { get; init; } = "";
+    public string Author { get; set; } = "";
 
-    public string Text { get; init; } = "";
+    public string Text { get; set; } = "";
 
-    public DateTimeOffset CreatedAt { get; init; }
+    public DateTimeOffset CreatedAt { get; set; }
 
     [JsonExtensionData]
     public Dictionary<string, JsonElement>? Extra { get; set; }
@@ -151,15 +151,15 @@ public sealed record TaskComment
 /// <summary>One check-off of a task: when, by whom, for which date, and the date a repeating task moved to.</summary>
 public sealed record TaskCompletion
 {
-    public string Id { get; init; } = "";
+    public string Id { get; set; } = "";
 
-    public DateTimeOffset At { get; init; }
+    public DateTimeOffset At { get; set; }
 
-    public string By { get; init; } = "";
+    public string By { get; set; } = "";
 
-    public DateOnly? DueDate { get; init; }
+    public DateOnly? DueDate { get; set; }
 
-    public DateOnly? NextDue { get; init; }
+    public DateOnly? NextDue { get; set; }
 
     [JsonExtensionData]
     public Dictionary<string, JsonElement>? Extra { get; set; }
@@ -168,63 +168,63 @@ public sealed record TaskCompletion
 /// <summary>A task. Dates are "floating" (the person's day, no zone), like MatDo.</summary>
 public sealed record TaskItem : ITaskRecord
 {
-    public string Id { get; init; } = "";
+    public string Id { get; set; } = "";
 
-    public long Revision { get; init; }
+    public long Revision { get; set; }
 
-    public DateTimeOffset UpdatedAt { get; init; }
+    public DateTimeOffset UpdatedAt { get; set; }
 
-    public string UpdatedBy { get; init; } = "";
+    public string UpdatedBy { get; set; } = "";
 
-    public int? FormatVersion { get; init; }
+    public int? FormatVersion { get; set; }
 
-    public DateTimeOffset CreatedAt { get; init; }
+    public DateTimeOffset CreatedAt { get; set; }
 
-    public string ProjectId { get; init; } = "";
+    public string ProjectId { get; set; } = "";
 
-    public string? SectionId { get; init; }
+    public string? SectionId { get; set; }
 
-    public string? ParentId { get; init; }
+    public string? ParentId { get; set; }
 
-    public string Content { get; init; } = "";
+    public string Content { get; set; } = "";
 
-    public string? Description { get; init; }
+    public string? Description { get; set; }
 
     /// <summary>1 (highest) … 4 (none), as MatDo.</summary>
-    public int Priority { get; init; } = 4;
+    public int Priority { get; set; } = 4;
 
-    public DateOnly? DueDate { get; init; }
+    public DateOnly? DueDate { get; set; }
 
     [JsonConverter(typeof(ShortTimeConverter))]
-    public TimeOnly? DueTime { get; init; }
+    public TimeOnly? DueTime { get; set; }
 
     /// <summary>MatDo's rule (<c>d:1</c>, <c>w:1:1,4</c>, <c>m:1:L;c;u=2027-06-30</c>; <see cref="MatDo.Domain.Parsing.Recurrence"/>).</summary>
-    public string? Recurrence { get; init; }
+    public string? Recurrence { get; set; }
 
-    public string? RecurrenceText { get; init; }
+    public string? RecurrenceText { get; set; }
 
-    public DateOnly? DeadlineDate { get; init; }
+    public DateOnly? DeadlineDate { get; set; }
 
     /// <summary>The ids of the labels.</summary>
-    public IReadOnlyList<string> Labels { get; init; } = [];
+    public IReadOnlyList<string> Labels { get; set; } = [];
 
-    public bool IsCompleted { get; init; }
+    public bool IsCompleted { get; set; }
 
-    public DateTimeOffset? CompletedAt { get; init; }
+    public DateTimeOffset? CompletedAt { get; set; }
 
-    public int SortOrder { get; init; }
+    public int SortOrder { get; set; }
 
-    public string? AssigneeId { get; init; }
+    public string? AssigneeId { get; set; }
 
-    public string? AssigneeName { get; init; }
+    public string? AssigneeName { get; set; }
 
     /// <summary><c>App</c>, <c>Webhook</c>, <c>Offline</c>, <c>Mobile</c>.</summary>
-    public string Source { get; init; } = TaskSources.App;
+    public string Source { get; set; } = TaskSources.App;
 
-    public IReadOnlyList<TaskComment> Comments { get; init; } = [];
+    public IReadOnlyList<TaskComment> Comments { get; set; } = [];
 
     /// <summary>The check-offs, newest first, at most <see cref="MaxCompletions"/>.</summary>
-    public IReadOnlyList<TaskCompletion> Completions { get; init; } = [];
+    public IReadOnlyList<TaskCompletion> Completions { get; set; } = [];
 
     [JsonExtensionData]
     public Dictionary<string, JsonElement>? Extra { get; set; }
@@ -249,16 +249,16 @@ public sealed record ListSettings
 {
     public const string SettingsId = "settings";
 
-    public string Id { get; init; } = SettingsId;
+    public string Id { get; set; } = SettingsId;
 
-    public long Revision { get; init; }
+    public long Revision { get; set; }
 
-    public DateTimeOffset UpdatedAt { get; init; }
+    public DateTimeOffset UpdatedAt { get; set; }
 
-    public string UpdatedBy { get; init; } = "";
+    public string UpdatedBy { get; set; } = "";
 
     /// <summary>The words per kind, by the camelCase name of <see cref="KeywordKind"/> (<c>project</c>, <c>label</c>, …).</summary>
-    public Dictionary<string, List<string>> Keywords { get; init; } = new(StringComparer.OrdinalIgnoreCase);
+    public Dictionary<string, List<string>> Keywords { get; set; } = new(StringComparer.OrdinalIgnoreCase);
 
     [JsonExtensionData]
     public Dictionary<string, JsonElement>? Extra { get; set; }
