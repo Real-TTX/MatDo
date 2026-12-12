@@ -33,11 +33,14 @@ src/MatDo.Domain                THE domain, a package for the whole family (MatD
   Parsing/Recurrence.cs         rules d:n, wd, w:n[:dows 1,4], m:n[:day|L|1x1|Lx5], y:n, options ;c (from the check-off) ;u=date (end); NextDue() for checking off
                                 (null after the end: completed), FirstOnOrAfter() for a start date; the parser also reads "bis 31.12.", "ab Erledigung", "every!"
   Parsing/KeywordKind.cs        the kinds of keywords (stored numbers)
+  Calendar/ProjectCalendar.cs   the calendar of a project (pure, since 1.1): a month (its weeks from Monday) or a week, paging, the later dates of a repeating
+                                task (Occurrences); Days<T> with a row's fields (CalendarTask; MatDo: Services/TaskCalendar.cs, records: CalendarTask.Of);
+                                Fixtures/calendar.json (MatDo for iOS passes it too)
   Texts/Dates.cs, Text.cs       dates in words, the texts of the domain (EN/DE, the same as the catalog: DomainTextTests); Languages.Resolver = the request's
                                 language (Localization/Languages.cs, a module initializer); MatDo uses Dates through a global alias (MatDo.csproj)
   Records/                      the records of the format (ThixDo docs/FORMAT.md: a folder list, MatCloud's general sync), RecordFormat (source-generated JSON),
                                 TaskRules (check-off, reopen, merge per field) – MatDo's own API keeps its bodies (Services/Apps/AppRecords.cs)
-  Fixtures/*.json               the shared cases (quickadd, recurrence): MatDo.Domain.Tests checks them (MATDO_WRITE_FIXTURES=1 writes them anew), MatDo for iOS
+  Fixtures/*.json               the shared cases (quickadd, recurrence, calendar): MatDo.Domain.Tests checks them (MATDO_WRITE_FIXTURES=1 writes them anew), MatDo for iOS
                                 passes them too (Swift package MatDoFixtures of Package.swift, taken by the commit of a tag MatDo.Domain/v*)
 src/MatDo
   Program.cs                    composition root (cookie auth with DB sessions, MatIdentity sign-in, the bearer scheme of the apps, platform contract, razor conventions, rate limits "webhook"/"signin"/"appsignin"/"apps", /health, APIs)
@@ -49,7 +52,7 @@ src/MatDo
   Services/QuickAddService.cs   ParseContext of a person (projects, labels, sections, keywords) + CreateAsync (editor and webhook); manual choices win over the text, Default* lose
   Services/ProjectService.cs    visibility: personal (owner) or team (members) – every task query starts with Visible()
   Services/TaskService.cs       rows of lists (TaskRow), complete/reopen/delete/reorder, MoveToSectionAsync (a card of the board), MoveToProjectAsync (the menu, the API), labels
-  Services/ProjectCalendar.cs   the calendar of a project (pure): a month (its weeks from Monday) or a week, paging, the later dates of a repeating task (Occurrences)
+  Services/TaskCalendar.cs      the calendar of a project for MatDo's rows (ProjectCalendar of MatDo.Domain; CalendarDay/CalendarItem are global aliases in MatDo.csproj)
   Localization/                 TextCatalog + CatalogLocalizer (L, Text.T), Languages (en/de, provider, cookie), ClientTexts (html attributes, Js.* block)
   Resources/Texts/*.json        the texts, EN and DE
   Services/TeamService.cs, MenuService.cs (menus of the switcher), Ui.cs, TaskTools.cs (toolbar of task lists), QuickAddEditor.cs (editors of a page)

@@ -25,6 +25,9 @@
     <ProjectReference Include="..\MatDo.Domain\MatDo.Domain.csproj" />
     <Using Include="MatDo.Domain.Parsing" />
     <Using Include="MatDo.Domain.Texts.Dates" Alias="Dates" />
+    <Using Include="MatDo.Domain.Calendar.ProjectCalendar" Alias="ProjectCalendar" />
+    <Using Include="MatDo.Domain.Calendar.CalendarDay&lt;MatDo.Services.TaskRow&gt;" Alias="CalendarDay" />
+    <Using Include="MatDo.Domain.Calendar.CalendarItem&lt;MatDo.Services.TaskRow&gt;" Alias="CalendarItem" />
   </ItemGroup>
 
   <ItemGroup>

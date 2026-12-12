@@ -58,7 +58,7 @@ public sealed class ProjectCalendarTests
             Row(4, null),
             Row(5, new DateOnly(2027, 3, 1)),
         };
-        var days = ProjectCalendar.Days(ProjectCalendar.Week, Thursday, Thursday, rows);
+        var days = TaskCalendar.Days(ProjectCalendar.Week, Thursday, Thursday, rows);
         Assert.Equal(7, days.Count);
         var thursday = days.Single(d => d.Date == Thursday);
         Assert.True(thursday.IsToday);
@@ -68,6 +68,6 @@ public sealed class ProjectCalendarTests
         Assert.Equal(3, days.Sum(d => d.Items.Count(i => i.Row.Id == 3)));
         Assert.DoesNotContain(days, d => d.Items.Any(i => i.Row.Id is 4 or 5));
         Assert.All(days, d => Assert.True(d.InPeriod));
-        Assert.Contains(ProjectCalendar.Days(ProjectCalendar.Month, Thursday, Thursday, rows), d => !d.InPeriod);
+        Assert.Contains(TaskCalendar.Days(ProjectCalendar.Month, Thursday, Thursday, rows), d => !d.InPeriod);
     }
 }

@@ -179,7 +179,7 @@ public sealed class ViewModel(AppDbContext db, ProjectService projects, TaskServ
         }
 
         var anchor = Dates.ParseIso(date) ?? Today;
-        var days = ProjectCalendar.Days(mode, anchor, Today, rows);
+        var days = TaskCalendar.Days(mode, anchor, Today, rows);
         var chosen = Dates.ParseIso(day);
         var selected = chosen is { } c && days.Any(d => d.Date == c) ? c
             : days.Any(d => d.Date == Today && d.InPeriod) ? Today

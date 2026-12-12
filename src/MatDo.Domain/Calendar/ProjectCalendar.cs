@@ -1,15 +1,29 @@
-namespace MatDo.Services;
+using MatDo.Domain.Parsing;
+using MatDo.Domain.Records;
+
+namespace MatDo.Domain.Calendar;
 
 /// <summary>One task on a day of the calendar of a project: the task itself on its due date, or a later occurrence of a repeating task (shown, not moved).</summary>
-public sealed record CalendarItem(TaskRow Row, DateOnly Date, bool Occurrence);
+public sealed record CalendarItem<T>(T Row, DateOnly Date, bool Occurrence);
 
 /// <summary>A day of the calendar: its date, whether it belongs to the month shown, and the tasks on it (time first, then priority and order).</summary>
-public sealed record CalendarDay(DateOnly Date, bool InPeriod, bool IsToday, IReadOnlyList<CalendarItem> Items);
+public sealed record CalendarDay<T>(DateOnly Date, bool InPeriod, bool IsToday, IReadOnlyList<CalendarItem<T>> Items);
+
+/// <summary>
+/// What the calendar reads of a task, whatever row an app keeps: its date, time and rule, and what orders the tasks of a day (time first, then priority,
+/// then the manual order, then <see cref="Tie"/> – ordinal: MatDo's number written with 20 digits, a record's id as it is).
+/// </summary>
+public readonly record struct CalendarTask(DateOnly? DueDate, TimeOnly? DueTime, string? Recurrence, int Priority, int SortOrder, string Tie)
+{
+    /// <summary>The fields of a record of the format (a folder list, MatCloud's general sync).</summary>
+    public static CalendarTask Of(TaskItem task) => new(task.DueDate, task.DueTime, task.Recurrence, task.Priority, task.SortOrder, task.Id);
+}
 
 /// <summary>
 /// The calendar of a project (its view <c>calendar</c>): a month (the weeks that hold it, Monday first) or a week; the tasks by their due date, the later
 /// occurrences of a repeating task rolled forward from its date (<see cref="Recurrence.Next(string, DateOnly, DateOnly)"/>, until its end date). A rule that
-/// counts from the check-off has no later dates to show. Pure: the page reads the tasks, this places them.
+/// counts from the check-off has no later dates to show. Pure: the page reads the tasks, this places them. One code for MatDo's server, MatDo Desktop and
+/// MatCloud's module do; MatDo for iOS has a port that passes the fixtures (Fixtures/calendar.json).
 /// </summary>
 public static class ProjectCalendar
 {
@@ -84,37 +98,43 @@ public static class ProjectCalendar
         return result;
     }
 
+    /// <summary>The days of the period with the records of the format (MatDo Desktop, MatCloud): <see cref="CalendarTask.Of"/> of each row's task.</summary>
+    public static List<CalendarDay<T>> Days<T>(string mode, DateOnly anchor, DateOnly today, IReadOnlyList<T> rows, Func<T, TaskItem> task)
+        => Days(mode, anchor, today, rows, row => CalendarTask.Of(task(row)));
+
     /// <summary>The days of the period with their tasks: each open task with a date on its day, and the later occurrences of the repeating ones.</summary>
-    public static List<CalendarDay> Days(string mode, DateOnly anchor, DateOnly today, IReadOnlyList<TaskRow> rows)
+    public static List<CalendarDay<T>> Days<T>(string mode, DateOnly anchor, DateOnly today, IReadOnlyList<T> rows, Func<T, CalendarTask> fields)
     {
         var (from, to) = Range(mode, anchor);
-        var items = new List<CalendarItem>();
+        var items = new List<(CalendarItem<T> Item, CalendarTask Task)>();
         foreach (var row in rows)
         {
-            if (row.DueDate is not { } due)
+            var task = fields(row);
+            if (task.DueDate is not { } due)
             {
                 continue;
             }
 
             if (due >= from && due <= to)
             {
-                items.Add(new CalendarItem(row, due, false));
+                items.Add((new CalendarItem<T>(row, due, false), task));
             }
 
-            foreach (var o in Occurrences(row.Recurrence, due, from, to))
+            foreach (var o in Occurrences(task.Recurrence, due, from, to))
             {
-                items.Add(new CalendarItem(row, o, true));
+                items.Add((new CalendarItem<T>(row, o, true), task));
             }
         }
 
-        var byDay = items.GroupBy(i => i.Date).ToDictionary(g => g.Key, g => g
-            .OrderBy(i => i.Row.DueTime is null ? 1 : 0).ThenBy(i => i.Row.DueTime)
-            .ThenBy(i => i.Row.Priority).ThenBy(i => i.Row.SortOrder).ThenBy(i => i.Row.Id).ToList());
-        var days = new List<CalendarDay>();
+        var byDay = items.GroupBy(i => i.Item.Date).ToDictionary(g => g.Key, g => g
+            .OrderBy(i => i.Task.DueTime is null ? 1 : 0).ThenBy(i => i.Task.DueTime)
+            .ThenBy(i => i.Task.Priority).ThenBy(i => i.Task.SortOrder).ThenBy(i => i.Task.Tie, StringComparer.Ordinal)
+            .Select(i => i.Item).ToList());
+        var days = new List<CalendarDay<T>>();
         for (var day = from; day <= to; day = day.AddDays(1))
         {
             var inPeriod = mode == Week || day.Month == anchor.Month;
-            days.Add(new CalendarDay(day, inPeriod, day == today, byDay.GetValueOrDefault(day) ?? []));
+            days.Add(new CalendarDay<T>(day, inPeriod, day == today, byDay.GetValueOrDefault(day) ?? []));
         }
 
         return days;
