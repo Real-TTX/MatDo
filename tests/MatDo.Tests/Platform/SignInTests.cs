@@ -135,7 +135,7 @@ public sealed class IdentitySignInTests(IdentityFactory site) : IClassFixture<Id
     public async Task A_new_person_is_made_an_account_with_its_role_and_the_sign_out_ends_the_session_there_too()
     {
         var (target, http) = await MatIdentity.SignInAsync(site, new MatIdentityPerson(
-            "sub-new", "New.Person@example.com", "New Person", "newperson", "admin", "the-id-token", new ClaimsPrincipal()) { SessionId = "sid-new" }, "/Inbox");
+            "sub-new", "New.Person@example.com", "New Person", "newperson", "admin", "the-id-token", new ClaimsPrincipal()) { SessionId = "sid-new", EmailVerified = true }, "/Inbox");
         Assert.Equal("/Inbox", target);
 
         var browser = new Browser(site);
@@ -165,7 +165,7 @@ public sealed class IdentitySignInTests(IdentityFactory site) : IClassFixture<Id
     [DbFact]
     public async Task The_role_claim_is_followed_at_every_sign_in_but_never_demotes_the_last_administrator()
     {
-        MatIdentityPerson As(string role) => new("sub-role", "role.person@example.com", "Role Person", null, role, "t", new ClaimsPrincipal());
+        MatIdentityPerson As(string role) => new("sub-role", "role.person@example.com", "Role Person", null, role, "t", new ClaimsPrincipal()) { EmailVerified = true };
 
         await MatIdentity.SignInAsync(site, As("user"));
         Assert.Equal(UserRole.User, await RoleAsync("sub-role"));
@@ -194,7 +194,7 @@ public sealed class IdentitySignInTests(IdentityFactory site) : IClassFixture<Id
     [DbFact]
     public async Task A_person_without_an_address_gets_an_account_with_a_placeholder_and_a_disabled_one_is_refused()
     {
-        var (target, _) = await MatIdentity.SignInAsync(site, new MatIdentityPerson("sub-noaddress", null, null, "nomail", null, "t", new ClaimsPrincipal()));
+        var (target, _) = await MatIdentity.SignInAsync(site, new MatIdentityPerson("sub-noaddress", null, null, "nomail", null, "t", new ClaimsPrincipal()) { EmailVerified = true });
         Assert.Equal("/", target);
         var user = await MatIdentity.WithDbAsync(site, db => db.Users.AsNoTracking().SingleAsync(u => u.ExternalSubject == "sub-noaddress"));
         Assert.Equal(ExternalSignInService.PlaceholderEmail("sub-noaddress"), user.Email);
@@ -202,7 +202,7 @@ public sealed class IdentitySignInTests(IdentityFactory site) : IClassFixture<Id
         Assert.Equal(UserRole.User, user.Role);
 
         await MatIdentity.WithDbAsync(site, db => db.Users.Where(u => u.Id == user.Id).ExecuteUpdateAsync(s => s.SetProperty(u => u.IsActive, false)));
-        var (refused, http) = await MatIdentity.SignInAsync(site, new MatIdentityPerson("sub-noaddress", null, null, "nomail", null, "t", new ClaimsPrincipal()));
+        var (refused, http) = await MatIdentity.SignInAsync(site, new MatIdentityPerson("sub-noaddress", null, null, "nomail", null, "t", new ClaimsPrincipal()) { EmailVerified = true });
         Assert.Equal("/Account/Login?local=1&denied=1", refused);
         Assert.DoesNotContain(http.Response.Headers.SetCookie, c => c!.StartsWith(MatIdentity.SessionCookie + "=", StringComparison.Ordinal));
     }

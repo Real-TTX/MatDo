@@ -169,7 +169,7 @@ public sealed class PendingLinkTests(IdentityFactory site) : IClassFixture<Ident
     }
 
     private static MatIdentityPerson Person(string email, string? role = null)
-        => new("sub-" + email, email.ToUpperInvariant(), "Someone", "someone", role, "id-token-" + email, new ClaimsPrincipal()) { SessionId = "sid-" + email };
+        => new("sub-" + email, email.ToUpperInvariant(), "Someone", "someone", role, "id-token-" + email, new ClaimsPrincipal()) { SessionId = "sid-" + email, EmailVerified = true };
 
     /// <summary>A local account with a password and an address nobody else has.</summary>
     private async Task<(User User, string Email, string Password)> CreateUserAsync()
