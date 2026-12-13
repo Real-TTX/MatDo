@@ -81,9 +81,9 @@ public sealed class ProjectViewTests(MatDoFactory site) : IClassFixture<MatDoFac
         var project = await OkAsync(await api.PostJsonAsync(P("projects"), new { name = "Garten", sections = new[] { "Frühling", "Sommer" } }), HttpStatusCode.Created);
         var pid = (string)project["id"]!;
         var spring = (string)project["sections"]![0]!["id"]!;
-        var today = DateOnly.FromDateTime(DateTime.UtcNow);
+        var monday = new DateOnly(2027, 3, 1);                // a fixed week (Monday to Sunday), not the one of the day the test runs
         await OkAsync(await api.PostJsonAsync(P("tasks"), new { content = "Beet umgraben", projectId = pid, sectionId = spring, priority = 1 }), HttpStatusCode.Created);
-        await OkAsync(await api.PostJsonAsync(P("tasks"), new { content = "Rasen mähen", projectId = pid, dueDate = today.ToString("yyyy-MM-dd"), recurrence = "d:1" }), HttpStatusCode.Created);
+        await OkAsync(await api.PostJsonAsync(P("tasks"), new { content = "Rasen mähen", projectId = pid, dueDate = monday.ToString("yyyy-MM-dd"), recurrence = "d:1" }), HttpStatusCode.Created);
         await OkAsync(await api.PostJsonAsync(P("tasks"), new { content = "Samen kaufen", projectId = pid }), HttpStatusCode.Created);
 
         var list = await browser.GetAsync($"/Projects/View?id={pid}");
@@ -109,7 +109,7 @@ public sealed class ProjectViewTests(MatDoFactory site) : IClassFixture<MatDoFac
         Assert.Equal("board", (string)(await OkAsync(await api.GetAsync(P("changes"))))["projects"]!.AsArray().Single(p => (string)p!["id"]! == pid)!["view"]!);
 
         await api.PatchJsonAsync(P($"projects/{pid}"), new { view = "calendar" });
-        var calHtml = await (await browser.GetAsync($"/Projects/View?id={pid}&cal=week")).Content.ReadAsStringAsync();
+        var calHtml = await (await browser.GetAsync($"/Projects/View?id={pid}&cal=week&date=2027-03-03")).Content.ReadAsStringAsync();
         Assert.Contains("md-cal--week", calHtml);
         Assert.Equal(7, System.Text.RegularExpressions.Regex.Matches(calHtml, "data-cal-day=").Count);
         Assert.Contains("is-occurrence", calHtml);            // the daily task on the other days of the week
