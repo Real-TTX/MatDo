@@ -150,7 +150,7 @@ public sealed class AttachmentService(MatDoDb db, TaskService tasks)
         _ => Localization.Text.T("Attachments.NoName"),
     };
 
-    /// <summary>A size in words: 820 B, 184 KB, 1.3 MB, 25 MB (in the culture in force).</summary>
+    /// <summary>A size in words: 820 B, 184 KB, 1,3 MB / 1.3 MB, 25 MB (in the language of the page: its UI culture).</summary>
     public static string Size(long bytes)
     {
         string[] units = ["B", "KB", "MB", "GB"];
@@ -163,7 +163,7 @@ public sealed class AttachmentService(MatDoDb db, TaskService tasks)
         }
 
         var format = unit == 0 || value >= 10 || value % 1 == 0 ? "0" : "0.0";
-        return $"{value.ToString(format, System.Globalization.CultureInfo.CurrentCulture)} {units[unit]}";
+        return $"{value.ToString(format, System.Globalization.CultureInfo.CurrentUICulture)} {units[unit]}";
     }
 
     /// <summary>A name as a file of every system takes it: no folder, no control or reserved character, at most <see cref="AttachmentRules.MaxNameLength"/> with the extension kept.</summary>
