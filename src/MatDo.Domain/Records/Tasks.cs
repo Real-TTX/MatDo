@@ -148,6 +148,34 @@ public sealed record TaskComment
     public Dictionary<string, JsonElement>? Extra { get; set; }
 }
 
+/// <summary>
+/// A file hung on a task (ThixDo docs/ATTACHMENTS.md): its name, size and type, who added it and when. The bytes are not in the record – a MatDo server
+/// serves them at <c>attachments/{id}</c> of its app API; a folder list keeps the files in <c>Anhänge/&lt;task id&gt;/</c> and leaves this list empty.
+/// </summary>
+public sealed record TaskAttachment
+{
+    public string Id { get; set; } = "";
+
+    public string Name { get; set; } = "";
+
+    /// <summary>The size in bytes.</summary>
+    public long Size { get; set; }
+
+    /// <summary>The media type it came with (<c>application/pdf</c>), null when unknown.</summary>
+    public string? ContentType { get; set; }
+
+    public DateTimeOffset CreatedAt { get; set; }
+
+    /// <summary>The name of the person or device that added it.</summary>
+    public string CreatedBy { get; set; } = "";
+
+    /// <summary>The MatDo user who added it (only they can remove it); folder lists leave it out.</summary>
+    public string? CreatedById { get; set; }
+
+    [JsonExtensionData]
+    public Dictionary<string, JsonElement>? Extra { get; set; }
+}
+
 /// <summary>One check-off of a task: when, by whom, for which date, and the date a repeating task moved to.</summary>
 public sealed record TaskCompletion
 {
@@ -225,6 +253,12 @@ public sealed record TaskItem : ITaskRecord
 
     /// <summary>The check-offs, newest first, at most <see cref="MaxCompletions"/>.</summary>
     public IReadOnlyList<TaskCompletion> Completions { get; set; } = [];
+
+    /// <summary>
+    /// The attachments, oldest first – null (not written) when there are none, so a record without attachments keeps the JSON it had. A MatDo list fills it;
+    /// a folder list keeps its files in a folder and leaves it out.
+    /// </summary>
+    public IReadOnlyList<TaskAttachment>? Attachments { get; set; }
 
     [JsonExtensionData]
     public Dictionary<string, JsonElement>? Extra { get; set; }

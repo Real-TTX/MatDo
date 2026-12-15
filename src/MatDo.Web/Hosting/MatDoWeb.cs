@@ -34,6 +34,7 @@ public static class MatDoWeb
         services.AddScoped<PersonDataService>();
         services.AddScoped<ProjectService>();
         services.AddScoped<TaskService>();
+        services.AddScoped<AttachmentService>();
         services.AddScoped<QuickAddService>();
         services.AddScoped<TeamService>();
         services.AddScoped<MenuService>();

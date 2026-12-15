@@ -293,6 +293,49 @@ public static class AppApi
             await tasks.ReorderAsync(me.RequiredId, body.Ids);
             return Results.Json(new { ok = true });
         });
+
+        // attachments of the task page (attachments.js; ThixDo docs/ATTACHMENTS.md): the bytes as the body, the name in the query
+        changes.MapPost("/tasks/{id:long}/attachments", async (long id, string? name, HttpContext http, CurrentPerson me, AttachmentService files) =>
+        {
+            if (http.Request.ContentLength > Domain.Records.AttachmentRules.MaxBytes)
+            {
+                return Results.Json(new { error = AttachmentService.Message(Domain.Records.AttachmentProblem.TooLarge) }, statusCode: StatusCodes.Status413RequestEntityTooLarge);
+            }
+
+            AppsApi.AllowBody(http, Domain.Records.AttachmentRules.MaxBytes);
+            var added = await files.AddAsync(me.RequiredId, id, new AttachmentUpload(name ?? string.Empty, http.Request.Body), http.RequestAborted);
+            if (added.NotFound)
+            {
+                return Results.NotFound();
+            }
+
+            if (added.Problem is { } problem)
+            {
+                var failure = await Services.Apps.AppEditService.FailureOfAsync(files, me.RequiredId, problem);
+                return Results.Json(new { error = failure.Message }, statusCode: failure.Status);
+            }
+
+            return Results.Json(new { id = added.Attachment!.Id, name = added.Attachment.Name }, statusCode: StatusCodes.Status201Created);
+        });
+        changes.MapPost("/attachments/{id:long}/delete", async (long id, HttpContext http, CurrentPerson me, AttachmentService files) =>
+        {
+            if (await files.TaskOfAsync(me.RequiredId, id) is not { } taskId)
+            {
+                return Results.NotFound();
+            }
+
+            http.Items[LiveTaskKey] = taskId;
+            return await files.RemoveAsync(me.RequiredId, id) switch
+            {
+                AttachmentRemoval.Removed => Results.Json(new { ok = true }),
+                AttachmentRemoval.NotYours => Results.Json(new { error = Localization.Text.T("Attachments.NotYours") }, statusCode: StatusCodes.Status403Forbidden),
+                _ => Results.NotFound(),
+            };
+        });
+        group.MapGet("/attachments/{id:long}", async (long id, HttpContext http, CurrentPerson me, AttachmentService files) =>
+            await files.OpenAsync(me.RequiredId, id, http.RequestAborted) is { Content: { } content } attachment
+                ? AppsApi.FileOf(http, attachment, content.Bytes)
+                : Results.NotFound());
     }
 
     private const string LiveTaskKey = "MatDo.LiveTask";

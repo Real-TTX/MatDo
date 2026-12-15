@@ -26,6 +26,9 @@ public sealed record ApiLabel(string Id, long Revision, DateTimeOffset UpdatedAt
 
 public sealed record ApiComment(string Id, string Author, string Text, DateTimeOffset CreatedAt, string AuthorId);
 
+/// <summary>An attachment of a task (ThixDo docs/ATTACHMENTS.md): its bytes at <c>attachments/{id}</c>.</summary>
+public sealed record ApiAttachment(string Id, string Name, long Size, string ContentType, DateTimeOffset CreatedAt, string CreatedBy, string CreatedById);
+
 public sealed record ApiCompletion(string Id, DateTimeOffset At, string? By, string? DueDate, string? NextDue);
 
 public sealed record ApiTask(
@@ -54,7 +57,8 @@ public sealed record ApiTask(
     string Source,
     IReadOnlyList<ApiComment> Comments,
     IReadOnlyList<ApiCompletion> Completions,
-    IReadOnlyList<string> Rotation);
+    IReadOnlyList<string> Rotation,
+    IReadOnlyList<ApiAttachment> Attachments);
 
 /// <summary>The words of the keywords of the person (<c>KeywordKind</c>, camelCase) – the Settings record of the format.</summary>
 public sealed record ApiSettings(string Id, long Revision, DateTimeOffset? UpdatedAt, IReadOnlyDictionary<string, IReadOnlyList<string>> Keywords);
@@ -80,7 +84,11 @@ public sealed record ApiMe(
     string Language,
     string Today,
     IReadOnlyDictionary<string, IReadOnlyList<string>> Keywords,
-    IReadOnlyList<string> Features);
+    IReadOnlyList<string> Features,
+    ApiLimits Limits);
+
+/// <summary>The limits of the server a client checks before it sends (<c>GET me</c>): the largest attachment, how many a task carries, how much a person keeps.</summary>
+public sealed record ApiLimits(long AttachmentBytes, int AttachmentsPerTask, long AttachmentBytesPerPerson);
 
 public sealed record ApiMember(string Id, string Name);
 

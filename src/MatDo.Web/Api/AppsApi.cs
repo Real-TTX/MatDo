@@ -151,6 +151,39 @@ public static class AppsApi
                 ? await AfterAsync(await edit.DeleteCommentAsync(me.RequiredId, n, c), n, me, sync)
                 : Fail(ApiFailure.NotFound()));
 
+        // attachments (ThixDo docs/ATTACHMENTS.md): the bytes as the body, the name in the query – as MatCloud's Drive takes a file
+        my.MapPost("tasks/{id}/attachments", async (string id, string? name, HttpContext http, CurrentPerson me, AppEditService edit, AttachmentService files, AppSyncService sync) =>
+        {
+            if (!ApiId.TryParse(id, out var n))
+            {
+                return Fail(ApiFailure.NotFound());
+            }
+
+            if (http.Request.ContentLength > Domain.Records.AttachmentRules.MaxBytes)
+            {
+                return Fail(await AppEditService.FailureOfAsync(files, me.RequiredId, Domain.Records.AttachmentProblem.TooLarge));
+            }
+
+            AllowBody(http, Domain.Records.AttachmentRules.MaxBytes);
+            var failure = await edit.AddAttachmentAsync(files, me.RequiredId, n, name, http.Request.Body, http.RequestAborted);
+            return failure is not null ? Fail(failure)
+                : await sync.TaskAsync(me.RequiredId, n) is { } task ? Results.Json(task, Json, statusCode: StatusCodes.Status201Created) : Fail(ApiFailure.NotFound());
+        });
+        my.MapGet("attachments/{id}", async (string id, HttpContext http, CurrentPerson me, AttachmentService files) =>
+            ApiId.TryParse(id, out var n) && await files.OpenAsync(me.RequiredId, n, http.RequestAborted) is { Content: { } content } attachment
+                ? FileOf(http, attachment, content.Bytes)
+                : Fail(ApiFailure.NotFound()));
+        my.MapDelete("attachments/{id}", async (string id, CurrentPerson me, AppEditService edit, AttachmentService files, AppSyncService sync) =>
+        {
+            if (!ApiId.TryParse(id, out var n))
+            {
+                return Fail(ApiFailure.NotFound());
+            }
+
+            var (failure, taskId) = await edit.RemoveAttachmentAsync(files, me.RequiredId, n);
+            return await AfterAsync(failure, taskId, me, sync);
+        });
+
         my.MapPost("parse", (HttpContext http, CurrentPerson me, AppEditService edit) => WithBodyAsync(http, async body =>
         {
             try
@@ -268,6 +301,26 @@ public static class AppsApi
         => Task.FromResult(AppEditService.SourceOf(http.RequestServices.GetRequiredService<CurrentPerson>().AppDeviceClient));
 
     private static IResult Done(ApiFailure? failure) => failure is null ? Results.NoContent() : Fail(failure);
+
+    /// <summary>
+    /// The bytes of an attachment as a download (also for the pages: <c>/api/app/attachments/{id}</c>): always <c>attachment</c> with its name, never sniffed, a page,
+    /// SVG or script as plain bytes – nothing of it runs as a page of MatDo.
+    /// </summary>
+    public static IResult FileOf(HttpContext http, Data.TaskAttachment attachment, byte[] bytes)
+    {
+        http.Response.Headers["X-Content-Type-Options"] = "nosniff";
+        http.Response.Headers.ContentSecurityPolicy = "default-src 'none'; sandbox";
+        return Results.File(bytes, AttachmentService.ServedType(attachment), attachment.Name, lastModified: new DateTimeOffset(DateTime.SpecifyKind(attachment.CreateDate, DateTimeKind.Utc)));
+    }
+
+    /// <summary>Lets a request carry a body up to <paramref name="bytes"/> (an attachment): a host's smaller limit would cut it.</summary>
+    public static void AllowBody(HttpContext http, long bytes)
+    {
+        if (http.Features.Get<Microsoft.AspNetCore.Http.Features.IHttpMaxRequestBodySizeFeature>() is { IsReadOnly: false } limit && limit.MaxRequestBodySize < bytes + 65536)
+        {
+            limit.MaxRequestBodySize = bytes + 65536;
+        }
+    }
 
     public static IResult Fail(ApiFailure failure)
         => Results.Json(failure.Field is null ? new { error = failure.Error, message = failure.Message } : (object)new { error = failure.Error, message = failure.Message, field = failure.Field },

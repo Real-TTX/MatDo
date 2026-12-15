@@ -16,7 +16,7 @@ public static class TaskRules
     private static readonly HashSet<string> StampFields = new(StringComparer.Ordinal) { "id", "revision", "updatedAt", "updatedBy" };
 
     /// <summary>The lists of a task merged by the ids of their entries.</summary>
-    private static readonly HashSet<string> ListsById = new(StringComparer.Ordinal) { "comments", "completions" };
+    private static readonly HashSet<string> ListsById = new(StringComparer.Ordinal) { "comments", "completions", "attachments" };
 
     /// <summary>Every sub-task of a task, at any depth (open and completed).</summary>
     public static IReadOnlyList<TaskItem> DescendantsOf(string taskId, IEnumerable<TaskItem> tasks)
@@ -118,9 +118,9 @@ public static class TaskRules
     /// <summary>
     /// Merges a save (<paramref name="mine"/>, made from <paramref name="original"/>) with the newer version <paramref name="theirs"/>: what this save changed
     /// wins, every other field comes from the newer version; when both changed a field, the later change (this save) wins. A missing value, null and an
-    /// empty list are the same. Comments and check-offs are merged by their ids, entry by entry the same way (an entry this save removed stays removed,
+    /// empty list are the same. Comments, attachments and check-offs are merged by their ids, entry by entry the same way (an entry this save removed stays removed,
     /// one the other side added stays, an entry both have comes from this save only when this save changed it); check-offs newest first (at most
-    /// <see cref="TaskItem.MaxCompletions"/>), comments oldest first, the id deciding between equal moments. Unknown properties of both sides are kept.
+    /// <see cref="TaskItem.MaxCompletions"/>), comments and attachments oldest first, the id deciding between equal moments. Unknown properties of both sides are kept.
     /// The result has the stamp of <paramref name="theirs"/>; the caller stamps the save. The shared cases are Fixtures/taskrules.json.
     /// </summary>
     public static T Merge<T>(T original, T mine, T theirs)
@@ -202,7 +202,7 @@ public static class TaskRules
             merged.Add((id, entry));
         }
 
-        // check-offs newest first (at most MaxCompletions), comments oldest first; the id decides between equal moments
+        // check-offs newest first (at most MaxCompletions), comments and attachments oldest first; the id decides between equal moments
         var ordered = key == "completions"
             ? merged.OrderByDescending(item => Moment(item.Entry, "at") ?? DateTimeOffset.MinValue).ThenBy(item => item.Id, StringComparer.Ordinal).Take(TaskItem.MaxCompletions)
             : merged.OrderBy(item => Moment(item.Entry, "createdAt") ?? DateTimeOffset.MinValue).ThenBy(item => item.Id, StringComparer.Ordinal);

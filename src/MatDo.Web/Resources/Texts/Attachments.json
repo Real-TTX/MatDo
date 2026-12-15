@@ -1,0 +1,18 @@
+{
+  "Attachments.Title": { "en": "Attachments", "de": "Anhänge" },
+  "Attachments.Add": { "en": "Attach file", "de": "Datei anhängen" },
+  "Attachments.Hint": { "en": "Drop files on this page or paste them. At most {0} per file, no programs.", "de": "Ziehe Dateien auf diese Seite oder füge sie ein. Höchstens {0} je Datei, keine Programme." },
+  "Attachments.None": { "en": "No attachment yet.", "de": "Noch kein Anhang." },
+  "Attachments.Download": { "en": "Download", "de": "Herunterladen" },
+  "Attachments.Remove": { "en": "Remove", "de": "Entfernen" },
+  "Attachments.Details": { "en": "{0} · {1} · {2}", "de": "{0} · {1} · {2}" },
+  "Attachments.Program": { "en": "Programs and scripts cannot be attached.", "de": "Programme und Skripte lassen sich nicht anhängen." },
+  "Attachments.TooLarge": { "en": "The file is too large (at most {0}).", "de": "Die Datei ist zu groß (höchstens {0})." },
+  "Attachments.TooMany": { "en": "A task carries at most {0} attachments.", "de": "Eine Aufgabe trägt höchstens {0} Anhänge." },
+  "Attachments.Empty": { "en": "The file is empty.", "de": "Die Datei ist leer." },
+  "Attachments.NoName": { "en": "The file has no name.", "de": "Die Datei hat keinen Namen." },
+  "Attachments.Quota": { "en": "Your attachments take up {0} – there is no room for this file.", "de": "Deine Anhänge belegen {0} – für diese Datei ist kein Platz mehr." },
+  "Attachments.NotYours": { "en": "Only the person who added an attachment can remove it.", "de": "Einen Anhang entfernt nur, wer ihn angehängt hat." },
+  "Attachments.Removed": { "en": "“{0}” removed.", "de": "„{0}“ entfernt." },
+  "Attachments.Failed": { "en": "“{0}”: {1}", "de": "„{0}“: {1}" }
+}

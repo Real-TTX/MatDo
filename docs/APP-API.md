@@ -38,7 +38,7 @@ sees, too: `projectId`, `sectionId`, `parentId`, `labels`, `assigneeId`); a proj
 
 | Call | Answer |
 |---|---|
-| `GET me` | `{ id, name, email, timeZone, language, today, keywords, features: ["quick","parse","teams","comments","events","teamAdmin","rotation","reorder"] }` (`teamAdmin`: the calls of `teams…`; `rotation`: the field `rotation` of a task; `reorder`: `tasks/reorder`) |
+| `GET me` | `{ id, name, email, timeZone, language, today, keywords, features: ["quick","parse","teams","comments","events","teamAdmin","rotation","reorder","attachments"], limits: { attachmentBytes, attachmentsPerTask, attachmentBytesPerPerson } }` (`teamAdmin`: the calls of `teams…`; `rotation`: the field `rotation` of a task; `reorder`: `tasks/reorder`; `attachments`: the calls of attachments, `limits` their sizes) |
 | `GET legacy-ids` | `[{ kind: "project"\|"section"\|"label"\|"task", old, id }]`: the keys the person's records had in the store their list was moved from (MatCloud's general sync of `do`, MatDesign docs/PRODUCT-MODULES.md section 5), with their MatDo ids as strings; a client renames its local copy once and replays what it had not sent yet. Empty when nothing was moved, and after 90 days |
 | `GET changes?since=<cursor>` | the change feed (below) |
 | `GET tasks/completed?before=<ISO moment>&limit=100` | completed tasks completed before the moment (default now), newest first, at most 500 |
@@ -55,6 +55,7 @@ sees, too: `projectId`, `sectionId`, `parentId`, `labels`, `assigneeId`); a proj
 | `DELETE tasks/{id}` | 204, with its sub-tasks (soft delete) |
 | `POST tasks/reorder` `{ ids: [ … ] }` | 204; the order of one list (`sortOrder` 1, 2, …; ids the person does not see are left out; at most 2000) |
 | `POST tasks/{id}/comments` `{ text }` · `DELETE tasks/{id}/comments/{commentId}` | the task; only one's own comment can be deleted |
+| `POST tasks/{id}/attachments?name=<file name>` with the bytes as the body (`application/octet-stream`) · `GET attachments/{id}` · `DELETE attachments/{id}` | 201 the task with its `attachments` · the bytes (`Content-Disposition: attachment` with the name, `nosniff`; a page, SVG or script as `application/octet-stream`) · the task. ThixDo docs/ATTACHMENTS.md: at most 25 MB a file (**413** `too_large`), 50 a task (**422** `attachments`), 1 GB a person (**507** `quota`), no programs or scripts (**422** `name`), not empty (**422** `body`); the name is made safe (no folder, no `<>:"|?*`, at most 255). Only the person who added an attachment removes it (**403** `forbidden`; as comments); every member of a team project sees and downloads it. The bytes are kept in the database (`TaskAttachmentContent`), a removed attachment loses them at once |
 | `GET teams` | `[ { id, name, description, color, role: "owner" \| "member", members, projects } ]`, the teams of the person (the page `/Teams`) |
 | `POST teams` `{ name, description?, color? }` · `PATCH teams/{id}` · `DELETE teams/{id}` | 201 / 200 the team · 204. The person who makes it is its owner; only an owner changes or deletes it (403 for a member, 404 for others). A new name raises the team's projects (their `teamName`). Deleting it makes its projects personal projects of the person who deletes it |
 | `GET teams/{id}/members` | `[ { id, userId, name, email, role, isMe } ]` – `id` is the membership, `userId` the person (assignee, rotation) |
@@ -98,7 +99,7 @@ cursor) or taken away from them (no deletion says so) makes the answer full and 
 is added, changed or deleted, and of the project of every section; deleting a label (`TaskService.DeleteLabelAsync`) or a section
 (`ProjectService.DeleteSectionAsync`) raises the tasks that had it; a project that changes its team raises the tasks whose assignee goes.
 
-A **task** carries the format's fields; `labels` names only the person's own labels; `comments` (`{ id, author, text, createdAt, authorId }`, oldest first; only one's own can be deleted), `rotation` (user ids, in order; `[]` without) and
+A **task** carries the format's fields; `labels` names only the person's own labels; `comments` (`{ id, author, text, createdAt, authorId }`, oldest first; only one's own can be deleted), `attachments` (`{ id, name, size, contentType, createdAt, createdBy, createdById }`, oldest first; `[]` without), `rotation` (user ids, in order; `[]` without) and
 `completions` (`{ id, at, by, dueDate, nextDue }`, newest first, at most 100); `recurrenceText` is the words it was read from or MatDo's name of the rule. A
 **project** carries `sections` (`{ id, name, sortOrder }`), `teamId`/`teamName`; the inbox is named in the person's language ("Eingang"/"Inbox"); `view` is how the project is shown (`list`, `board`, `calendar`; ThixDo `docs/FORMAT.md` › Project), the same on the pages (`Project.View`, migration `ProjectView`), so a project switched to Kanban on the iPhone opens as Kanban in the browser.
 
@@ -123,5 +124,6 @@ project, section, label, comment or check-off (whoever made it: a page, the webh
 | Raising `UpdateDate`, telling the apps | `Data/AppDbContext.cs` (`Stamp`/`Touch`), `Services/LiveService.cs` (`AppsChangedAsync`) |
 | Tables | `AppDevice`, `AppDeviceCode`, `Task.ClientId` (unique per creator); migration `AppApi` |
 | GDPR | `AccountDataService`: the export lists `connectedApps` and `appSignIns` (no hash), the erasure deletes them with the account |
-| Tests | `tests/MatDo.Tests/Platform/AppSignInTests.cs`, `AppApiTests.cs`, `AppTeamsTests.cs` (+ `AppKit.cs`) |
+| Attachments | `Services/AttachmentService.cs` (limits of `MatDo.Domain.Records.AttachmentRules`), `Services/Apps/AppEditService.Attachments.cs`; tables `TaskAttachment`, `TaskAttachmentContent` (migration `Attachments`); the task page `Pages/Tasks/Edit` + `js/attachments.js` |
+| Tests | `tests/MatDo.Tests/Platform/AppSignInTests.cs`, `AppApiTests.cs`, `AppTeamsTests.cs`, `AttachmentTests.cs` (+ `AppKit.cs`) |
 | A token for tests | `node scripts/test-token.mjs <MatDo>` (signs in `admin@example.com` / `Start12345`, allows a device in the web, prints the token) |

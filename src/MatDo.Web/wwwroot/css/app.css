@@ -239,6 +239,18 @@
 .md-comment__text { margin: var(--mat-space-1) 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .md-comment-form { max-width: 640px; }
 
+/* ---- Attachments of a task (attachments.js) ------------------------------------------------------------------------ */
+.md-attachments { list-style: none; margin: 0 0 var(--mat-space-3); padding: 0; display: grid; gap: var(--mat-space-2); max-width: 640px; }
+.md-attachment { display: flex; align-items: center; gap: var(--mat-space-3); padding: var(--mat-space-2) var(--mat-space-3); border: 1px solid var(--mat-border); border-radius: var(--mat-radius); background: var(--mat-surface); }
+.md-attachment__icon { flex: 0 0 auto; color: var(--mat-text-muted); }
+.md-attachment__body { flex: 1 1 auto; min-width: 0; display: grid; gap: 2px; }
+.md-attachment__name { color: var(--mat-text); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.md-attach-form { display: flex; flex-wrap: wrap; align-items: center; gap: var(--mat-space-2) var(--mat-space-3); }
+.md-attach-pick { position: relative; cursor: pointer; }
+.md-attach-pick:focus-within { outline: 2px solid var(--mat-accent); outline-offset: 2px; }
+.md-attach-input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+#attachments.is-drop { outline: 2px dashed var(--mat-accent); outline-offset: var(--mat-space-2); border-radius: var(--mat-radius); background: var(--mat-accent-soft); }
+
 /* ---- The start page for visitors ----------------------------------------------------------------------------------- */
 .md-landing { max-width: 960px; margin-inline: auto; }
 .md-hero { display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--mat-space-3); padding: var(--mat-space-8) var(--mat-space-4) var(--mat-space-6); }

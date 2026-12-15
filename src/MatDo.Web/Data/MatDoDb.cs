@@ -46,6 +46,10 @@ public sealed class MatDoDb(DbContextOptions<MatDoDb> options, CurrentPerson? cu
 
     public DbSet<TaskComment> Comments => Set<TaskComment>();
 
+    public DbSet<TaskAttachment> Attachments => Set<TaskAttachment>();
+
+    public DbSet<TaskAttachmentContent> AttachmentContents => Set<TaskAttachmentContent>();
+
     public DbSet<WebhookToken> Webhooks => Set<WebhookToken>();
 
     public DbSet<DoSetting> Settings => Set<DoSetting>();
@@ -216,6 +220,25 @@ public sealed class MatDoDb(DbContextOptions<MatDoDb> options, CurrentPerson? cu
             e.HasQueryFilter(x => x.UpdateState != SoftEntity.Deleted);
         });
 
+        b.Entity<TaskAttachment>(e =>
+        {
+            e.ToTable("TaskAttachment");
+            e.HasIndex(x => x.TaskId);
+            e.HasIndex(x => x.AuthorId);
+            e.HasOne<TaskItem>().WithMany().HasForeignKey(x => x.TaskId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(x => x.Author).WithMany().HasForeignKey(x => x.AuthorId).OnDelete(DeleteBehavior.Cascade);
+            e.Property(x => x.Name).HasMaxLength(MatDo.Domain.Records.AttachmentRules.MaxNameLength);
+            e.Property(x => x.ContentType).HasMaxLength(200);
+            e.HasQueryFilter(x => x.UpdateState != SoftEntity.Deleted);
+        });
+
+        b.Entity<TaskAttachmentContent>(e =>
+        {
+            e.ToTable("TaskAttachmentContent");
+            e.Property(x => x.Id).ValueGeneratedNever();
+            e.HasOne<TaskAttachment>().WithOne(x => x.Content).HasForeignKey<TaskAttachmentContent>(x => x.Id).OnDelete(DeleteBehavior.Cascade);
+        });
+
         b.Entity<WebhookToken>(e =>
         {
             e.ToTable("WebhookToken");
@@ -330,6 +353,9 @@ public sealed class MatDoDb(DbContextOptions<MatDoDb> options, CurrentPerson? cu
                         touched.Tasks.Add(x.TaskId);
                         break;
                     case TaskComment x:
+                        touched.Tasks.Add(x.TaskId);
+                        break;
+                    case TaskAttachment x:
                         touched.Tasks.Add(x.TaskId);
                         break;
                     case TaskCompletion x:

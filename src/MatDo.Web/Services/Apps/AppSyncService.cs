@@ -25,14 +25,15 @@ public sealed class AppSyncService(MatDoDb db, ProjectService projects, TaskServ
 
     public const int MaxCompletions = 100;
 
-    public static readonly IReadOnlyList<string> Features = ["quick", "parse", "teams", "comments", "events", "teamAdmin", "rotation", "reorder"];
+    public static readonly IReadOnlyList<string> Features = ["quick", "parse", "teams", "comments", "events", "teamAdmin", "rotation", "reorder", "attachments"];
 
     public async Task<ApiMe> MeAsync(long userId, CancellationToken ct = default)
     {
         var user = await db.People.AsNoTracking().FirstAsync(u => u.Id == userId, ct);
         var settings = await SettingsAsync(userId, ct);
         return new ApiMe(ApiId.Of(user.Id), user.DisplayName, user.Email, user.TimeZone, Languages.IsSupported(user.Language) ? user.Language : Languages.Current,
-            Dates.Iso(Dates.Today(user.TimeZone)), settings.Keywords, Features);
+            Dates.Iso(Dates.Today(user.TimeZone)), settings.Keywords, Features,
+            new ApiLimits(Domain.Records.AttachmentRules.MaxBytes, Domain.Records.AttachmentRules.MaxPerTask, Domain.Records.AttachmentRules.MaxBytesPerPerson));
     }
 
     /// <summary>
@@ -177,7 +178,7 @@ public sealed class AppSyncService(MatDoDb db, ProjectService projects, TaskServ
             .ToList();
     }
 
-    /// <summary>The tasks of a query with their labels (the person's own), comments and check-offs (newest first, at most <see cref="MaxCompletions"/>).</summary>
+    /// <summary>The tasks of a query with their labels (the person's own), comments, attachments and check-offs (newest first, at most <see cref="MaxCompletions"/>).</summary>
     public async Task<List<ApiTask>> TasksAsync(long userId, IQueryable<TaskItem> query, CancellationToken ct = default, bool keepOrder = false)
     {
         var rows = await query.AsNoTracking().ToListAsync(ct);
@@ -195,6 +196,10 @@ public sealed class AppSyncService(MatDoDb db, ProjectService projects, TaskServ
                 .Select(c => new { c.Id, c.TaskId, c.CompletedAt, By = c.User != null ? c.User.DisplayName : null, c.DueDate, c.NextDue }).ToListAsync(ct))
             .GroupBy(c => c.TaskId).ToDictionary(g => g.Key, g => g.OrderByDescending(c => c.CompletedAt).ThenByDescending(c => c.Id).Take(MaxCompletions)
                 .Select(c => new ApiCompletion(ApiId.Of(c.Id), ApiId.Moment(c.CompletedAt), c.By, Iso(c.DueDate), Iso(c.NextDue))).ToList());
+        var attachments = (await db.Attachments.AsNoTracking().Where(a => ids.Contains(a.TaskId))
+                .Select(a => new { a.Id, a.TaskId, a.Name, a.Size, a.ContentType, a.CreateDate, a.AuthorId, Author = a.Author!.DisplayName }).ToListAsync(ct))
+            .GroupBy(a => a.TaskId).ToDictionary(g => g.Key, g => g.OrderBy(a => a.CreateDate).ThenBy(a => a.Id)
+                .Select(a => new ApiAttachment(ApiId.Of(a.Id), a.Name, a.Size, a.ContentType, ApiId.Moment(a.CreateDate), a.Author, ApiId.Of(a.AuthorId))).ToList());
         var names = await NamesAsync(rows.Select(r => r.UpdateUserId).Concat(rows.Select(r => r.AssigneeId)), ct);
 
         IEnumerable<TaskItem> ordered = keepOrder ? rows : rows.OrderBy(t => t.ProjectId).ThenBy(t => t.SortOrder).ThenBy(t => t.Id);
@@ -211,7 +216,8 @@ public sealed class AppSyncService(MatDoDb db, ProjectService projects, TaskServ
                 t.Source.ToString(),
                 comments.GetValueOrDefault(t.Id) ?? [],
                 completions.GetValueOrDefault(t.Id) ?? [],
-                rotations.GetValueOrDefault(t.Id) ?? []))
+                rotations.GetValueOrDefault(t.Id) ?? [],
+                attachments.GetValueOrDefault(t.Id) ?? []))
             .ToList();
     }
 

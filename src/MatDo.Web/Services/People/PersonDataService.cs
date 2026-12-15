@@ -10,7 +10,7 @@ namespace MatDo.Services;
 /// part (the standalone MatDo: the account, its sessions and connected apps; MatCloud: its account) – MatDesign docs/PRODUCT-MODULES.md section 3.
 /// <para>
 /// The export holds the person's settings, the keywords, labels, personal projects with their sections and tasks (with sub-tasks, labels, comments), the
-/// teams and the tasks of team projects the person created or was given, the comments they wrote there, the check-offs they made or that were their turn, the
+/// teams and the tasks of team projects the person created or was given (with the names of their attachments), the comments and attachments they added there, the check-offs they made or that were their turn, the
 /// webhooks and the devices for notifications. No secret: no token of a webhook, no key of a device.
 /// </para>
 /// <para>
@@ -52,6 +52,8 @@ public sealed class PersonDataService(MatDoDb db)
             .OrderBy(t => t.ProjectId).ThenBy(t => t.SortOrder).ToListAsync(ct);
         var taskIds = tasks.Select(t => t.Id).ToList();
         var comments = await db.Comments.IgnoreQueryFilters().AsNoTracking().Where(c => taskIds.Contains(c.TaskId) || c.AuthorId == userId).ToListAsync(ct);
+        var attachments = await db.Attachments.IgnoreQueryFilters().AsNoTracking().Where(a => taskIds.Contains(a.TaskId) || a.AuthorId == userId)
+            .Select(a => new { a.Id, a.TaskId, a.AuthorId, a.Name, a.ContentType, a.Size, a.CreateDate, a.UpdateState }).ToListAsync(ct);
         var sectionNames = sections.ToDictionary(s => s.Id, s => s.Name);
         var inRotation = (await db.TaskRotations.AsNoTracking().Where(r => r.UserId == userId && taskIds.Contains(r.TaskId)).Select(r => r.TaskId).ToListAsync(ct)).ToHashSet();
 
@@ -79,6 +81,9 @@ public sealed class PersonDataService(MatDoDb db)
             Deleted = t.UpdateState == SoftEntity.Deleted ? true : (bool?)null,
             Comments = comments.Where(c => c.TaskId == t.Id).OrderBy(c => c.CreateDate)
                 .Select(c => new { c.Text, Yours = c.AuthorId == userId, c.CreateDate, Deleted = c.UpdateState == SoftEntity.Deleted ? true : (bool?)null }).ToList(),
+            // the names of the files (their bytes are downloaded on the page of the task: a JSON of every file would be too large)
+            Attachments = attachments.Where(a => a.TaskId == t.Id).OrderBy(a => a.CreateDate)
+                .Select(a => new { a.Name, a.ContentType, a.Size, Yours = a.AuthorId == userId, a.CreateDate, Deleted = a.UpdateState == SoftEntity.Deleted ? true : (bool?)null }).ToList(),
         };
 
         List<KeyValuePair<string, object?>> parts =
@@ -107,6 +112,7 @@ public sealed class PersonDataService(MatDoDb db)
                     .Select(t => new { Project = teamProjects[t.ProjectId].Name, Task = TaskOf(t) }).ToList(),
             })),
             new("commentsOnOtherTasks", comments.Where(c => c.AuthorId == userId && !taskIds.Contains(c.TaskId)).Select(c => new { c.TaskId, c.Text, c.CreateDate })),
+            new("attachmentsOnOtherTasks", attachments.Where(a => a.AuthorId == userId && !taskIds.Contains(a.TaskId)).Select(a => new { a.TaskId, a.Name, a.ContentType, a.Size, a.CreateDate })),
             new("checkedOff", await db.TaskCompletions.IgnoreQueryFilters().AsNoTracking().Where(c => c.UserId == userId || c.AssigneeId == userId).OrderBy(c => c.CompletedAt)
                 .Select(c => new { c.TaskId, Task = c.Task!.Content, c.DueDate, c.CompletedAt, ByYou = c.UserId == userId, YourTurn = c.AssigneeId == userId }).ToListAsync(ct)),
             new("webhooks", await db.Webhooks.IgnoreQueryFilters().AsNoTracking().Where(w => w.UserId == userId)

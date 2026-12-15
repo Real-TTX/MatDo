@@ -10,12 +10,15 @@ namespace MatDo.Pages.Tasks;
 
 public sealed record CommentView(long Id, string Author, bool Mine, string Text, DateTime Date);
 
+/// <summary>An attachment as the page shows it: name, size, who added it and when, whether the person may remove it, a picture or not.</summary>
+public sealed record AttachmentView(long Id, string Name, long Size, string Author, bool Mine, DateTime Date, bool IsPicture);
+
 /// <summary>
 /// The page of a task: what it is (name, description), where it stands (project, section), when (date, time, repeating, deadline), how important (priority), labels and the
 /// person it is given to; under it the sub-tasks (with their own editor) and the comments. Delete is on this page, apart from the other buttons.
 /// Saving merges per field (<see cref="FieldMerge"/>): a field the person did not change keeps what a device wrote while the page was open.
 /// </summary>
-public sealed class EditModel(MatDoDb db, ProjectService projects, TaskService tasks, QuickAddService quick, QuickAddEditor editors) : AppPageModel
+public sealed class EditModel(MatDoDb db, ProjectService projects, TaskService tasks, QuickAddService quick, QuickAddEditor editors, AttachmentService files) : AppPageModel
 {
     [BindProperty(SupportsGet = true)] public long Id { get; set; }
 
@@ -80,6 +83,8 @@ public sealed class EditModel(MatDoDb db, ProjectService projects, TaskService t
     public QuickAddModel SubEditor { get; private set; } = null!;
 
     public List<CommentView> Comments { get; private set; } = [];
+
+    public List<AttachmentView> Attachments { get; private set; } = [];
 
     /// <summary>Who checked the task off and when, newest first.</summary>
     public List<CompletionView> History { get; private set; } = [];
@@ -317,6 +322,70 @@ public sealed class EditModel(MatDoDb db, ProjectService projects, TaskService t
         return RedirectToPage("/Tasks/Edit", null, new { id = Id }, "comments");
     }
 
+    /// <summary>Files chosen without the script (attachments.js sends them one by one through the API): the ones that fit are attached, the page names the others.</summary>
+    public async Task<IActionResult> OnPostAttachAsync(List<IFormFile>? upload)
+    {
+        if (!await LoadAsync())
+        {
+            return NotFound();
+        }
+
+        var problems = new List<string>();
+        foreach (var file in upload ?? [])
+        {
+            await using var stream = file.OpenReadStream();
+            var result = await files.AddAsync(UserId, Id, new AttachmentUpload(file.FileName, stream));
+            if (result.Problem is { } problem)
+            {
+                problems.Add(Text.T("Attachments.Failed", file.FileName, AttachmentService.Message(problem, problem == Domain.Records.AttachmentProblem.Quota ? await files.UsedAsync(UserId) : 0)));
+            }
+        }
+
+        if (problems.Count > 0)
+        {
+            FlashError(string.Join(" ", problems));
+        }
+
+        return RedirectToPage("/Tasks/Edit", null, new { id = Id }, "attachments");
+    }
+
+    /// <summary>The bytes of an attachment of the task (a download, never shown as a page).</summary>
+    public async Task<IActionResult> OnGetFileAsync(long attachmentId)
+    {
+        if (await files.OpenAsync(UserId, attachmentId) is not { Content: { } content } attachment || attachment.TaskId != Id)
+        {
+            return NotFound();
+        }
+
+        Response.Headers["X-Content-Type-Options"] = "nosniff";
+        Response.Headers.ContentSecurityPolicy = "default-src 'none'; sandbox";
+        return File(content.Bytes, AttachmentService.ServedType(attachment), attachment.Name);
+    }
+
+    public async Task<IActionResult> OnPostDeleteAttachmentAsync(long attachmentId)
+    {
+        if (!await LoadAsync())
+        {
+            return NotFound();
+        }
+
+        var attachment = (await files.ListAsync(UserId, Id)).FirstOrDefault(a => a.Id == attachmentId);
+        if (attachment is not null)
+        {
+            switch (await files.RemoveAsync(UserId, attachmentId))
+            {
+                case AttachmentRemoval.Removed:
+                    Flash(Text.T("Attachments.Removed", attachment.Name));
+                    break;
+                case AttachmentRemoval.NotYours:
+                    FlashError(Text.T("Attachments.NotYours"));
+                    break;
+            }
+        }
+
+        return RedirectToPage("/Tasks/Edit", null, new { id = Id }, "attachments");
+    }
+
     /// <summary>The fields of the task as the page shows them (the person's own labels, the rotation in its order; date, time and repeat are one field).</summary>
     private Dictionary<string, string> Fields() => new()
     {
@@ -480,5 +549,7 @@ public sealed class EditModel(MatDoDb db, ProjectService projects, TaskService t
         Comments = (await db.Comments.Where(c => c.TaskId == Id).OrderBy(c => c.CreateDate)
                 .Select(c => new { c.Id, c.AuthorId, Author = c.Author!.DisplayName, c.Text, c.CreateDate }).AsNoTracking().ToListAsync())
             .Select(c => new CommentView(c.Id, c.Author, c.AuthorId == UserId, c.Text, c.CreateDate)).ToList();
+        Attachments = (await files.ListAsync(UserId, Id))
+            .Select(a => new AttachmentView(a.Id, a.Name, a.Size, a.Author?.DisplayName ?? string.Empty, a.AuthorId == UserId, a.CreateDate, a.ContentType.StartsWith("image/", StringComparison.Ordinal))).ToList();
     }
 }

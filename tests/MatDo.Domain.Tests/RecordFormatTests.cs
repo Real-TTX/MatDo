@@ -157,4 +157,31 @@ public sealed class RecordFormatTests
         Assert.True(RecordFormat.IsNewer(Task() with { FormatVersion = RecordFormat.FormatVersion + 1 }));
         Assert.False(RecordFormat.IsNewer(Task()));
     }
+    [Fact]
+    public void Attachments_are_merged_by_their_ids_oldest_first()
+    {
+        static TaskAttachment File(string id, int minute) => new() { Id = id, Name = $"{id}.pdf", Size = 10, CreatedAt = new DateTimeOffset(2026, 12, 15, 8, minute, 0, TimeSpan.Zero), CreatedBy = "Anna" };
+        var original = Task() with { Attachments = [File("a", 1), File("b", 2)] };
+        var mine = original with { Attachments = [File("b", 2), File("c", 5)] };   // removed a, added c
+        var theirs = original with { Attachments = [File("a", 1), File("b", 2), File("d", 3)], Revision = 7 };
+        var merged = TaskRules.Merge(original, mine, theirs);
+        Assert.Equal(["b", "d", "c"], merged.Attachments!.Select(attachment => attachment.Id));
+        Assert.Equal(["attachments"], TaskRules.ChangedFields(original, mine));
+
+        // a record without the list reads as an empty one, a newer client's field of an attachment survives
+        var json = JsonSerializer.Serialize(original with { Attachments = [File("a", 1) with { Extra = new() { ["pages"] = JsonSerializer.SerializeToElement(3) } }] }, RecordFormat.Options);
+        Assert.Contains("\"pages\": 3", json, StringComparison.Ordinal);
+        Assert.Equal(3, JsonSerializer.Deserialize<TaskItem>(json, RecordFormat.Options)!.Attachments![0].Extra!["pages"].GetInt32());
+        Assert.Null(JsonSerializer.Deserialize<TaskItem>("{\"id\":\"1\",\"content\":\"x\"}", RecordFormat.Options)!.Attachments);
+        Assert.DoesNotContain("attachments", JsonSerializer.Serialize(Task(), RecordFormat.Options), StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("Angebot.pdf", 1024L, 0, null)]
+    [InlineData("setup.EXE", 10L, 0, AttachmentProblem.Program)]
+    [InlineData("run.sh. ", 10L, 0, AttachmentProblem.Program)]
+    [InlineData("Video.mp4", AttachmentRules.MaxBytes + 1, 0, AttachmentProblem.TooLarge)]
+    [InlineData("Bild.png", 10L, AttachmentRules.MaxPerTask, AttachmentProblem.TooMany)]
+    [InlineData(" ", 10L, 0, AttachmentProblem.NoName)]
+    public void The_limits_of_attachments(string name, long size, int attached, AttachmentProblem? problem) => Assert.Equal(problem, AttachmentRules.Check(name, size, attached));
 }

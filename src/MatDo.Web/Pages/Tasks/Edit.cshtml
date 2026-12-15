@@ -191,6 +191,42 @@
     </form>
 </section>
 
+<section class="md-block" id="attachments" aria-labelledby="h-attachments" data-attach-task="@t.Id">
+    <h2 class="md-block__title" id="h-attachments">@Ui.Icon("paperclip")@L["Attachments.Title"] @if (Model.Attachments.Count > 0) { <span class="md-group__count">@Model.Attachments.Count</span> }</h2>
+    @if (Model.Attachments.Count > 0)
+    {
+        <ul class="md-attachments">
+            @foreach (var a in Model.Attachments)
+            {
+                <li class="md-attachment">
+                    @Ui.Icon(a.IsPicture ? "image" : "file", "md-attachment__icon")
+                    <div class="md-attachment__body">
+                        <a class="md-attachment__name" asp-page="/Tasks/Edit" asp-page-handler="File" asp-route-id="@t.Id" asp-route-attachmentId="@a.Id" download="@a.Name">@a.Name</a>
+                        <small class="mat-muted">@L["Attachments.Details", AttachmentService.Size(a.Size), a.Author, Dates.Stamp(a.Date, Me.TimeZone)]</small>
+                    </div>
+                    <a class="mat-btn mat-btn--ghost mat-btn--icon mat-btn--sm" asp-page="/Tasks/Edit" asp-page-handler="File" asp-route-id="@t.Id" asp-route-attachmentId="@a.Id" download="@a.Name" aria-label="@L["Attachments.Download"]" data-tip="@L["Attachments.Download"]">@Ui.Icon("download")</a>
+                    @if (a.Mine)
+                    {
+                        <form method="post" asp-page-handler="DeleteAttachment" asp-route-id="@t.Id" asp-route-attachmentId="@a.Id">
+                            <button type="submit" class="mat-btn mat-btn--ghost mat-btn--icon mat-btn--sm" aria-label="@L["Attachments.Remove"]" data-tip="@L["Attachments.Remove"]" data-confirm="@L["Js.Attachments.Confirm", a.Name]" data-confirm-ok="@L["Attachments.Remove"]">@Ui.Icon("trash")</button>
+                        </form>
+                    }
+                </li>
+            }
+        </ul>
+    }
+    else
+    {
+        <p class="mat-muted">@L["Attachments.None"]</p>
+    }
+    <form class="md-attach-form" method="post" enctype="multipart/form-data" asp-page-handler="Attach" asp-route-id="@t.Id" data-attach-form>
+        <label class="mat-btn mat-btn--secondary mat-btn--sm md-attach-pick">@Ui.Icon("paperclip")<span>@L["Attachments.Add"]</span><input type="file" name="upload" multiple class="md-attach-input" data-attach-input /></label>
+        <noscript><button type="submit" class="mat-btn mat-btn--ghost mat-btn--sm">@L["Attachments.Add"]</button></noscript>
+        <small class="mat-muted">@L["Attachments.Hint", AttachmentService.Size(MatDo.Domain.Records.AttachmentRules.MaxBytes)]</small>
+    </form>
+</section>
+
 @section Scripts {
     <script src="~/_content/MatDo.Web/js/taskedit.js" asp-append-version="true"></script>
+    <script src="~/_content/MatDo.Web/js/attachments.js" asp-append-version="true"></script>
 }

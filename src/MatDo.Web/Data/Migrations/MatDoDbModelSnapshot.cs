@@ -424,6 +424,71 @@ namespace MatDo.Data.Migrations
                     b.ToTable("Section", "matdo");
                 });
 
+            modelBuilder.Entity("MatDo.Data.TaskAttachment", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<long>("AuthorId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<DateTime>("CreateDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long?>("CreateUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
+                    b.Property<long>("Size")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("TaskId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime>("UpdateDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<short>("UpdateState")
+                        .HasColumnType("smallint");
+
+                    b.Property<long?>("UpdateUserId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AuthorId");
+
+                    b.HasIndex("TaskId");
+
+                    b.ToTable("TaskAttachment", "matdo");
+                });
+
+            modelBuilder.Entity("MatDo.Data.TaskAttachmentContent", b =>
+                {
+                    b.Property<long>("Id")
+                        .HasColumnType("bigint");
+
+                    b.Property<byte[]>("Bytes")
+                        .IsRequired()
+                        .HasColumnType("bytea");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("TaskAttachmentContent", "matdo");
+                });
+
             modelBuilder.Entity("MatDo.Data.TaskComment", b =>
                 {
                     b.Property<long>("Id")
@@ -944,6 +1009,32 @@ namespace MatDo.Data.Migrations
                     b.Navigation("Project");
                 });
 
+            modelBuilder.Entity("MatDo.Data.TaskAttachment", b =>
+                {
+                    b.HasOne("MatDo.Data.Person", "Author")
+                        .WithMany()
+                        .HasForeignKey("AuthorId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("MatDo.Data.TaskItem", null)
+                        .WithMany()
+                        .HasForeignKey("TaskId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Author");
+                });
+
+            modelBuilder.Entity("MatDo.Data.TaskAttachmentContent", b =>
+                {
+                    b.HasOne("MatDo.Data.TaskAttachment", null)
+                        .WithOne("Content")
+                        .HasForeignKey("MatDo.Data.TaskAttachmentContent", "Id")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("MatDo.Data.TaskComment", b =>
                 {
                     b.HasOne("MatDo.Data.Person", "Author")
@@ -1096,6 +1187,11 @@ namespace MatDo.Data.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("MatDo.Data.TaskAttachment", b =>
+                {
+                    b.Navigation("Content");
                 });
 
             modelBuilder.Entity("MatDo.Data.TaskItem", b =>

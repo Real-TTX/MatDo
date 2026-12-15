@@ -302,6 +302,36 @@ public sealed class TaskComment : SoftEntity
     public string Text { get; set; } = string.Empty;
 }
 
+/// <summary>
+/// A file hung on a task (ThixDo docs/ATTACHMENTS.md): name, type, size and who added it; the bytes are in <see cref="TaskAttachmentContent"/> (in the database,
+/// so both hosts keep them without a volume of their own and a backup of the database has them). Removed softly; its bytes go at once.
+/// </summary>
+public sealed class TaskAttachment : SoftEntity
+{
+    public long TaskId { get; set; }
+
+    public long AuthorId { get; set; }
+
+    public Person? Author { get; set; }
+
+    public string Name { get; set; } = string.Empty;
+
+    public string ContentType { get; set; } = "application/octet-stream";
+
+    public long Size { get; set; }
+
+    /// <summary>The bytes (loaded only when asked for).</summary>
+    public TaskAttachmentContent? Content { get; set; }
+}
+
+/// <summary>The bytes of an attachment, apart so a list of attachments never loads them. Its id is the attachment's.</summary>
+public sealed class TaskAttachmentContent
+{
+    public long Id { get; set; }
+
+    public byte[] Bytes { get; set; } = [];
+}
+
 /// <summary>An address that creates tasks (Apple Shortcuts, Zapier, curl): <c>POST /api/v1/webhook/{Token}</c>. The token is the secret.</summary>
 public sealed class WebhookToken : SoftEntity
 {

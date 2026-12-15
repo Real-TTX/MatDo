@@ -61,5 +61,9 @@
   "Js.Board.Cancelled": { "en": "Not moved", "de": "Nicht verschoben" },
   "Js.Board.Failed": { "en": "The card could not be moved.", "de": "Die Karte konnte nicht verschoben werden." },
   "Js.Drag.SubTasks": { "en": "with {0} sub-tasks", "de": "mit {0} Unteraufgaben" },
-  "Js.Drag.Moved": { "en": "“{0}” → {1}", "de": "„{0}“ → {1}" }
+  "Js.Drag.Moved": { "en": "“{0}” → {1}", "de": "„{0}“ → {1}" },
+  "Js.Attachments.Uploading": { "en": "Attaching “{0}” …", "de": "„{0}“ wird angehängt …" },
+  "Js.Attachments.Failed": { "en": "“{0}”: {1}", "de": "„{0}“: {1}" },
+  "Js.Attachments.Offline": { "en": "Attaching needs a connection.", "de": "Zum Anhängen braucht es eine Verbindung." },
+  "Js.Attachments.Confirm": { "en": "Remove “{0}”?", "de": "„{0}“ entfernen?" }
 }

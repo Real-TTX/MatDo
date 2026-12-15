@@ -14,6 +14,7 @@ public sealed class DoHousekeeping(MatDoDb db, Import.ListImportService imports)
     {
         var limit = now.AddDays(-30);
         var comments = await db.Comments.IgnoreQueryFilters().Where(c => c.UpdateState == SoftEntity.Deleted && c.UpdateDate < limit).ExecuteDeleteAsync(ct);
+        await db.Attachments.IgnoreQueryFilters().Where(a => a.UpdateState == SoftEntity.Deleted && a.UpdateDate < limit).ExecuteDeleteAsync(ct);
         var tasks = await db.Tasks.IgnoreQueryFilters().Where(t => t.UpdateState == SoftEntity.Deleted && t.UpdateDate < limit).ExecuteDeleteAsync(ct);
         var legacy = await imports.ForgetAsync(now, ct);
         return new DoCleanUp(tasks, comments, legacy);
