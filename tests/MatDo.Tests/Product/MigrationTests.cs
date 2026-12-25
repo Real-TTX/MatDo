@@ -1,6 +1,7 @@
 using MatDo.Data;
 using MatDo.Data.Migrations;
 using MatDo.Hosting;
+using MatDo.Platform;
 using MatDo.Services;
 using MatDo.Tests.Platform;
 using Microsoft.EntityFrameworkCore;
@@ -165,6 +166,66 @@ public sealed class MigrationTests
         Assert.Equal(0L, await TestDb.ScalarAsync(connection, """SELECT count(*) FROM matdo."Person" WHERE "Id" = 2"""));
         Assert.Equal(1L, await TestDb.ScalarAsync(connection, """SELECT count(*) FROM matdo."Project" WHERE "Id" = 20"""));
         Assert.Equal(DBNull.Value, await TestDb.ScalarAsync(connection, """SELECT "AssigneeId" FROM matdo."Task" WHERE "Id" = 105"""));
+    }
+
+    /// <summary>The compose files' user is named like the schema (<c>matdo</c>), so PostgreSQL looks there first: up to 0.1.104 the second start failed.</summary>
+    [DbFact]
+    public async Task The_accounts_stay_in_public_when_the_user_is_named_like_the_schema()
+    {
+        const string move = "20261212153859_MoveToMatdo";
+        var broken = "matdo_m_" + Guid.NewGuid().ToString("N")[..12];
+        var fresh = "matdo_m_" + Guid.NewGuid().ToString("N")[..12];
+        await TestDb.CreateAsync(broken);
+        await TestDb.CreateAsync(fresh);
+        try
+        {
+            // as 0.1.104 did it: the move is noted in MatDo's history, and the next start begins from scratch
+            await using (var old = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>().UseNpgsql(NamedLikeTheSchema(broken)).Options))
+            {
+                await old.Database.MigrateAsync();
+            }
+
+            Assert.Contains(move, await AppliedAsync(broken));
+            await using (var old = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>().UseNpgsql(NamedLikeTheSchema(broken)).Options))
+            {
+                var error = await Assert.ThrowsAsync<Npgsql.PostgresException>(() => old.Database.MigrateAsync());
+                Assert.Equal("42P07", error.SqlState);
+            }
+
+            // now: every start works, on the broken database and on a new one, and both histories are right
+            foreach (var database in new[] { broken, fresh })
+            {
+                for (var start = 1; start <= 2; start++)
+                {
+                    await using (var accounts = Accounts(database))
+                    {
+                        await ShellDatabase.MigrateAccountsAsync(accounts);
+                        Assert.Empty(await accounts.Database.GetPendingMigrationsAsync());
+                    }
+
+                    await using var db = ProductDb(database);
+                    await db.Database.MigrateAsync();
+                }
+
+                Assert.DoesNotContain(move, await AppliedAsync(database));
+                Assert.Contains(move, await TestDb.RowsAsync(TestDb.ConnectionTo(database), """SELECT "MigrationId" FROM public."__EFMigrationsHistory" """));
+            }
+        }
+        finally
+        {
+            await TestDb.DropAsync(broken);
+            await TestDb.DropAsync(fresh);
+        }
+    }
+
+    private static string NamedLikeTheSchema(string database)
+        => new Npgsql.NpgsqlConnectionStringBuilder(TestDb.ConnectionTo(database)) { SearchPath = "matdo,public" }.ConnectionString;
+
+    private static AppDbContext Accounts(string database)
+    {
+        var options = new DbContextOptionsBuilder<AppDbContext>();
+        ShellDatabase.UseAccounts(options, NamedLikeTheSchema(database));
+        return new AppDbContext(options.Options);
     }
 
     private static MatDoDb ProductDb(string database)

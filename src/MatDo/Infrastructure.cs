@@ -1,5 +1,6 @@
 using System.Text.RegularExpressions;
 using MatDo.Data;
+using MatDo.Platform;
 using MatDo.Services;
 using Microsoft.EntityFrameworkCore;
 
@@ -81,7 +82,7 @@ public static class Database
             {
                 using var scope = app.Services.CreateScope();
                 var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-                await db.Database.MigrateAsync();
+                await ShellDatabase.MigrateAccountsAsync(db);
                 app.Logger.LogInformation("The database is up to date.");
                 return;
             }

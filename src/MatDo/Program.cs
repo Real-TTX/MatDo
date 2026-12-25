@@ -27,7 +27,7 @@ var builder = WebApplication.CreateBuilder(args);
 // The accounts are the shell's (AppDbContext, schema public); MatDo's data is the product's (MatDo.Web: MatDoDb, schema matdo, its own migrations) on the same
 // database, reached through the shell's StandaloneDoHost (MatDesign docs/PRODUCT-MODULES.md).
 var connection = ShellDatabase.Connection(builder.Configuration);
-builder.Services.AddDbContext<AppDbContext>(o => o.UseNpgsql(connection));
+builder.Services.AddDbContext<AppDbContext>(o => ShellDatabase.UseAccounts(o, connection));
 builder.Services.AddScoped<MatDo.Hosting.IDoHost, StandaloneDoHost>();
 builder.Services.AddMatDoWeb();
 TextCatalog.AddSource(typeof(Program).Assembly);

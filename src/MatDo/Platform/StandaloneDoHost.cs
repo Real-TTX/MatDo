@@ -97,4 +97,37 @@ public static class ShellDatabase
     /// <summary>The connection string of appsettings.json fits the compose files, no variable is needed.</summary>
     public static string Connection(IConfiguration configuration)
         => configuration.GetConnectionString("Default") ?? "Host=db;Port=5432;Database=matdo;Username=matdo;Password=matdo";
+
+    /// <summary>
+    /// The accounts on <paramref name="connection"/>, always in the schema public. PostgreSQL looks in the schema named like the user first, and the user of the compose
+    /// files is <c>matdo</c>: without the search path everything unqualified (the accounts' migration history too) would be found in MatDo's schema <c>matdo</c> once it exists.
+    /// </summary>
+    public static DbContextOptionsBuilder UseAccounts(DbContextOptionsBuilder options, string connection)
+        => options.UseNpgsql(new Npgsql.NpgsqlConnectionStringBuilder(connection) { SearchPath = "public" }.ConnectionString);
+
+    /// <summary>Runs the accounts' migrations, after <see cref="Data.Migrations.MoveToMatdo"/> is back in the accounts' history (<see cref="RepairHistory"/>).</summary>
+    public static async Task MigrateAccountsAsync(AppDbContext db, CancellationToken ct = default)
+    {
+        // no database yet: the migrations create it
+        if (await db.Database.CanConnectAsync(ct))
+        {
+            await db.Database.ExecuteSqlRawAsync(RepairHistory, ct);
+        }
+
+        await db.Database.MigrateAsync(ct);
+    }
+
+    /// <summary>
+    /// Up to 0.1.104 a user named <c>matdo</c> noted the move in MatDo's history instead of the accounts' own; the next start then began again with the accounts' first
+    /// migration and failed ("relation Team already exists"). The note goes where it belongs; a database without the mistake stays as it is.
+    /// </summary>
+    private const string RepairHistory = """
+        DO $$
+        BEGIN
+            IF to_regclass('matdo."__EFMigrationsHistory"') IS NOT NULL AND to_regclass('public."__EFMigrationsHistory"') IS NOT NULL THEN
+                WITH moved AS (DELETE FROM matdo."__EFMigrationsHistory" WHERE "MigrationId" = '20261212153859_MoveToMatdo' RETURNING "MigrationId", "ProductVersion")
+                INSERT INTO public."__EFMigrationsHistory" ("MigrationId", "ProductVersion") SELECT "MigrationId", "ProductVersion" FROM moved ON CONFLICT DO NOTHING;
+            END IF;
+        END $$;
+        """;
 }
