@@ -32,6 +32,8 @@ try {
     const report = await add('Quartalsbericht schreiben heute 9-10:30 p1');
     const call = await add('Anruf mit der Bank heute 9:30 15 Min.');
     const run = await add('Laufen jeden Tag 18 Uhr 45 Min. p3');
+    // after 18:00 its first day is tomorrow
+    await post(`tasks/${run}/due`, { date: new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Berlin' }).format(new Date()) });
     await add('Mittag mit Jule heute 12:30-13:30 p2');
     await add('Unterlagen für die Steuer sammeln heute 1 Std.');
     const shop = await add('Einkaufen heute 30 Min.');
