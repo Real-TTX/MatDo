@@ -56,6 +56,17 @@ public sealed class DayTimelineTests(MatDoFactory site) : IClassFixture<MatDoFac
         var api = kit.Client(await kit.TokenAsync(browser, "thixdo", "ANNA-PC"));
         Assert.Contains("duration", (await OkAsync(await api.GetAsync(P("me"))))["features"]!.AsArray().Select(f => (string)f!));
 
+        // a free time of the timeline is a default: the text wins with a time or a day of its own
+        foreach (var (text, due, time) in new[] { ("Lesen", "2030-05-06", "14:00"), ("Lesen um 15 Uhr", null, "15:00"), ("Lesen am 7.5.2030", "2030-05-07", null) })
+        {
+            var free = await OkAsync(await api.PostJsonAsync(P("tasks/quick"), new { text, dueDate = "2030-05-06", dueTime = "14:00" }), HttpStatusCode.Created);
+            Assert.Equal(time, free["dueTime"]?.GetValue<string>());
+            if (due is not null)
+            {
+                Assert.Equal(due, free["dueDate"]?.GetValue<string>());
+            }
+        }
+
         var quick = await OkAsync(await api.PostJsonAsync(P("tasks/quick"), new { text = "Bericht heute 9-10:30" }), HttpStatusCode.Created);
         Assert.Contains("\"durationMinutes\":90", quick.ToJsonString());
         var parse = await OkAsync(await api.PostJsonAsync(P("parse"), new { text = "Telefonat 45 Min." }));

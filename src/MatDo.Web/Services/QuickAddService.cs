@@ -20,6 +20,9 @@ public sealed class QuickAddInput
 
     public DateOnly? DefaultDueDate { get; init; }
 
+    /// <summary>The time on <see cref="DefaultDueDate"/> (a free time of the timeline): only while the text names no day of its own.</summary>
+    public TimeOnly? DefaultDueTime { get; init; }
+
     public long? ParentId { get; init; }
 
     public long? ProjectId { get; init; }
@@ -191,7 +194,7 @@ public sealed class QuickAddService(MatDoDb db, ProjectService projects, TaskSer
         else
         {
             task.DueDate = parse.DueDate ?? input.DefaultDueDate;
-            task.DueTime = parse.DueTime ?? input.DueTime;
+            task.DueTime = parse.DueTime ?? input.DueTime ?? (parse.DueDate is null && input.DefaultDueDate is not null ? input.DefaultDueTime : null);
         }
 
         if (!input.NoDate && MatDo.Domain.Parsing.Recurrence.Parse(input.Recurrence) is { } manual)

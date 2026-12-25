@@ -650,7 +650,8 @@ body[data-md-dragging] * { cursor: grabbing !important; }
 .md-day__block:not(.is-tall) .md-day__edge::after { left: auto; right: 10px; width: 20px; margin: 0; }
 .md-day__block:hover .md-day__edge::after, .md-day__edge:focus-visible::after { opacity: .7; }
 .md-day__free { position: relative; }
-.md-day__gap { position: absolute; left: 4px; top: 50%; transform: translateY(-50%); display: inline-flex; align-items: center; gap: 4px; min-height: 26px; padding: 0 10px; border: 0; border-radius: 13px; background: none; color: var(--mat-text-muted); font: inherit; font-size: var(--mat-fs-xs); cursor: pointer; }
+/* the ground of the page behind the words: an hour line does not run through them */
+.md-day__gap { position: absolute; left: 4px; top: 50%; transform: translateY(-50%); display: inline-flex; align-items: center; gap: 4px; min-height: 26px; padding: 0 10px; border: 0; border-radius: 13px; background: var(--mat-bg); color: var(--mat-text-muted); font: inherit; font-size: var(--mat-fs-xs); cursor: pointer; }
 .md-day__gap:hover, .md-day__gap:focus-visible { background: var(--mat-surface-3); color: var(--mat-text); }
 .md-day__gap .mat-icon { width: 14px; height: 14px; font-size: 14px; }
 .md-day__now { position: absolute; left: 0; right: 0; top: 0; z-index: 2; pointer-events: none; }

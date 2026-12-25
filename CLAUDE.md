@@ -67,12 +67,14 @@ src/MatDo.Domain                THE domain, a package for the whole family (MatD
   Calendar/ProjectCalendar.cs   the calendar of a project (pure, since 1.1): a month (its weeks from Monday) or a week, paging, the later dates of a repeating
                                 task (Occurrences); Days<T> with a row's fields (CalendarTask; MatDo: Services/TaskCalendar.cs, records: CalendarTask.Of);
                                 Fixtures/calendar.json (MatDo for iOS passes it too)
+  Calendar/DayPlan.cs           the timeline of a day (pure, since 1.4): Layout (the scale – an hour with tasks higher than a free one –, columns of what overlaps, free time),
+                                PlaceOf (at a time, without one, not on the day), TopOf/MinuteAt in steps of 15; Fixtures/dayplan.json; the web, the desktop and iOS draw it
   Texts/Dates.cs, Text.cs       dates in words, the texts of the domain (EN/DE, the same as the catalog: DomainTextTests); Languages.Resolver = the request's
                                 language (Localization/Languages.cs, a module initializer); MatDo uses Dates through a global alias (MatDo.csproj)
   Records/                      the records of the format (ThixDo docs/FORMAT.md: a folder list, MatCloud's general sync), RecordFormat (source-generated JSON),
                                 TaskRules (check-off and reopen as TaskService.CompleteAsync/ReopenAsync, merge per field; Fixtures/taskrules.json) – MatDo's
                                 own API keeps its bodies (Services/Apps/AppRecords.cs); a change of the check-off rules in TaskService goes into TaskRules too
-  Fixtures/*.json               the shared cases (quickadd, recurrence, calendar, taskrules): MatDo.Domain.Tests checks them (MATDO_WRITE_FIXTURES=1 writes them anew), MatDo for iOS
+  Fixtures/*.json               the shared cases (quickadd, recurrence, calendar, dayplan, taskrules): MatDo.Domain.Tests checks them (MATDO_WRITE_FIXTURES=1 writes them anew), MatDo for iOS
                                 passes them too (Swift package MatDoFixtures of Package.swift, taken by the commit of a tag MatDo.Domain/v*)
 src/MatDo.Web                   THE product (Razor class library; namespaces MatDo.*): Hosting/ (IDoHost, DoActor, DoAddresses, MatDoWeb = AddMatDoWeb/
                                 MapMatDoWeb/AddMatDoRateLimits/MigrateMatDoAsync, DoAssets), Data/ (Entities incl. Person and DoSetting, MatDoDb, Migrations), Services/,
@@ -90,12 +92,13 @@ src/MatDo                       the standalone shell (the files below that are n
   Services/QuickAddService.cs   ParseContext of a person (projects, labels, sections, keywords) + CreateAsync (editor and webhook); manual choices win over the text, Default* lose
   Services/ProjectService.cs    visibility: personal (owner) or team (members) – every task query starts with Visible()
   Services/TaskService.cs       rows of lists (TaskRow), complete/reopen/delete/reorder, MoveToSectionAsync (a card of the board), MoveToProjectAsync (the menu, the API), labels
+  Services/DayTimeline.cs       the timeline of Heute for the page (DayPlan with MatDo's rows; struts instead of inline styles)
   Services/TaskCalendar.cs      the calendar of a project for MatDo's rows (ProjectCalendar of MatDo.Domain; CalendarDay/CalendarItem are global aliases in MatDo.csproj)
   Localization/                 TextCatalog + CatalogLocalizer (L, Text.T), Languages (en/de, provider, cookie), ClientTexts (html attributes, Js.* block)
   Resources/Texts/*.json        the texts, EN and DE
   Services/TeamService.cs, MenuService.cs (menus of the switcher), Ui.cs, TaskTools.cs (toolbar of task lists), QuickAddEditor.cs (editors of a page)
   Api/WebhookApi.cs             POST /api/v1/webhook/{token} (+ Bearer variant): JSON / form / text → task, 201 JSON with message
-  Api/AppApi.cs                 /api/app/parse (live parse), repeat (presets, days of a month, a rule read back), tasks/{id}/complete|reopen|due|priority|delete|move|project, tasks/reorder (cookie + RequestVerificationToken header)
+  Api/AppApi.cs                 /api/app/parse (live parse), repeat (presets, days of a month, a rule read back), tasks/{id}/complete|reopen|due|plan|duration|priority|delete|move|project, tasks/reorder (cookie + RequestVerificationToken header)
   Api/AppsApi.cs                THE API for apps /api/apps/v1 (ThixDo desktop + iOS; contract ThixDo docs/MATDO-API.md, notes docs/APP-API.md): device/start|poll,
                                 me, changes, tasks (+quick, complete, reopen, reorder, comments, rotation), projects (+sections, members, teamId), labels, teams (+members, plan), parse, events; thin, its rate
                                 limits "appsignin"/"apps" and their JSON 429
@@ -117,6 +120,7 @@ src/MatDo                       the standalone shell (the files below that are n
   wwwroot/js/quickadd.js        the editor: mirror with <mark>s behind a transparent textarea, chips, pops, Enter/Esc, Q opens the dialog
   wwwroot/js/tasks.js           checks in the background, mat:reorder → order
   wwwroot/js/views.js           the board and the calendar of a project: the keyboard of the board, a day opens the quick add (MatDoQuick.open in quickadd.js); MatDoBoard/MatDoCalendar for drag.js
+  wwwroot/js/day.js             the timeline of Heute: times under the pointer, the lower edge, the keys of the handles, free time, the line of the time it is
   wwwroot/js/drag.js            a task in the hand: every drag of a task with a pointer (rows, cards, the calendar), its card, the line, the targets of the menu, the groups and the columns
   wwwroot/css/app.css           accent + md- classes only, tokens of the toolkit
   wwwroot/robots.txt, llms.txt, manifest.webmanifest, favicon.svg, img/logo/ (logo in detail levels)
@@ -151,6 +155,13 @@ src/MatDo                       the standalone shell (the files below that are n
   `day`), repeating tasks rolled forward as dimmed occurrences that are not dragged (only the task moves, `/api/app/tasks/{id}/due` keeps time and rule = this
   date only, as iOS `Schedule.resolve`), the tasks without a date in a strip (a drop there clears the date). `data-*` attributes are always written by Razor, even
   null: write the optional ones with `Html.Raw` (views.js and live.js look for `[data-drag-task]`, `[data-md-dragging]`).
+- **How long a task takes and the timeline of Heute** (`Pages/Today`, switch List | Timeline in the cookie `md-today`; `_Timeline`, `DayTimeline`, day.js, `DayPlan` of
+  the domain): `Task.DurationMinutes` (1–1440, stands without a date too; the parser reads "30 min", "2h", "9–10:30") and `Task.PlannedAt` (the time of just this occurrence of a
+  repeating task, valid only while its day is the `DueDate`). **Where a task stands is `TaskRules.TimeOf`** (`TaskRow.DueTime` has it already), never `Task.DueTime` alone: lists,
+  order, calendar, reminders; the page of a task shows the own time with "Only this time at …". `POST tasks/{id}/plan { date, time }` = `TaskRules.Plan` (a repeating task only this
+  once, a team task nobody has becomes the person's), `/duration { minutes }` the lower edge; every other change of date, time or rule ends `PlannedAt`. The API for apps names
+  it `duration` in `me.features`. The page has no inline style (CSP): heights are svg struts, the scale is `data-points`; a change goes into `Fixtures/dayplan.json` first
+  (the desktop and the iPhone lay out the same day). E2E: `tests/e2e/timeline.mjs`.
 - **Dragging** (drag.js, as ThixDo's `TaskDrag`): every drag of a task with a pointer shows "a task in the hand" – a straight card (priority, title, its
   sub-tasks counted) below and right of the pointer names the target (→ Planung, → Morgen, → Arbeit), the place it left is faded (`is-drag-source`), a line
   (`md-drag-line`) shows the place where an order counts, the target lights up (`is-drop`), Escape puts it back. Targets: the menu's inbox and projects

@@ -119,7 +119,7 @@ public sealed partial class AppEditService(MatDoDb db, ProjectService projects, 
     }
 
     /// <summary>
-    /// A task from a line of text (<c>POST tasks/quick</c>): the quick add of the server with the person's keywords. The project, section, parent and date sent are
+    /// A task from a line of text (<c>POST tasks/quick</c>): the quick add of the server with the person's keywords. The project, section, parent, date and time sent are
     /// defaults that lose against what the text says, as in MatDo's dialog.
     /// </summary>
     public async Task<ApiOutcome> QuickAsync(long userId, ApiBody body, TaskSource source)
@@ -152,6 +152,7 @@ public sealed partial class AppEditService(MatDoDb db, ProjectService projects, 
                 DefaultSectionId = body.Id("sectionId"),
                 ParentId = body.Id("parentId"),
                 DefaultDueDate = body.Date("dueDate"),
+                DefaultDueTime = body.Time("dueTime"),
                 Source = source,
                 ClientId = clientId,
             });

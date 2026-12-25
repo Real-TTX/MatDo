@@ -38,7 +38,7 @@ sees, too: `projectId`, `sectionId`, `parentId`, `labels`, `assigneeId`); a proj
 
 | Call | Answer |
 |---|---|
-| `GET me` | `{ id, name, email, timeZone, language, today, keywords, features: ["quick","parse","teams","comments","events","teamAdmin","rotation","reorder","attachments"], limits: { attachmentBytes, attachmentsPerTask, attachmentBytesPerPerson } }` (`teamAdmin`: the calls of `teams…`; `rotation`: the field `rotation` of a task; `reorder`: `tasks/reorder`; `attachments`: the calls of attachments, `limits` their sizes) |
+| `GET me` | `{ id, name, email, timeZone, language, today, keywords, features: ["quick","parse","teams","comments","events","teamAdmin","rotation","reorder","attachments","duration"], limits: { attachmentBytes, attachmentsPerTask, attachmentBytesPerPerson } }` (`teamAdmin`: the calls of `teams…`; `rotation`: the field `rotation` of a task; `reorder`: `tasks/reorder`; `attachments`: the calls of attachments, `limits` their sizes; `duration`: the fields `durationMinutes` and `plannedAt` of a task and `dueTime` of the quick add) |
 | `GET legacy-ids` | `[{ kind: "project"\|"section"\|"label"\|"task", old, id }]`: the keys the person's records had in the store their list was moved from (MatCloud's general sync of `do`, MatDesign docs/PRODUCT-MODULES.md section 5), with their MatDo ids as strings; a client renames its local copy once and replays what it had not sent yet. Empty when nothing was moved, and after 90 days |
 | `GET changes?since=<cursor>` | the change feed (below) |
 | `GET tasks/completed?before=<ISO moment>&limit=100` | completed tasks completed before the moment (default now), newest first, at most 500 |
@@ -48,8 +48,8 @@ sees, too: `projectId`, `sectionId`, `parentId`, `labels`, `assigneeId`); a proj
 | `POST projects/{id}/sections` `{ name, sortOrder? }` · `PATCH sections/{id}` `{ name?, sortOrder? }` · `DELETE sections/{id}` | the project (201 / 200 / 200); a deleted section's tasks stay in the project without a section. A section's name is unique in its project (case-insensitive, 422 `name`) |
 | `POST labels` `{ name, color?, isFavorite?, sortOrder? }` · `PATCH labels/{id}` · `DELETE labels/{id}` | the label (201 / 200) · 204. A name is one word (spaces become `-`, a leading `@` goes), unique per person (422 `name`) |
 | `POST tasks` `{ Task fields, clientId? }` | 201 the task; the same `clientId` (a uuid) of the same person again answers 200 with the same task (404 when it was deleted meanwhile) |
-| `POST tasks/quick` `{ text, projectId?, sectionId?, parentId?, dueDate?, clientId? }` | 201 the task made by the quick add of the server (`QuickAddService`: its parser, the person's keywords and labels; the values sent are defaults that lose against the text); `clientId` as above |
-| `POST parse` `{ text }` | `{ content, dueDate, dueTime, recurrence, recurrenceText, priority, projectId, projectName, sectionId, sectionName, labels, deadlineDate, description, marks: [ { start, length, kind } ] }` – `kind` is `date`, `time`, `recurrence`, `project`, `section`, `label`, `priority`, `deadline`, `description` (positions in UTF-16 units, as the parser counts) |
+| `POST tasks/quick` `{ text, projectId?, sectionId?, parentId?, dueDate?, dueTime?, clientId? }` | 201 the task made by the quick add of the server (`QuickAddService`: its parser, the person's keywords and labels; the values sent are defaults that lose against the text; `dueTime` counts with `dueDate` and only while the text names no day of its own); `clientId` as above |
+| `POST parse` `{ text }` | `{ content, dueDate, dueTime, durationMinutes, recurrence, recurrenceText, priority, projectId, projectName, sectionId, sectionName, labels, deadlineDate, description, marks: [ { start, length, kind } ] }` – `kind` is `date`, `time`, `duration`, `recurrence`, `project`, `section`, `label`, `priority`, `deadline`, `description` (positions in UTF-16 units, as the parser counts) |
 | `PATCH tasks/{id}` | the task, see below |
 | `POST tasks/{id}/complete` · `POST tasks/{id}/reopen` | the task as it is now, through `TaskService.CompleteAsync` / `ReopenAsync` (history, repetition, rotation, sub-tasks); a repeating task stays open with its next date |
 | `DELETE tasks/{id}` | 204, with its sub-tasks (soft delete) |
@@ -66,7 +66,9 @@ sees, too: `projectId`, `sectionId`, `parentId`, `labels`, `assigneeId`); a proj
 Ids are MatDo's numbers as strings (`"47"`); a body may send them as strings or numbers. Field names are read without regard to case, unknown fields are
 ignored (`formatVersion`, a newer client's fields).
 
-**Task fields** (`POST tasks`, `PATCH tasks/{id}`): `content`, `description`, `priority` (1–4), `dueDate` (`yyyy-MM-dd`), `dueTime` (`HH:mm`), `recurrence`
+**Task fields** (`POST tasks`, `PATCH tasks/{id}`): `content`, `description`, `priority` (1–4), `dueDate` (`yyyy-MM-dd`), `dueTime` (`HH:mm`), `durationMinutes`
+(1–1440, else 422; it stands without a date too), `plannedAt` (`yyyy-MM-ddTHH:mm`: the time a repeating task was moved to for just this occurrence – it counts while its
+day is `dueDate`, `dueTime` stays the usual one; every other change of date, time or rule ends it), `recurrence`
 (MatDo's rule, normalised; anything else 422), `recurrenceText`, `deadlineDate`, `projectId`, `sectionId`, `parentId`, `assigneeId` (a member of the project's
 team), `sortOrder`, `labels` (label ids), `labelNames`, `rotation` (`PATCH` only: user ids of members of the team of the project, in order – a repeating task hands over to the next of them at each check-off; `[]`/`null` ends it; the assignee becomes the first when not one of them; 422 for a personal project). A `PATCH` changes only the fields in the body; `null` clears (`priority` null = 4, `content` null or empty
 is 422). `dueDate` null also clears the time and the repetition; a repetition without a date starts today, a new one starts on its first fitting day on or

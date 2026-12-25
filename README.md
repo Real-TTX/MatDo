@@ -26,8 +26,9 @@ Selbst gehostet: ein App-Container und PostgreSQL. Port **6006**.
 
 **Aufgaben wie in Todoist**
 - **Schnelleingabe** in einer Zeile: `Angebot schreiben übermorgen 9:30 Projekt Kunde EIMER @wichtig p1` – erkannte Teile werden **im Text markiert** und als Chips angezeigt; ein ✕ am Chip schaltet die Erkennung für diese Art ab
-- Datum (mit Kalender, Uhrzeit und Wiederholung), Priorität, Labels und Projekt zusätzlich per Button – dieselben Felder auf der Seite einer Aufgabe; alle Tastenkürzel unter *Einstellungen → Hotkeys*
+- Datum (mit Kalender, Uhrzeit, Dauer und Wiederholung), Priorität, Labels und Projekt zusätzlich per Button – dieselben Felder auf der Seite einer Aufgabe; alle Tastenkürzel unter *Einstellungen → Hotkeys*
 - **Eingang**, **Heute** (mit Überfälligem und „Auf heute verschieben“), **Demnächst** (14 Tage, pro Tag ein Editor), **Filter & Suche**, **Labels**, **Erledigt**
+- **Heute als Zeitleiste** (oben umgeschaltet): der Tag mit jeder Aufgabe an ihrer Uhrzeit und so hoch, wie sie dauert (`Bericht morgen 9–10:30`, `Wischen 30 Min.`); was noch keine Uhrzeit hat, steht daneben und wird in den Tag gezogen, die untere Kante ändert die Dauer, freie Zeit angetippt legt dort eine Aufgabe an. Eine wiederkehrende Aufgabe verschiebt sich nur dieses eine Mal, eine freie Team-Aufgabe wird dabei deine
 - **Projekte** mit **Abschnitten**, Farben, Favoriten, Archiv; **Unteraufgaben** eingerückt direkt in der Liste (beliebig tief, zum Abhaken und Zuklappen), **Kommentare**, **Anhänge** (Datei wählen, auf die Seite ziehen oder einfügen; höchstens 25 MB je Datei, keine Programme), **Fristen**, **Wiederholungen**, Prioritäten **p1–p4**
 - **Ansicht pro Projekt:** **Liste**, **Kanban** oder **Kalender**, oben auf der Projektseite umgeschaltet und mit dem Projekt gemerkt (auf jedem Gerät, in ThixDo und MatDo fürs iPhone gleich). **Kanban:** eine Spalte pro Abschnitt plus „Ohne Abschnitt“, Karten mit Datum, Priorität und Labels; eine Karte in eine andere Spalte ziehen = anderer Abschnitt, innerhalb der Spalte = Reihenfolge (auch mit der Tastatur); neue Aufgabe direkt in der Spalte, neue Spalte = neuer Abschnitt. **Kalender:** Monat oder Woche nach Fälligkeit, Wiederholungen eingeblendet; eine Aufgabe auf einen Tag ziehen verschiebt ihr Datum (Uhrzeit und Wiederholung bleiben), auf „Ohne Datum“ nimmt es ihr; ein Tag angetippt legt eine Aufgabe an diesem Tag an. Auf dem Smartphone ist der Monat kompakt mit Punkten, der gewählte Tag steht darunter
 - **Ziehen:** eine Aufgabe „in der Hand“ – eine gerade Karte folgt dem Zeiger und nennt das Ziel (→ Planung, → Morgen, → Arbeit), der alte Platz bleibt blass, eine Linie zeigt den neuen Platz, Esc legt sie zurück. Mit der Maus an jeder Zeile, mit dem Finger am Griff. Ziele: im Menü **Eingang** oder ein **Projekt** (Unteraufgaben ziehen mit) und **Heute**; in der Liste ein anderer **Abschnitt**, in „Demnächst“ ein anderer **Tag**, innerhalb der eigenen Gruppe die **Reihenfolge**
@@ -73,6 +74,10 @@ Die **Schlüsselwörter** legt jede Person unter *Einstellungen → Schlüsselw�
 |---|---|
 | ![Heute](docs/images/today-light.png) | ![Demnächst, dunkel](docs/images/upcoming-dark.png) |
 
+| Heute als Zeitleiste | Eine Aufgabe in den Tag ziehen, dunkel |
+|---|---|
+| ![Heute als Zeitleiste](docs/images/day-light.png) | ![Eine Aufgabe ohne Uhrzeit wird in den Tag gezogen](docs/images/day-drag-dark.png) |
+
 | Projekt mit Unteraufgaben | Aufgabe |
 |---|---|
 | ![Projekt](docs/images/project-light.png) | ![Aufgabe](docs/images/task-light.png) |
@@ -108,7 +113,7 @@ Die **Schlüsselwörter** legt jede Person unter *Einstellungen → Schlüsselw�
 | Smartphone | | | |
 |---|---|---|---|
 | ![Heute auf dem Smartphone](docs/images/today-phone.png) | ![Projekt auf dem Smartphone](docs/images/project-phone.png) | ![Aufgabe auf dem Smartphone](docs/images/task-phone.png) | ![Offline: Aufgaben notieren](docs/images/offline-phone.png) |
-| ![Kanban auf dem Smartphone](docs/images/board-phone.png) | ![Kalender auf dem Smartphone: der gewählte Tag unter dem Monat](docs/images/calendar-phone.png) | ![Kalenderwoche auf dem Smartphone](docs/images/calendar-week-phone.png) | |
+| ![Kanban auf dem Smartphone](docs/images/board-phone.png) | ![Kalender auf dem Smartphone: der gewählte Tag unter dem Monat](docs/images/calendar-phone.png) | ![Kalenderwoche auf dem Smartphone](docs/images/calendar-week-phone.png) | ![Zeitleiste auf dem Smartphone](docs/images/day-phone.png) |
 
 ## Starten
 
