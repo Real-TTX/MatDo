@@ -37,6 +37,12 @@ public sealed record TaskRow(
     /// <summary>How many rows of the list stand under this one (its open sub-tasks in the tree).</summary>
     public int Children { get; init; }
 
+    /// <summary>How long it takes, in minutes.</summary>
+    public int? Minutes { get; init; }
+
+    /// <summary>The time of its other dates: <see cref="DueTime"/> is the one of this date (a repeating task moved in the timeline has another one just this once).</summary>
+    public TimeOnly? OwnTime { get; init; }
+
     /// <summary>In the list of what was done: the check-off this row stands for (a repeating task has a row for each time).</summary>
     public long? CompletionId { get; init; }
 
@@ -58,6 +64,9 @@ public sealed record CompletionEntry(long Id, long TaskId, DateTime At, DateOnly
 
 /// <summary>One slot of a team's cleaning plan: a repeating task on a day of the week, and whose turn it is. <see cref="IsNext"/> marks the task's real next date (the only one that can be checked off); later rows are a preview of the rotation ahead.</summary>
 public sealed record PutzplanEntry(long TaskId, string Content, long ProjectId, string ProjectName, DateOnly Date, long? AssigneeId, bool IsNext, bool Done = false, string? DoneBy = null);
+
+/// <summary>Where a task stands after it was put into the timeline of a day, whether only this occurrence was moved, and whether the person took it over (<see cref="TaskService.PlanAsync"/>).</summary>
+public sealed record PlannedTask(DateOnly Date, TimeOnly? Time, int? Minutes, bool Once, bool Taken);
 
 /// <summary>Reading and changing tasks. Every query starts with the projects the person may see (<see cref="ProjectService.Visible"/>).</summary>
 public sealed class TaskService(MatDoDb db, ProjectService projects)
@@ -135,7 +144,7 @@ public sealed class TaskService(MatDoDb db, ProjectService projects)
         var rows = await query
             .Select(t => new
             {
-                t.Id, t.Content, t.Description, t.Priority, t.DueDate, t.DueTime, t.Recurrence, t.DeadlineDate, t.IsCompleted, t.CompletedDate,
+                t.Id, t.Content, t.Description, t.Priority, t.DueDate, t.DueTime, t.PlannedAt, t.DurationMinutes, t.Recurrence, t.DeadlineDate, t.IsCompleted, t.CompletedDate,
                 t.ProjectId, ProjectName = t.Project!.Name, ProjectColor = t.Project.Color, ProjectIsInbox = t.Project.IsInbox, t.SectionId, t.ParentId,
                 Assignee = t.Assignee != null ? t.Assignee.DisplayName : null, t.SortOrder, t.CreateDate,
                 Labels = t.Labels.Where(l => l.Label != null && l.Label.UpdateState != SoftEntity.Deleted).Select(l => new { l.Label!.Id, l.Label.Name, l.Label.Color }).ToList(),
@@ -147,9 +156,14 @@ public sealed class TaskService(MatDoDb db, ProjectService projects)
             .Take(limit)
             .ToListAsync();
 
-        var list = rows.Select(r => new TaskRow(r.Id, r.Content, r.Description, r.Priority, r.DueDate, r.DueTime, r.Recurrence, r.DeadlineDate, r.IsCompleted, r.CompletedDate,
+        var list = rows.Select(r => new TaskRow(r.Id, r.Content, r.Description, r.Priority, r.DueDate,
+                MatDo.Domain.Records.TaskRules.TimeOf(r.Recurrence, r.DueDate, r.DueTime, r.PlannedAt), r.Recurrence, r.DeadlineDate, r.IsCompleted, r.CompletedDate,
                 r.ProjectId, r.ProjectName, r.ProjectColor, r.ProjectIsInbox, r.SectionId, r.ParentId, r.Assignee, r.SortOrder, r.CreateDate,
-                r.Labels.Select(l => new LabelChip(l.Id, l.Name, l.Color)).OrderBy(l => l.Name, StringComparer.CurrentCultureIgnoreCase).ToList(), r.Sub, r.SubDone, r.Comments))
+                r.Labels.Select(l => new LabelChip(l.Id, l.Name, l.Color)).OrderBy(l => l.Name, StringComparer.CurrentCultureIgnoreCase).ToList(), r.Sub, r.SubDone, r.Comments)
+            {
+                Minutes = r.DurationMinutes,
+                OwnTime = r.DueTime,
+            })
             .ToList();
         return Sort(list, tools.Sort, tools.Descending);
     }
@@ -454,6 +468,11 @@ public sealed class TaskService(MatDoDb db, ProjectService projects)
             return false;
         }
 
+        if (due != task.DueDate)
+        {
+            task.PlannedAt = null;
+        }
+
         task.DueDate = due;
         if (due is null)
         {
@@ -462,6 +481,45 @@ public sealed class TaskService(MatDoDb db, ProjectService projects)
             task.RecurrenceText = null;
         }
 
+        await db.SaveChangesAsync();
+        return true;
+    }
+
+    /// <summary>
+    /// A task put into the timeline of a day (<see cref="MatDo.Domain.Records.TaskRules.Planned"/>): its date and its time, a repeating task just this once; without a
+    /// time it goes back beside the timeline (a repeating one to its own time). A task of a team nobody has taken becomes the task of the person who puts it into their
+    /// day. Null when the person does not see the task or it is done.
+    /// </summary>
+    public async Task<PlannedTask?> PlanAsync(long userId, long id, DateOnly date, TimeOnly? time)
+    {
+        var task = await Visible(userId).Include(t => t.Project).FirstOrDefaultAsync(t => t.Id == id && !t.IsCompleted);
+        if (task is null)
+        {
+            return null;
+        }
+
+        (task.DueTime, task.PlannedAt) = MatDo.Domain.Records.TaskRules.Planned(!string.IsNullOrEmpty(task.Recurrence), task.DueTime, date, time);
+        task.DueDate = date;
+        var taken = time is not null && task.AssigneeId is null && task.Project!.TeamId is not null;
+        if (taken)
+        {
+            task.AssigneeId = userId;
+        }
+
+        await db.SaveChangesAsync();
+        return new PlannedTask(date, task.Time, task.DurationMinutes, task.PlannedAt is not null, taken);
+    }
+
+    /// <summary>How long a task takes (null: not said). False when the person does not see the task or the length is none.</summary>
+    public async Task<bool> SetDurationAsync(long userId, long id, int? minutes)
+    {
+        var task = await Visible(userId).FirstOrDefaultAsync(t => t.Id == id);
+        if (task is null || MatDo.Domain.Records.TaskRules.Duration(minutes) != minutes)
+        {
+            return false;
+        }
+
+        task.DurationMinutes = minutes;
         await db.SaveChangesAsync();
         return true;
     }

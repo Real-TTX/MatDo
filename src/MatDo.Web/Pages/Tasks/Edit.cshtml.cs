@@ -34,6 +34,9 @@ public sealed class EditModel(MatDoDb db, ProjectService projects, TaskService t
 
     [BindProperty] public string DueTime { get; set; } = string.Empty;
 
+    /// <summary>How long it takes, in minutes (empty: not said).</summary>
+    [BindProperty] public string Duration { get; set; } = string.Empty;
+
     [BindProperty] public string DueText { get; set; } = string.Empty;
 
     [BindProperty] public string Recurrence { get; set; } = string.Empty;
@@ -59,6 +62,9 @@ public sealed class EditModel(MatDoDb db, ProjectService projects, TaskService t
     [BindProperty(SupportsGet = true)] public string ReturnUrl { get; set; } = string.Empty;
 
     public TaskItem Item { get; private set; } = null!;
+
+    /// <summary>The time of just this occurrence, when a repeating task was moved in the timeline of its day.</summary>
+    public TimeOnly? PlannedOnce => Item.Time != Item.DueTime ? Item.Time : null;
 
     /// <summary>The task this one is a sub-task of (null: a task of its own).</summary>
     public TaskItem? Parent { get; private set; }
@@ -104,6 +110,7 @@ public sealed class EditModel(MatDoDb db, ProjectService projects, TaskService t
         SectionId = Item.SectionId?.ToString(CultureInfo.InvariantCulture) ?? string.Empty;
         DueDate = Item.DueDate is { } d ? Dates.Iso(d) : string.Empty;
         DueTime = Item.DueTime is { } t ? Dates.Time(t) : string.Empty;
+        Duration = Item.DurationMinutes?.ToString(CultureInfo.InvariantCulture) ?? string.Empty;
         Recurrence = Item.Recurrence ?? string.Empty;
         Deadline = Item.DeadlineDate is { } dl ? Dates.Iso(dl) : string.Empty;
         Priority = Item.Priority;
@@ -139,6 +146,7 @@ public sealed class EditModel(MatDoDb db, ProjectService projects, TaskService t
 
         DateOnly? due = Dates.ParseIso(DueDate);
         TimeOnly? time = Dates.ParseTime(DueTime);
+        int? length = MatDo.Domain.Records.TaskRules.Duration(int.TryParse(Duration, out var minutes) ? minutes : null);
         string? rule = string.IsNullOrWhiteSpace(Recurrence) ? null : Recurrence;
         string? ruleText = rule == Item.Recurrence ? Item.RecurrenceText : null;
         if (!string.IsNullOrWhiteSpace(DueText))
@@ -147,7 +155,12 @@ public sealed class EditModel(MatDoDb db, ProjectService projects, TaskService t
             var user = await db.People.AsNoTracking().FirstAsync(u => u.Id == UserId);
             var ctx = await quick.ContextAsync(user, new HashSet<TokenKind> { TokenKind.Project, TokenKind.Label, TokenKind.Priority, TokenKind.Section, TokenKind.Description, TokenKind.Deadline });
             var parse = QuickAddParser.Parse(DueText, ctx);
-            if (parse.DueDate is null)
+            length = parse.DurationMinutes ?? length;
+            if (parse.DueDate is null && parse.DurationMinutes is not null)
+            {
+                // only a length: the date stays
+            }
+            else if (parse.DueDate is null)
             {
                 ModelState.AddModelError(nameof(DueText), Text.T("Tasks.DueText.NotUnderstood"));
             }
@@ -197,8 +210,14 @@ public sealed class EditModel(MatDoDb db, ProjectService projects, TaskService t
             (await tasks.DescendantsAsync(Item.Id)).ForEach(c => c.SectionId = section);
         }
 
+        if ((due, time, rule) != (Item.DueDate, Item.DueTime, Item.Recurrence))
+        {
+            Item.PlannedAt = null; // another date, time or repeat ends the plan of just this occurrence
+        }
+
         Item.DueDate = due;
         Item.DueTime = due is null ? null : time;
+        Item.DurationMinutes = length;
         Item.Recurrence = due is null ? null : rule;
         Item.RecurrenceText = Item.Recurrence is null ? null : ruleText;
         Item.DeadlineDate = Dates.ParseIso(Deadline);
@@ -394,6 +413,7 @@ public sealed class EditModel(MatDoDb db, ProjectService projects, TaskService t
         [nameof(ProjectId)] = Item.ProjectId.ToString(CultureInfo.InvariantCulture),
         [nameof(SectionId)] = Item.SectionId?.ToString(CultureInfo.InvariantCulture) ?? string.Empty,
         ["Due"] = When(Item.DueDate is { } d ? Dates.Iso(d) : string.Empty, Item.DueTime is { } t ? Dates.Time(t) : string.Empty, Item.Recurrence ?? string.Empty),
+        [nameof(Duration)] = Item.DurationMinutes?.ToString(CultureInfo.InvariantCulture) ?? string.Empty,
         [nameof(Deadline)] = Item.DeadlineDate is { } dl ? Dates.Iso(dl) : string.Empty,
         [nameof(Priority)] = Item.Priority.ToString(CultureInfo.InvariantCulture),
         [nameof(LabelIds)] = FieldMerge.Ids(string.Join(',', Item.Labels.Where(l => l.Label?.OwnerId == UserId).Select(l => l.LabelId)), sorted: true),
@@ -418,6 +438,7 @@ public sealed class EditModel(MatDoDb db, ProjectService projects, TaskService t
             [nameof(SectionId)] = SectionId,
             // the date in words is always a change of the person
             ["Due"] = string.IsNullOrWhiteSpace(DueText) ? When(DueDate, DueTime, Recurrence) : "\u0001" + DueText,
+            [nameof(Duration)] = Duration,
             [nameof(Deadline)] = Deadline,
             [nameof(Priority)] = Priority.ToString(CultureInfo.InvariantCulture),
             [nameof(LabelIds)] = FieldMerge.Ids(string.Join(',', FieldMerge.Ids(LabelIds, sorted: true).Split(',').Where(x => long.TryParse(x, out var v) && own.Contains(v))), sorted: true),
@@ -435,6 +456,7 @@ public sealed class EditModel(MatDoDb db, ProjectService projects, TaskService t
                 case nameof(Description): Description = value; break;
                 case nameof(ProjectId): ProjectId = long.Parse(value, CultureInfo.InvariantCulture); break;
                 case nameof(SectionId): SectionId = value; break;
+                case nameof(Duration): Duration = value; break;
                 case nameof(Deadline): Deadline = value; break;
                 case nameof(Priority): Priority = int.Parse(value, CultureInfo.InvariantCulture); break;
                 case nameof(LabelIds): LabelIds = value; break;

@@ -113,6 +113,32 @@ public static class TaskRules
     private static List<TaskCompletion> Add(IReadOnlyList<TaskCompletion> completions, TaskCompletion completion)
         => [completion, .. completions.Take(TaskItem.MaxCompletions - 1)];
 
+    // ---- The plan of the day -----------------------------------------------------------------------------------------
+
+    /// <summary>
+    /// The time of a task on its date: <paramref name="dueTime"/>, or for a repeating task the time this one occurrence was moved to
+    /// (<paramref name="plannedAt"/>, only while its day is the date – a check-off, "tomorrow" or another date end it by themselves).
+    /// </summary>
+    public static TimeOnly? TimeOf(string? recurrence, DateOnly? dueDate, TimeOnly? dueTime, DateTime? plannedAt)
+        => !string.IsNullOrEmpty(recurrence) && plannedAt is { } at && dueDate == DateOnly.FromDateTime(at) ? TimeOnly.FromDateTime(at) : dueTime;
+
+    /// <summary>
+    /// Where a task goes in the timeline of a day: its date is <paramref name="date"/>, its time <paramref name="time"/> (null: none). A repeating task keeps
+    /// its own time and is moved only this once (<see cref="TaskItem.PlannedAt"/>); without a time it goes back to its own. The deadline stays.
+    /// </summary>
+    public static TaskItem Plan(TaskItem task, DateOnly date, TimeOnly? time)
+    {
+        var (dueTime, plannedAt) = Planned(task.IsRepeating, task.DueTime, date, time);
+        return task with { DueDate = date, DueTime = dueTime, PlannedAt = plannedAt };
+    }
+
+    /// <summary>The time and the plan of <see cref="Plan"/> for an app that keeps its tasks otherwise (MatDo's server).</summary>
+    public static (TimeOnly? DueTime, DateTime? PlannedAt) Planned(bool repeating, TimeOnly? dueTime, DateOnly date, TimeOnly? time)
+        => !repeating ? (time, null) : time is { } at && at != dueTime ? (dueTime, date.ToDateTime(at)) : (dueTime, null);
+
+    /// <summary>A length as it is kept: 1 minute to a day, anything else is none.</summary>
+    public static int? Duration(int? minutes) => minutes is >= 1 and <= TaskItem.MaxDurationMinutes ? minutes : null;
+
     // ---- Merge -------------------------------------------------------------------------------------------------------
 
     /// <summary>

@@ -33,6 +33,8 @@ public sealed class AddModel(MatDoDb db, QuickAddService quick, TaskService task
 
     [BindProperty] public string DueTime { get; set; } = string.Empty;
 
+    [BindProperty] public string Duration { get; set; } = string.Empty;
+
     [BindProperty] public string Recurrence { get; set; } = string.Empty;
 
     [BindProperty] public bool NoDate { get; set; }
@@ -59,6 +61,7 @@ public sealed class AddModel(MatDoDb db, QuickAddService quick, TaskService task
             ParentId = ParentId,
             DueDate = Dates.ParseIso(DueDate),
             DueTime = Dates.ParseTime(DueTime),
+            DurationMinutes = int.TryParse(Duration, out var minutes) ? minutes : null,
             Recurrence = Recurrence,
             NoDate = NoDate,
             Priority = int.TryParse(Priority, out var p) ? p : null,
@@ -73,7 +76,7 @@ public sealed class AddModel(MatDoDb db, QuickAddService quick, TaskService task
         else
         {
             var where = task.Project is { IsInbox: true } ? Localization.Text.T("Project.Inbox") : task.Project?.Name ?? string.Empty;
-            Flash(task.DueDate is { } d ? Localization.Text.T("Tasks.AddedDue", task.Content, where, Dates.Relative(d, task.DueTime, Today)) : Localization.Text.T("Tasks.Added", task.Content, where));
+            Flash(task.DueDate is { } d ? Localization.Text.T("Tasks.AddedDue", task.Content, where, Dates.Relative(d, task.DueTime, task.DurationMinutes, Today)) : Localization.Text.T("Tasks.Added", task.Content, where));
         }
 
         return Back(WithEditor(ReturnUrl, Editor), Url.Page("/Today")!);

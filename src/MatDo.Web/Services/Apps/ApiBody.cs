@@ -105,6 +105,10 @@ public sealed class ApiBody
     public TimeOnly? Time(string name)
         => Text(name) is { } text ? Dates.ParseTime(text) ?? throw new ApiBodyException(name) : null;
 
+    /// <summary>A day and a time without a zone <c>yyyy-MM-ddTHH:mm</c>.</summary>
+    public DateTime? Moment(string name)
+        => Text(name) is { } text ? MatDo.Domain.Records.ShortMomentConverter.Parse(text) ?? throw new ApiBodyException(name) : null;
+
     public Guid? Guid(string name)
         => Text(name) is { } text ? System.Guid.TryParse(text, out var g) ? g : throw new ApiBodyException(name) : null;
 

@@ -61,6 +61,7 @@
         "priority": null,
         "dueDate": null,
         "dueTime": null,
+        "durationMinutes": null,
         "recurrence": null,
         "recurrenceText": null,
         "deadline": null,
@@ -79,6 +80,7 @@
         "priority": null,
         "dueDate": "2026-10-19",
         "dueTime": null,
+        "durationMinutes": null,
         "recurrence": null,
         "recurrenceText": null,
         "deadline": null,
@@ -104,6 +106,7 @@
         "priority": null,
         "dueDate": "2026-10-20",
         "dueTime": null,
+        "durationMinutes": null,
         "recurrence": null,
         "recurrenceText": null,
         "deadline": null,
@@ -129,6 +132,7 @@
         "priority": null,
         "dueDate": "2026-10-21",
         "dueTime": null,
+        "durationMinutes": null,
         "recurrence": null,
         "recurrenceText": null,
         "deadline": null,
@@ -154,6 +158,7 @@
         "priority": null,
         "dueDate": "2026-10-19",
         "dueTime": null,
+        "durationMinutes": null,
         "recurrence": null,
         "recurrenceText": null,
         "deadline": null,
@@ -179,6 +184,7 @@
         "priority": null,
         "dueDate": "2026-10-20",
         "dueTime": null,
+        "durationMinutes": null,
         "recurrence": null,
         "recurrenceText": null,
         "deadline": null,
@@ -204,6 +210,7 @@
         "priority": null,
         "dueDate": "2026-10-20",
         "dueTime": null,
+        "durationMinutes": null,
         "recurrence": null,
         "recurrenceText": null,
         "deadline": null,
@@ -229,6 +236,7 @@
         "priority": null,
         "dueDate": "2026-10-22",
         "dueTime": null,
+        "durationMinutes": null,
         "recurrence": null,
         "recurrenceText": null,
         "deadline": null,
@@ -254,6 +262,7 @@
         "priority": null,
         "dueDate": "2026-10-22",
         "dueTime": null,
+        "durationMinutes": null,
         "recurrence": null,
         "recurrenceText": null,
         "deadline": null,
@@ -279,6 +288,7 @@
         "priority": null,
         "dueDate": "2026-11-02",
         "dueTime": null,
+        "durationMinutes": null,
         "recurrence": null,
         "recurrenceText": null,
         "deadline": null,
@@ -304,6 +314,7 @@
         "priority": null,
         "dueDate": "2026-10-26",
         "dueTime": null,
+        "durationMinutes": null,
         "recurrence": null,
         "recurrenceText": null,
         "deadline": null,
@@ -329,6 +340,7 @@
         "priority": null,
         "dueDate": "2026-10-24",
         "dueTime": null,
+        "durationMinutes": null,
         "recurrence": null,
         "recurrenceText": null,
         "deadline": null,
@@ -354,6 +366,7 @@
         "priority": null,
         "dueDate": "2026-10-23",
         "dueTime": null,
+        "durationMinutes": null,
         "recurrence": null,
         "recurrenceText": null,
         "deadline": null,
@@ -379,6 +392,7 @@
         "priority": null,
         "dueDate": "2026-10-23",
         "dueTime": null,
+        "durationMinutes": null,
         "recurrence": null,
         "recurrenceText": null,
         "deadline": null,
@@ -404,6 +418,7 @@
         "priority": null,
         "dueDate": "2026-10-19",
         "dueTime": null,
+        "durationMinutes": null,
         "recurrence": null,
         "recurrenceText": null,
         "deadline": null,
@@ -429,6 +444,7 @@
         "priority": null,
         "dueDate": "2026-10-26",
         "dueTime": null,
+        "durationMinutes": null,
         "recurrence": null,
         "recurrenceText": null,
         "deadline": null,
@@ -454,6 +470,7 @@
         "priority": null,
         "dueDate": "2026-10-23",
         "dueTime": null,
+        "durationMinutes": null,
         "recurrence": null,
         "recurrenceText": null,
         "deadline": null,
@@ -479,6 +496,7 @@
         "priority": null,
         "dueDate": "2026-12-24",
         "dueTime": null,
+        "durationMinutes": null,
         "recurrence": null,
         "recurrenceText": null,
         "deadline": null,
@@ -504,6 +522,7 @@
         "priority": null,
         "dueDate": "2027-12-24",
         "dueTime": null,
+        "durationMinutes": null,
         "recurrence": null,
         "recurrenceText": null,
         "deadline": null,
@@ -529,6 +548,7 @@
         "priority": null,
         "dueDate": "2027-03-01",
         "dueTime": null,
+        "durationMinutes": null,
         "recurrence": null,
         "recurrenceText": null,
         "deadline": null,
@@ -554,6 +574,7 @@
         "priority": null,
         "dueDate": "2026-11-05",
         "dueTime": null,
+        "durationMinutes": null,
         "recurrence": null,
         "recurrenceText": null,
         "deadline": null,
@@ -579,6 +600,7 @@
         "priority": null,
         "dueDate": "2026-12-24",
         "dueTime": null,
+        "durationMinutes": null,
         "recurrence": null,
         "recurrenceText": null,
         "deadline": null,
@@ -604,6 +626,7 @@
         "priority": null,
         "dueDate": "2027-03-03",
         "dueTime": null,
+        "durationMinutes": null,
         "recurrence": null,
         "recurrenceText": null,
         "deadline": null,
@@ -629,6 +652,7 @@
         "priority": null,
         "dueDate": "2026-12-24",
         "dueTime": null,
+        "durationMinutes": null,
         "recurrence": null,
         "recurrenceText": null,
         "deadline": null,
@@ -654,6 +678,7 @@
         "priority": null,
         "dueDate": "2026-12-24",
         "dueTime": null,
+        "durationMinutes": null,
         "recurrence": null,
         "recurrenceText": null,
         "deadline": null,
@@ -679,6 +704,7 @@
         "priority": null,
         "dueDate": "2026-10-26",
         "dueTime": null,
+        "durationMinutes": null,
         "recurrence": null,
         "recurrenceText": null,
         "deadline": null,
@@ -704,6 +730,7 @@
         "priority": null,
         "dueDate": "2026-10-24",
         "dueTime": null,
+        "durationMinutes": null,
         "recurrence": null,
         "recurrenceText": null,
         "deadline": null,
@@ -729,6 +756,7 @@
         "priority": null,
         "dueDate": "2026-10-31",
         "dueTime": null,
+        "durationMinutes": null,
         "recurrence": null,
         "recurrenceText": null,
         "deadline": null,
@@ -754,6 +782,7 @@
         "priority": null,
         "dueDate": "2026-10-23",
         "dueTime": null,
+        "durationMinutes": null,
         "recurrence": null,
         "recurrenceText": null,
         "deadline": null,
@@ -779,6 +808,7 @@
         "priority": null,
         "dueDate": "2026-10-25",
         "dueTime": null,
+        "durationMinutes": null,
         "recurrence": null,
         "recurrenceText": null,
         "deadline": null,
@@ -804,6 +834,7 @@
         "priority": null,
         "dueDate": "2026-10-20",
         "dueTime": "15:00",
+        "durationMinutes": null,
         "recurrence": null,
         "recurrenceText": null,
         "deadline": null,
@@ -835,6 +866,7 @@
         "priority": null,
         "dueDate": "2026-10-20",
         "dueTime": "15:30",
+        "durationMinutes": null,
         "recurrence": null,
         "recurrenceText": null,
         "deadline": null,
@@ -866,6 +898,7 @@
         "priority": null,
         "dueDate": "2026-10-20",
         "dueTime": "09:30",
+        "durationMinutes": null,
         "recurrence": null,
         "recurrenceText": null,
         "deadline": null,
@@ -897,6 +930,7 @@
         "priority": null,
         "dueDate": "2026-10-20",
         "dueTime": "15:00",
+        "durationMinutes": null,
         "recurrence": null,
         "recurrenceText": null,
         "deadline": null,
@@ -928,6 +962,7 @@
         "priority": null,
         "dueDate": "2026-10-20",
         "dueTime": "15:15",
+        "durationMinutes": null,
         "recurrence": null,
         "recurrenceText": null,
         "deadline": null,
@@ -959,6 +994,7 @@
         "priority": null,
         "dueDate": "2026-10-20",
         "dueTime": "19:00",
+        "durationMinutes": null,
         "recurrence": null,
         "recurrenceText": null,
         "deadline": null,
@@ -990,6 +1026,7 @@
         "priority": null,
         "dueDate": "2026-10-20",
         "dueTime": "03:30",
+        "durationMinutes": null,
         "recurrence": null,
         "recurrenceText": null,
         "deadline": null,
@@ -1021,6 +1058,7 @@
         "priority": null,
         "dueDate": "2026-10-20",
         "dueTime": "16:30",
+        "durationMinutes": null,
         "recurrence": null,
         "recurrenceText": null,
         "deadline": null,
@@ -1052,6 +1090,7 @@
         "priority": null,
         "dueDate": "2026-10-20",
         "dueTime": "15:00",
+        "durationMinutes": null,
         "recurrence": null,
         "recurrenceText": null,
         "deadline": null,
@@ -1083,6 +1122,7 @@
         "priority": null,
         "dueDate": "2026-10-20",
         "dueTime": "08:00",
+        "durationMinutes": null,
         "recurrence": null,
         "recurrenceText": null,
         "deadline": null,
@@ -1108,6 +1148,7 @@
         "priority": null,
         "dueDate": "2026-10-20",
         "dueTime": "19:00",
+        "durationMinutes": null,
         "recurrence": null,
         "recurrenceText": null,
         "deadline": null,
@@ -1133,6 +1174,7 @@
         "priority": null,
         "dueDate": "2026-10-19",
         "dueTime": "15:00",
+        "durationMinutes": null,
         "recurrence": null,
         "recurrenceText": null,
         "deadline": null,
@@ -1158,6 +1200,7 @@
         "priority": null,
         "dueDate": "2026-10-20",
         "dueTime": "08:00",
+        "durationMinutes": null,
         "recurrence": null,
         "recurrenceText": null,
         "deadline": null,
@@ -1183,6 +1226,7 @@
         "priority": null,
         "dueDate": null,
         "dueTime": null,
+        "durationMinutes": null,
         "recurrence": null,
         "recurrenceText": null,
         "deadline": null,
@@ -1201,6 +1245,7 @@
         "priority": null,
         "dueDate": null,
         "dueTime": null,
+        "durationMinutes": null,
         "recurrence": null,
         "recurrenceText": null,
         "deadline": null,
@@ -1226,6 +1271,7 @@
         "priority": null,
         "dueDate": "2026-10-20",
         "dueTime": null,
+        "durationMinutes": null,
         "recurrence": null,
         "recurrenceText": null,
         "deadline": null,
@@ -1257,6 +1303,7 @@
         "priority": null,
         "dueDate": "2026-10-21",
         "dueTime": "09:30",
+        "durationMinutes": null,
         "recurrence": null,
         "recurrenceText": null,
         "deadline": null,
@@ -1294,6 +1341,7 @@
         "priority": null,
         "dueDate": null,
         "dueTime": null,
+        "durationMinutes": null,
         "recurrence": null,
         "recurrenceText": null,
         "deadline": null,
@@ -1315,6 +1363,7 @@
         "priority": 1,
         "dueDate": null,
         "dueTime": null,
+        "durationMinutes": null,
         "recurrence": null,
         "recurrenceText": null,
         "deadline": null,
@@ -1366,6 +1415,7 @@
         "priority": 2,
         "dueDate": null,
         "dueTime": null,
+        "durationMinutes": null,
         "recurrence": null,
         "recurrenceText": null,
         "deadline": null,
@@ -1409,6 +1459,7 @@
         "priority": 1,
         "dueDate": null,
         "dueTime": null,
+        "durationMinutes": null,
         "recurrence": null,
         "recurrenceText": null,
         "deadline": null,
@@ -1434,6 +1485,7 @@
         "priority": null,
         "dueDate": null,
         "dueTime": null,
+        "durationMinutes": null,
         "recurrence": null,
         "recurrenceText": null,
         "deadline": null,
@@ -1452,6 +1504,7 @@
         "priority": null,
         "dueDate": "2026-10-19",
         "dueTime": null,
+        "durationMinutes": null,
         "recurrence": "w:1:1",
         "recurrenceText": "jeden Montag",
         "deadline": null,
@@ -1477,6 +1530,7 @@
         "priority": null,
         "dueDate": "2026-10-20",
         "dueTime": null,
+        "durationMinutes": null,
         "recurrence": "w:1:2",
         "recurrenceText": "jeden Dienstag",
         "deadline": null,
@@ -1502,6 +1556,7 @@
         "priority": null,
         "dueDate": "2026-10-19",
         "dueTime": null,
+        "durationMinutes": null,
         "recurrence": "d:1",
         "recurrenceText": "täglich",
         "deadline": null,
@@ -1527,6 +1582,7 @@
         "priority": null,
         "dueDate": "2026-10-19",
         "dueTime": null,
+        "durationMinutes": null,
         "recurrence": "d:1",
         "recurrenceText": "jeden Tag",
         "deadline": null,
@@ -1552,6 +1608,7 @@
         "priority": null,
         "dueDate": "2026-10-19",
         "dueTime": null,
+        "durationMinutes": null,
         "recurrence": "d:1",
         "recurrenceText": "every day",
         "deadline": null,
@@ -1577,6 +1634,7 @@
         "priority": null,
         "dueDate": "2026-10-19",
         "dueTime": null,
+        "durationMinutes": null,
         "recurrence": "w:2",
         "recurrenceText": "alle 2 Wochen",
         "deadline": null,
@@ -1602,6 +1660,7 @@
         "priority": null,
         "dueDate": "2026-10-19",
         "dueTime": null,
+        "durationMinutes": null,
         "recurrence": "wd",
         "recurrenceText": "werktags",
         "deadline": null,
@@ -1627,6 +1686,7 @@
         "priority": null,
         "dueDate": "2026-10-19",
         "dueTime": null,
+        "durationMinutes": null,
         "recurrence": "m:1",
         "recurrenceText": "jeden Monat",
         "deadline": null,
@@ -1652,6 +1712,7 @@
         "priority": null,
         "dueDate": "2026-11-15",
         "dueTime": null,
+        "durationMinutes": null,
         "recurrence": "m:1:15",
         "recurrenceText": "jeden 15.",
         "deadline": null,
@@ -1677,6 +1738,7 @@
         "priority": null,
         "dueDate": "2026-10-19",
         "dueTime": null,
+        "durationMinutes": null,
         "recurrence": "w:1:1,4",
         "recurrenceText": "jeden Montag und Donnerstag",
         "deadline": null,
@@ -1702,6 +1764,7 @@
         "priority": null,
         "dueDate": "2026-10-19",
         "dueTime": null,
+        "durationMinutes": null,
         "recurrence": "w:1:1,3,5",
         "recurrenceText": "jeden Mo, Mi und Fr",
         "deadline": null,
@@ -1727,6 +1790,7 @@
         "priority": null,
         "dueDate": "2026-10-19",
         "dueTime": null,
+        "durationMinutes": null,
         "recurrence": "w:1:1,4",
         "recurrenceText": "montags und donnerstags",
         "deadline": null,
@@ -1752,6 +1816,7 @@
         "priority": null,
         "dueDate": "2026-10-20",
         "dueTime": null,
+        "durationMinutes": null,
         "recurrence": "w:1:2,4",
         "recurrenceText": "every tuesday and thursday",
         "deadline": null,
@@ -1777,6 +1842,7 @@
         "priority": null,
         "dueDate": "2026-10-20",
         "dueTime": null,
+        "durationMinutes": null,
         "recurrence": "w:1:2,5",
         "recurrenceText": "jede Woche am Di und Fr",
         "deadline": null,
@@ -1802,6 +1868,7 @@
         "priority": null,
         "dueDate": "2026-10-19",
         "dueTime": null,
+        "durationMinutes": null,
         "recurrence": "w:2:1",
         "recurrenceText": "alle 2 Wochen am Montag",
         "deadline": null,
@@ -1827,6 +1894,7 @@
         "priority": null,
         "dueDate": "2026-10-23",
         "dueTime": null,
+        "durationMinutes": null,
         "recurrence": "w:2:5",
         "recurrenceText": "every 2 weeks on friday",
         "deadline": null,
@@ -1852,6 +1920,7 @@
         "priority": null,
         "dueDate": "2026-10-19",
         "dueTime": null,
+        "durationMinutes": null,
         "recurrence": "d:3",
         "recurrenceText": "every 3 days",
         "deadline": null,
@@ -1877,6 +1946,7 @@
         "priority": null,
         "dueDate": "2026-11-15",
         "dueTime": null,
+        "durationMinutes": null,
         "recurrence": "m:1:15",
         "recurrenceText": "every 15th",
         "deadline": null,
@@ -1902,6 +1972,7 @@
         "priority": null,
         "dueDate": "2026-10-21",
         "dueTime": null,
+        "durationMinutes": null,
         "recurrence": "w:2:3",
         "recurrenceText": "jeden zweiten Mittwoch",
         "deadline": null,
@@ -1927,6 +1998,7 @@
         "priority": null,
         "dueDate": "2026-10-23",
         "dueTime": null,
+        "durationMinutes": null,
         "recurrence": "w:2:5",
         "recurrenceText": "every other friday",
         "deadline": null,
@@ -1952,6 +2024,7 @@
         "priority": null,
         "dueDate": "2026-10-19",
         "dueTime": null,
+        "durationMinutes": null,
         "recurrence": "d:2",
         "recurrenceText": "jeden zweiten Tag",
         "deadline": null,
@@ -1977,6 +2050,7 @@
         "priority": null,
         "dueDate": "2026-10-22",
         "dueTime": null,
+        "durationMinutes": null,
         "recurrence": "w:2:4",
         "recurrenceText": "jede zweite Woche am Donnerstag",
         "deadline": null,
@@ -2002,6 +2076,7 @@
         "priority": null,
         "dueDate": "2026-10-19",
         "dueTime": null,
+        "durationMinutes": null,
         "recurrence": "m:3",
         "recurrenceText": "jeden dritten Monat",
         "deadline": null,
@@ -2027,6 +2102,7 @@
         "priority": null,
         "dueDate": "2026-10-19",
         "dueTime": null,
+        "durationMinutes": null,
         "recurrence": "w:2",
         "recurrenceText": "every other week",
         "deadline": null,
@@ -2052,6 +2128,7 @@
         "priority": null,
         "dueDate": "2026-10-30",
         "dueTime": null,
+        "durationMinutes": null,
         "recurrence": "m:1:Lx5",
         "recurrenceText": "jeden letzten Freitag",
         "deadline": null,
@@ -2077,6 +2154,7 @@
         "priority": null,
         "dueDate": "2026-11-02",
         "dueTime": null,
+        "durationMinutes": null,
         "recurrence": "m:1:1x1",
         "recurrenceText": "jeden ersten Montag im Monat",
         "deadline": null,
@@ -2102,6 +2180,7 @@
         "priority": null,
         "dueDate": "2026-10-30",
         "dueTime": null,
+        "durationMinutes": null,
         "recurrence": "m:1:Lx5",
         "recurrenceText": "every last friday of the month",
         "deadline": null,
@@ -2127,6 +2206,7 @@
         "priority": null,
         "dueDate": "2026-10-31",
         "dueTime": null,
+        "durationMinutes": null,
         "recurrence": "m:1:L",
         "recurrenceText": "jeden Monatsletzten",
         "deadline": null,
@@ -2152,6 +2232,7 @@
         "priority": null,
         "dueDate": "2026-11-01",
         "dueTime": null,
+        "durationMinutes": null,
         "recurrence": "m:1:1",
         "recurrenceText": "jeden Monat am 1.",
         "deadline": null,
@@ -2177,6 +2258,7 @@
         "priority": null,
         "dueDate": "2026-10-31",
         "dueTime": null,
+        "durationMinutes": null,
         "recurrence": "m:3:L",
         "recurrenceText": "alle 3 Monate am letzten Tag",
         "deadline": null,
@@ -2202,6 +2284,7 @@
         "priority": null,
         "dueDate": "2026-10-19",
         "dueTime": null,
+        "durationMinutes": null,
         "recurrence": "m:3;c",
         "recurrenceText": "alle 3 Monate ab Erledigung",
         "deadline": null,
@@ -2233,6 +2316,7 @@
         "priority": null,
         "dueDate": "2026-10-19",
         "dueTime": null,
+        "durationMinutes": null,
         "recurrence": "m:3;c",
         "recurrenceText": "every! 3 months",
         "deadline": null,
@@ -2258,6 +2342,7 @@
         "priority": null,
         "dueDate": "2026-10-19",
         "dueTime": null,
+        "durationMinutes": null,
         "recurrence": "m:3;c",
         "recurrenceText": "every 3 months after completion",
         "deadline": null,
@@ -2289,6 +2374,7 @@
         "priority": null,
         "dueDate": "2026-10-19",
         "dueTime": null,
+        "durationMinutes": null,
         "recurrence": "w:1:1;u=2026-12-31",
         "recurrenceText": "jeden Montag bis 31.12.",
         "deadline": null,
@@ -2320,6 +2406,7 @@
         "priority": null,
         "dueDate": "2026-10-19",
         "dueTime": null,
+        "durationMinutes": null,
         "recurrence": "d:1;u=2026-10-23",
         "recurrenceText": "täglich until friday",
         "deadline": null,
@@ -2351,6 +2438,7 @@
         "priority": null,
         "dueDate": "2026-12-24",
         "dueTime": null,
+        "durationMinutes": null,
         "recurrence": "y:1",
         "recurrenceText": "jährlich",
         "deadline": null,
@@ -2382,6 +2470,7 @@
         "priority": null,
         "dueDate": "2026-11-02",
         "dueTime": null,
+        "durationMinutes": null,
         "recurrence": "w:2",
         "recurrenceText": "alle 2 Wochen",
         "deadline": null,
@@ -2413,6 +2502,7 @@
         "priority": null,
         "dueDate": "2026-12-04",
         "dueTime": null,
+        "durationMinutes": null,
         "recurrence": "w:1:5",
         "recurrenceText": "jeden Freitag",
         "deadline": null,
@@ -2444,6 +2534,7 @@
         "priority": null,
         "dueDate": "2026-10-23",
         "dueTime": null,
+        "durationMinutes": null,
         "recurrence": null,
         "recurrenceText": null,
         "deadline": null,
@@ -2469,6 +2560,7 @@
         "priority": null,
         "dueDate": "2027-01-19",
         "dueTime": "09:00",
+        "durationMinutes": null,
         "recurrence": "m:3;c;u=2027-12-31",
         "recurrenceText": "alle 3 Monate ab Erledigung bis 31.12.2027",
         "deadline": null,
@@ -2512,6 +2604,7 @@
         "priority": null,
         "dueDate": "2026-10-20",
         "dueTime": "08:00",
+        "durationMinutes": null,
         "recurrence": "d:1",
         "recurrenceText": "jeden Tag",
         "deadline": null,
@@ -2543,6 +2636,7 @@
         "priority": null,
         "dueDate": "2026-10-20",
         "dueTime": null,
+        "durationMinutes": null,
         "recurrence": null,
         "recurrenceText": null,
         "deadline": "2026-12-31",
@@ -2580,6 +2674,7 @@
         "priority": null,
         "dueDate": null,
         "dueTime": null,
+        "durationMinutes": null,
         "recurrence": null,
         "recurrenceText": null,
         "deadline": "2026-10-23",
@@ -2605,6 +2700,7 @@
         "priority": null,
         "dueDate": "2026-10-20",
         "dueTime": "17:00",
+        "durationMinutes": null,
         "recurrence": null,
         "recurrenceText": null,
         "deadline": null,
@@ -2642,6 +2738,7 @@
         "priority": 2,
         "dueDate": "2026-10-20",
         "dueTime": "17:00",
+        "durationMinutes": null,
         "recurrence": null,
         "recurrenceText": null,
         "deadline": null,
@@ -2685,6 +2782,7 @@
         "priority": null,
         "dueDate": "2026-10-19",
         "dueTime": null,
+        "durationMinutes": null,
         "recurrence": null,
         "recurrenceText": null,
         "deadline": null,
@@ -2710,6 +2808,7 @@
         "priority": null,
         "dueDate": null,
         "dueTime": null,
+        "durationMinutes": null,
         "recurrence": null,
         "recurrenceText": null,
         "deadline": null,
@@ -2728,6 +2827,7 @@
         "priority": null,
         "dueDate": null,
         "dueTime": null,
+        "durationMinutes": null,
         "recurrence": null,
         "recurrenceText": null,
         "deadline": null,
@@ -2746,6 +2846,7 @@
         "priority": null,
         "dueDate": "2026-10-19",
         "dueTime": null,
+        "durationMinutes": null,
         "recurrence": "w:1:1",
         "recurrenceText": "jeden Montag",
         "deadline": null,
@@ -2771,6 +2872,7 @@
         "priority": null,
         "dueDate": "2026-11-02",
         "dueTime": null,
+        "durationMinutes": null,
         "recurrence": "m:1:2",
         "recurrenceText": "jeden 2.",
         "deadline": null,
@@ -2802,6 +2904,7 @@
         "priority": null,
         "dueDate": "2026-11-01",
         "dueTime": null,
+        "durationMinutes": null,
         "recurrence": "m:1:1",
         "recurrenceText": "jeden Monat am 1.",
         "deadline": null,
@@ -2827,6 +2930,7 @@
         "priority": null,
         "dueDate": "2026-10-20",
         "dueTime": "07:00",
+        "durationMinutes": null,
         "recurrence": "wd",
         "recurrenceText": "jeden Werktag",
         "deadline": null,
@@ -2858,6 +2962,7 @@
         "priority": null,
         "dueDate": "2026-10-19",
         "dueTime": null,
+        "durationMinutes": null,
         "recurrence": "d:3;c",
         "recurrenceText": "alle 3 Tage ab Erledigung",
         "deadline": null,
@@ -2889,6 +2994,7 @@
         "priority": null,
         "dueDate": "2026-10-23",
         "dueTime": "09:00",
+        "durationMinutes": null,
         "recurrence": "w:1:5",
         "recurrenceText": "every friday",
         "deadline": null,
@@ -2920,6 +3026,7 @@
         "priority": null,
         "dueDate": "2026-10-20",
         "dueTime": null,
+        "durationMinutes": null,
         "recurrence": "w:1:2,4;u=2026-12-31",
         "recurrenceText": "jeden Dienstag und Donnerstag bis 31.12.",
         "deadline": null,
@@ -2951,6 +3058,7 @@
         "priority": null,
         "dueDate": "2027-05-31",
         "dueTime": null,
+        "durationMinutes": null,
         "recurrence": "y:1",
         "recurrenceText": "jedes Jahr",
         "deadline": null,
@@ -2982,6 +3090,7 @@
         "priority": null,
         "dueDate": "2026-10-23",
         "dueTime": null,
+        "durationMinutes": null,
         "recurrence": null,
         "recurrenceText": null,
         "deadline": null,
@@ -3009,6 +3118,7 @@
         "priority": 3,
         "dueDate": "2026-10-21",
         "dueTime": "14:15",
+        "durationMinutes": null,
         "recurrence": null,
         "recurrenceText": null,
         "deadline": "2026-10-23",
@@ -3070,6 +3180,7 @@
         "priority": null,
         "dueDate": null,
         "dueTime": null,
+        "durationMinutes": null,
         "recurrence": null,
         "recurrenceText": null,
         "deadline": null,
@@ -3095,6 +3206,7 @@
         "priority": null,
         "dueDate": "2026-10-20",
         "dueTime": "20:00",
+        "durationMinutes": null,
         "recurrence": null,
         "recurrenceText": null,
         "deadline": null,
@@ -3126,6 +3238,7 @@
         "priority": null,
         "dueDate": null,
         "dueTime": null,
+        "durationMinutes": null,
         "recurrence": null,
         "recurrenceText": null,
         "deadline": "2026-10-19",
@@ -3151,6 +3264,7 @@
         "priority": null,
         "dueDate": null,
         "dueTime": null,
+        "durationMinutes": null,
         "recurrence": null,
         "recurrenceText": null,
         "deadline": null,
@@ -3172,6 +3286,1047 @@
       }
     },
     {
+      "text": "Bericht morgen 9-10:30",
+      "expect": {
+        "title": "Bericht",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": "2026-10-20",
+        "dueTime": "09:00",
+        "durationMinutes": 90,
+        "recurrence": null,
+        "recurrenceText": null,
+        "deadline": null,
+        "description": null,
+        "tokens": [
+          {
+            "kind": "date",
+            "start": 8,
+            "length": 6,
+            "text": "morgen"
+          },
+          {
+            "kind": "time",
+            "start": 15,
+            "length": 7,
+            "text": "9-10:30"
+          }
+        ]
+      }
+    },
+    {
+      "text": "Bericht morgen 9–10:30",
+      "expect": {
+        "title": "Bericht",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": "2026-10-20",
+        "dueTime": "09:00",
+        "durationMinutes": 90,
+        "recurrence": null,
+        "recurrenceText": null,
+        "deadline": null,
+        "description": null,
+        "tokens": [
+          {
+            "kind": "date",
+            "start": 8,
+            "length": 6,
+            "text": "morgen"
+          },
+          {
+            "kind": "time",
+            "start": 15,
+            "length": 7,
+            "text": "9–10:30"
+          }
+        ]
+      }
+    },
+    {
+      "text": "Bericht morgen von 9 bis 10:30 Uhr",
+      "expect": {
+        "title": "Bericht",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": "2026-10-20",
+        "dueTime": "09:00",
+        "durationMinutes": 90,
+        "recurrence": null,
+        "recurrenceText": null,
+        "deadline": null,
+        "description": null,
+        "tokens": [
+          {
+            "kind": "date",
+            "start": 8,
+            "length": 6,
+            "text": "morgen"
+          },
+          {
+            "kind": "time",
+            "start": 15,
+            "length": 19,
+            "text": "von 9 bis 10:30 Uhr"
+          }
+        ]
+      }
+    },
+    {
+      "text": "Meeting morgen von 9 bis 11",
+      "expect": {
+        "title": "Meeting",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": "2026-10-20",
+        "dueTime": "09:00",
+        "durationMinutes": 120,
+        "recurrence": null,
+        "recurrenceText": null,
+        "deadline": null,
+        "description": null,
+        "tokens": [
+          {
+            "kind": "date",
+            "start": 8,
+            "length": 6,
+            "text": "morgen"
+          },
+          {
+            "kind": "time",
+            "start": 15,
+            "length": 12,
+            "text": "von 9 bis 11"
+          }
+        ]
+      }
+    },
+    {
+      "text": "Meeting morgen 9-11 Uhr",
+      "expect": {
+        "title": "Meeting",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": "2026-10-20",
+        "dueTime": "09:00",
+        "durationMinutes": 120,
+        "recurrence": null,
+        "recurrenceText": null,
+        "deadline": null,
+        "description": null,
+        "tokens": [
+          {
+            "kind": "date",
+            "start": 8,
+            "length": 6,
+            "text": "morgen"
+          },
+          {
+            "kind": "time",
+            "start": 15,
+            "length": 8,
+            "text": "9-11 Uhr"
+          }
+        ]
+      }
+    },
+    {
+      "text": "Meeting tomorrow 2-3pm",
+      "expect": {
+        "title": "Meeting",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": "2026-10-20",
+        "dueTime": "14:00",
+        "durationMinutes": 60,
+        "recurrence": null,
+        "recurrenceText": null,
+        "deadline": null,
+        "description": null,
+        "tokens": [
+          {
+            "kind": "date",
+            "start": 8,
+            "length": 8,
+            "text": "tomorrow"
+          },
+          {
+            "kind": "time",
+            "start": 17,
+            "length": 5,
+            "text": "2-3pm"
+          }
+        ]
+      }
+    },
+    {
+      "text": "Meeting tomorrow 11-1pm",
+      "expect": {
+        "title": "Meeting",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": "2026-10-20",
+        "dueTime": "11:00",
+        "durationMinutes": 120,
+        "recurrence": null,
+        "recurrenceText": null,
+        "deadline": null,
+        "description": null,
+        "tokens": [
+          {
+            "kind": "date",
+            "start": 8,
+            "length": 8,
+            "text": "tomorrow"
+          },
+          {
+            "kind": "time",
+            "start": 17,
+            "length": 6,
+            "text": "11-1pm"
+          }
+        ]
+      }
+    },
+    {
+      "text": "Meeting tomorrow from 9 to 11 am",
+      "expect": {
+        "title": "Meeting",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": "2026-10-20",
+        "dueTime": "09:00",
+        "durationMinutes": 120,
+        "recurrence": null,
+        "recurrenceText": null,
+        "deadline": null,
+        "description": null,
+        "tokens": [
+          {
+            "kind": "date",
+            "start": 8,
+            "length": 8,
+            "text": "tomorrow"
+          },
+          {
+            "kind": "time",
+            "start": 17,
+            "length": 15,
+            "text": "from 9 to 11 am"
+          }
+        ]
+      }
+    },
+    {
+      "text": "Essen morgen von 7 bis 9 abends",
+      "expect": {
+        "title": "Essen",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": "2026-10-20",
+        "dueTime": "19:00",
+        "durationMinutes": 120,
+        "recurrence": null,
+        "recurrenceText": null,
+        "deadline": null,
+        "description": null,
+        "tokens": [
+          {
+            "kind": "date",
+            "start": 6,
+            "length": 6,
+            "text": "morgen"
+          },
+          {
+            "kind": "time",
+            "start": 13,
+            "length": 18,
+            "text": "von 7 bis 9 abends"
+          }
+        ]
+      }
+    },
+    {
+      "text": "Schicht heute 22-1 Uhr",
+      "expect": {
+        "title": "Schicht",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": "2026-10-19",
+        "dueTime": "22:00",
+        "durationMinutes": 180,
+        "recurrence": null,
+        "recurrenceText": null,
+        "deadline": null,
+        "description": null,
+        "tokens": [
+          {
+            "kind": "date",
+            "start": 8,
+            "length": 5,
+            "text": "heute"
+          },
+          {
+            "kind": "time",
+            "start": 14,
+            "length": 8,
+            "text": "22-1 Uhr"
+          }
+        ]
+      }
+    },
+    {
+      "text": "Training jeden Dienstag 18:00-19:30",
+      "expect": {
+        "title": "Training",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": "2026-10-20",
+        "dueTime": "18:00",
+        "durationMinutes": 90,
+        "recurrence": "w:1:2",
+        "recurrenceText": "jeden Dienstag",
+        "deadline": null,
+        "description": null,
+        "tokens": [
+          {
+            "kind": "recurrence",
+            "start": 9,
+            "length": 14,
+            "text": "jeden Dienstag"
+          },
+          {
+            "kind": "time",
+            "start": 24,
+            "length": 11,
+            "text": "18:00-19:30"
+          }
+        ]
+      }
+    },
+    {
+      "text": "Kapitel von 3 bis 5 lesen",
+      "expect": {
+        "title": "Kapitel von 3 bis 5 lesen",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": null,
+        "dueTime": null,
+        "durationMinutes": null,
+        "recurrence": null,
+        "recurrenceText": null,
+        "deadline": null,
+        "description": null,
+        "tokens": []
+      }
+    },
+    {
+      "text": "3-4 Äpfel kaufen",
+      "expect": {
+        "title": "3-4 Äpfel kaufen",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": null,
+        "dueTime": null,
+        "durationMinutes": null,
+        "recurrence": null,
+        "recurrenceText": null,
+        "deadline": null,
+        "description": null,
+        "tokens": []
+      }
+    },
+    {
+      "text": "Bericht 30 Min.",
+      "expect": {
+        "title": "Bericht",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": null,
+        "dueTime": null,
+        "durationMinutes": 30,
+        "recurrence": null,
+        "recurrenceText": null,
+        "deadline": null,
+        "description": null,
+        "tokens": [
+          {
+            "kind": "duration",
+            "start": 8,
+            "length": 7,
+            "text": "30 Min."
+          }
+        ]
+      }
+    },
+    {
+      "text": "Bericht 45min morgen",
+      "expect": {
+        "title": "Bericht",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": "2026-10-20",
+        "dueTime": null,
+        "durationMinutes": 45,
+        "recurrence": null,
+        "recurrenceText": null,
+        "deadline": null,
+        "description": null,
+        "tokens": [
+          {
+            "kind": "duration",
+            "start": 8,
+            "length": 5,
+            "text": "45min"
+          },
+          {
+            "kind": "date",
+            "start": 14,
+            "length": 6,
+            "text": "morgen"
+          }
+        ]
+      }
+    },
+    {
+      "text": "Bericht 2 Stunden",
+      "expect": {
+        "title": "Bericht",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": null,
+        "dueTime": null,
+        "durationMinutes": 120,
+        "recurrence": null,
+        "recurrenceText": null,
+        "deadline": null,
+        "description": null,
+        "tokens": [
+          {
+            "kind": "duration",
+            "start": 8,
+            "length": 9,
+            "text": "2 Stunden"
+          }
+        ]
+      }
+    },
+    {
+      "text": "Bericht 2h",
+      "expect": {
+        "title": "Bericht",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": null,
+        "dueTime": null,
+        "durationMinutes": 120,
+        "recurrence": null,
+        "recurrenceText": null,
+        "deadline": null,
+        "description": null,
+        "tokens": [
+          {
+            "kind": "duration",
+            "start": 8,
+            "length": 2,
+            "text": "2h"
+          }
+        ]
+      }
+    },
+    {
+      "text": "Bericht 1,5 Std. morgen um 9 Uhr",
+      "expect": {
+        "title": "Bericht",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": "2026-10-20",
+        "dueTime": "09:00",
+        "durationMinutes": 90,
+        "recurrence": null,
+        "recurrenceText": null,
+        "deadline": null,
+        "description": null,
+        "tokens": [
+          {
+            "kind": "duration",
+            "start": 8,
+            "length": 8,
+            "text": "1,5 Std."
+          },
+          {
+            "kind": "date",
+            "start": 17,
+            "length": 6,
+            "text": "morgen"
+          },
+          {
+            "kind": "time",
+            "start": 24,
+            "length": 8,
+            "text": "um 9 Uhr"
+          }
+        ]
+      }
+    },
+    {
+      "text": "Bericht 1 Std. 30 Min.",
+      "expect": {
+        "title": "Bericht",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": null,
+        "dueTime": null,
+        "durationMinutes": 90,
+        "recurrence": null,
+        "recurrenceText": null,
+        "deadline": null,
+        "description": null,
+        "tokens": [
+          {
+            "kind": "duration",
+            "start": 8,
+            "length": 14,
+            "text": "1 Std. 30 Min."
+          }
+        ]
+      }
+    },
+    {
+      "text": "Bericht 1h30",
+      "expect": {
+        "title": "Bericht",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": null,
+        "dueTime": null,
+        "durationMinutes": 90,
+        "recurrence": null,
+        "recurrenceText": null,
+        "deadline": null,
+        "description": null,
+        "tokens": [
+          {
+            "kind": "duration",
+            "start": 8,
+            "length": 4,
+            "text": "1h30"
+          }
+        ]
+      }
+    },
+    {
+      "text": "Bericht 1h 15m",
+      "expect": {
+        "title": "Bericht",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": null,
+        "dueTime": null,
+        "durationMinutes": 75,
+        "recurrence": null,
+        "recurrenceText": null,
+        "deadline": null,
+        "description": null,
+        "tokens": [
+          {
+            "kind": "duration",
+            "start": 8,
+            "length": 6,
+            "text": "1h 15m"
+          }
+        ]
+      }
+    },
+    {
+      "text": "Bericht eine halbe Stunde",
+      "expect": {
+        "title": "Bericht",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": null,
+        "dueTime": null,
+        "durationMinutes": 30,
+        "recurrence": null,
+        "recurrenceText": null,
+        "deadline": null,
+        "description": null,
+        "tokens": [
+          {
+            "kind": "duration",
+            "start": 8,
+            "length": 17,
+            "text": "eine halbe Stunde"
+          }
+        ]
+      }
+    },
+    {
+      "text": "Bericht anderthalb Stunden",
+      "expect": {
+        "title": "Bericht",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": null,
+        "dueTime": null,
+        "durationMinutes": 90,
+        "recurrence": null,
+        "recurrenceText": null,
+        "deadline": null,
+        "description": null,
+        "tokens": [
+          {
+            "kind": "duration",
+            "start": 8,
+            "length": 18,
+            "text": "anderthalb Stunden"
+          }
+        ]
+      }
+    },
+    {
+      "text": "Bericht für 20 Minuten morgen 14 Uhr",
+      "expect": {
+        "title": "Bericht",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": "2026-10-20",
+        "dueTime": "14:00",
+        "durationMinutes": 20,
+        "recurrence": null,
+        "recurrenceText": null,
+        "deadline": null,
+        "description": null,
+        "tokens": [
+          {
+            "kind": "duration",
+            "start": 8,
+            "length": 14,
+            "text": "für 20 Minuten"
+          },
+          {
+            "kind": "date",
+            "start": 23,
+            "length": 6,
+            "text": "morgen"
+          },
+          {
+            "kind": "time",
+            "start": 30,
+            "length": 6,
+            "text": "14 Uhr"
+          }
+        ]
+      }
+    },
+    {
+      "text": "Report for 1 hour tomorrow at 9am",
+      "expect": {
+        "title": "Report",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": "2026-10-20",
+        "dueTime": "09:00",
+        "durationMinutes": 60,
+        "recurrence": null,
+        "recurrenceText": null,
+        "deadline": null,
+        "description": null,
+        "tokens": [
+          {
+            "kind": "duration",
+            "start": 7,
+            "length": 10,
+            "text": "for 1 hour"
+          },
+          {
+            "kind": "date",
+            "start": 18,
+            "length": 8,
+            "text": "tomorrow"
+          },
+          {
+            "kind": "time",
+            "start": 27,
+            "length": 6,
+            "text": "at 9am"
+          }
+        ]
+      }
+    },
+    {
+      "text": "Report half an hour",
+      "expect": {
+        "title": "Report",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": null,
+        "dueTime": null,
+        "durationMinutes": 30,
+        "recurrence": null,
+        "recurrenceText": null,
+        "deadline": null,
+        "description": null,
+        "tokens": [
+          {
+            "kind": "duration",
+            "start": 7,
+            "length": 12,
+            "text": "half an hour"
+          }
+        ]
+      }
+    },
+    {
+      "text": "Nudeln 10 Minuten kochen",
+      "expect": {
+        "title": "Nudeln kochen",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": null,
+        "dueTime": null,
+        "durationMinutes": 10,
+        "recurrence": null,
+        "recurrenceText": null,
+        "deadline": null,
+        "description": null,
+        "tokens": [
+          {
+            "kind": "duration",
+            "start": 7,
+            "length": 10,
+            "text": "10 Minuten"
+          }
+        ]
+      }
+    },
+    {
+      "text": "Anrufen um 15h",
+      "expect": {
+        "title": "Anrufen",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": "2026-10-19",
+        "dueTime": "15:00",
+        "durationMinutes": null,
+        "recurrence": null,
+        "recurrenceText": null,
+        "deadline": null,
+        "description": null,
+        "tokens": [
+          {
+            "kind": "time",
+            "start": 8,
+            "length": 6,
+            "text": "um 15h"
+          }
+        ]
+      }
+    },
+    {
+      "text": "Anrufen 15h",
+      "expect": {
+        "title": "Anrufen",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": "2026-10-19",
+        "dueTime": "15:00",
+        "durationMinutes": null,
+        "recurrence": null,
+        "recurrenceText": null,
+        "deadline": null,
+        "description": null,
+        "tokens": [
+          {
+            "kind": "time",
+            "start": 8,
+            "length": 3,
+            "text": "15h"
+          }
+        ]
+      }
+    },
+    {
+      "text": "Anrufen um 2h",
+      "expect": {
+        "title": "Anrufen",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": "2026-10-20",
+        "dueTime": "02:00",
+        "durationMinutes": null,
+        "recurrence": null,
+        "recurrenceText": null,
+        "deadline": null,
+        "description": null,
+        "tokens": [
+          {
+            "kind": "time",
+            "start": 8,
+            "length": 5,
+            "text": "um 2h"
+          }
+        ]
+      }
+    },
+    {
+      "text": "Anrufen in 30 Minuten",
+      "expect": {
+        "title": "Anrufen",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": "2026-10-19",
+        "dueTime": "10:30",
+        "durationMinutes": null,
+        "recurrence": null,
+        "recurrenceText": null,
+        "deadline": null,
+        "description": null,
+        "tokens": [
+          {
+            "kind": "date",
+            "start": 8,
+            "length": 13,
+            "text": "in 30 Minuten"
+          }
+        ]
+      }
+    },
+    {
+      "text": "Lüften alle 2 Stunden",
+      "expect": {
+        "title": "Lüften alle 2 Stunden",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": null,
+        "dueTime": null,
+        "durationMinutes": null,
+        "recurrence": null,
+        "recurrenceText": null,
+        "deadline": null,
+        "description": null,
+        "tokens": []
+      }
+    },
+    {
+      "text": "Tablette 30 Minuten vor dem Essen",
+      "expect": {
+        "title": "Tablette 30 Minuten vor dem Essen",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": null,
+        "dueTime": null,
+        "durationMinutes": null,
+        "recurrence": null,
+        "recurrenceText": null,
+        "deadline": null,
+        "description": null,
+        "tokens": []
+      }
+    },
+    {
+      "text": "30-Minuten-Workout planen",
+      "expect": {
+        "title": "30-Minuten-Workout planen",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": null,
+        "dueTime": null,
+        "durationMinutes": null,
+        "recurrence": null,
+        "recurrenceText": null,
+        "deadline": null,
+        "description": null,
+        "tokens": []
+      }
+    },
+    {
+      "text": "24h Service testen",
+      "expect": {
+        "title": "Service testen",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": "2026-10-20",
+        "dueTime": "00:00",
+        "durationMinutes": null,
+        "recurrence": null,
+        "recurrenceText": null,
+        "deadline": null,
+        "description": null,
+        "tokens": [
+          {
+            "kind": "time",
+            "start": 0,
+            "length": 3,
+            "text": "24h"
+          }
+        ]
+      }
+    },
+    {
+      "text": "Bericht 30 Minuten 2 Stunden",
+      "expect": {
+        "title": "Bericht 2 Stunden",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": null,
+        "dueTime": null,
+        "durationMinutes": 30,
+        "recurrence": null,
+        "recurrenceText": null,
+        "deadline": null,
+        "description": null,
+        "tokens": [
+          {
+            "kind": "duration",
+            "start": 8,
+            "length": 10,
+            "text": "30 Minuten"
+          }
+        ]
+      }
+    },
+    {
+      "text": "Bericht morgen 9-10 Uhr 30 Min.",
+      "expect": {
+        "title": "Bericht 30 Min.",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": "2026-10-20",
+        "dueTime": "09:00",
+        "durationMinutes": 60,
+        "recurrence": null,
+        "recurrenceText": null,
+        "deadline": null,
+        "description": null,
+        "tokens": [
+          {
+            "kind": "date",
+            "start": 8,
+            "length": 6,
+            "text": "morgen"
+          },
+          {
+            "kind": "time",
+            "start": 15,
+            "length": 8,
+            "text": "9-10 Uhr"
+          }
+        ]
+      }
+    },
+    {
       "text": "Projekt Neubau planen",
       "context": {
         "allowNewProjects": true
@@ -3185,6 +4340,7 @@
         "priority": null,
         "dueDate": null,
         "dueTime": null,
+        "durationMinutes": null,
         "recurrence": null,
         "recurrenceText": null,
         "deadline": null,
@@ -3213,6 +4369,7 @@
         "priority": null,
         "dueDate": "2026-10-20",
         "dueTime": null,
+        "durationMinutes": null,
         "recurrence": null,
         "recurrenceText": null,
         "deadline": null,
@@ -3250,6 +4407,7 @@
         "priority": 1,
         "dueDate": null,
         "dueTime": null,
+        "durationMinutes": null,
         "recurrence": null,
         "recurrenceText": null,
         "deadline": null,
@@ -3302,6 +4460,7 @@
         "priority": null,
         "dueDate": "2026-10-20",
         "dueTime": "15:00",
+        "durationMinutes": null,
         "recurrence": null,
         "recurrenceText": null,
         "deadline": null,
@@ -3330,6 +4489,7 @@
         "priority": null,
         "dueDate": "2026-10-19",
         "dueTime": "08:00",
+        "durationMinutes": null,
         "recurrence": null,
         "recurrenceText": null,
         "deadline": null,
@@ -3358,6 +4518,7 @@
         "priority": null,
         "dueDate": "2026-10-20",
         "dueTime": "08:00",
+        "durationMinutes": null,
         "recurrence": null,
         "recurrenceText": null,
         "deadline": null,
@@ -3386,6 +4547,7 @@
         "priority": null,
         "dueDate": "2026-10-19",
         "dueTime": "19:00",
+        "durationMinutes": null,
         "recurrence": null,
         "recurrenceText": null,
         "deadline": null,
@@ -3417,6 +4579,7 @@
         "priority": null,
         "dueDate": null,
         "dueTime": null,
+        "durationMinutes": null,
         "recurrence": null,
         "recurrenceText": null,
         "deadline": null,
@@ -3440,6 +4603,7 @@
         "priority": null,
         "dueDate": null,
         "dueTime": null,
+        "durationMinutes": null,
         "recurrence": null,
         "recurrenceText": null,
         "deadline": null,
@@ -3464,6 +4628,55 @@
         "priority": null,
         "dueDate": null,
         "dueTime": null,
+        "durationMinutes": null,
+        "recurrence": null,
+        "recurrenceText": null,
+        "deadline": null,
+        "description": null,
+        "tokens": []
+      }
+    },
+    {
+      "text": "Nudeln 10 Minuten kochen",
+      "context": {
+        "disabled": [
+          "duration"
+        ]
+      },
+      "expect": {
+        "title": "Nudeln 10 Minuten kochen",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": null,
+        "dueTime": null,
+        "durationMinutes": null,
+        "recurrence": null,
+        "recurrenceText": null,
+        "deadline": null,
+        "description": null,
+        "tokens": []
+      }
+    },
+    {
+      "text": "Bericht 9-10:30 Uhr",
+      "context": {
+        "disabled": [
+          "time"
+        ]
+      },
+      "expect": {
+        "title": "Bericht 9-10:30 Uhr",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": null,
+        "dueTime": null,
+        "durationMinutes": null,
         "recurrence": null,
         "recurrenceText": null,
         "deadline": null,

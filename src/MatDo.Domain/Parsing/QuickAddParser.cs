@@ -15,6 +15,9 @@ public enum TokenKind
     Priority,
     Deadline,
     Description,
+
+    /// <summary>How long the task takes ("30 Min.", "1,5 Std."); a span of time ("9–10:30 Uhr") is a <see cref="Time"/> that carries its length.</summary>
+    Duration,
 }
 
 public sealed record ParsedToken(TokenKind Kind, int Start, int Length, string Text);
@@ -63,6 +66,9 @@ public sealed class ParseResult
 
     public TimeOnly? DueTime { get; set; }
 
+    /// <summary>How long the task takes, in minutes: said ("30 Min.") or the length of a span ("9–10:30 Uhr").</summary>
+    public int? DurationMinutes { get; set; }
+
     public string? Recurrence { get; set; }
 
     public string? RecurrenceText { get; set; }
@@ -78,6 +84,7 @@ public sealed class ParseResult
 /// The quick add: reads a task from one line of text, like Todoist does, in German and English.
 /// <code>Milch kaufen morgen um 17 Uhr #Einkauf @laden p2</code>
 /// <code>Projekt EIMER Angebot schreiben übermorgen 9:30 Priorität 1</code> (the keywords come from the settings of the person)
+/// <code>Bericht morgen 9–10:30</code> <code>Wohnung putzen 45 Min.</code>
 /// Every finding claims a part of the text; the parts are found from left to right, a longer one wins at the same place, and of each kind only the first counts
 /// (labels: all). What is not claimed is the title. The parser is pure: everything it needs is in the <see cref="ParseContext"/>.
 /// </summary>
@@ -109,6 +116,7 @@ public static partial class QuickAddParser
         Recurrence,
         Until,
         FromDone,
+        Duration,
     }
 
     private sealed class Candidate
@@ -133,6 +141,8 @@ public static partial class QuickAddParser
 
         public int? Priority { get; init; }
 
+        public int? Minutes { get; init; }
+
         public int End => Start + Length;
     }
 
@@ -154,6 +164,7 @@ public static partial class QuickAddParser
         RecurrenceOptions(text, ctx, candidates);
         Dates(text, ctx, candidates);
         Times(text, ctx, candidates);
+        Durations(text, candidates);
         Deadlines(text, ctx, candidates);
 
         // the end date and "after completion" belong to a repeat: without one they are not taken (the date is then the due date)
@@ -277,6 +288,11 @@ public static partial class QuickAddParser
                 if (c.Time is not null)
                 {
                     r.DueTime = c.Time;
+                }
+
+                if (c.Minutes is not null)
+                {
+                    r.DurationMinutes = c.Minutes;
                 }
 
                 break;
@@ -1022,8 +1038,60 @@ public static partial class QuickAddParser
     // halb vier (= 3:30)
     private static readonly Regex HalfTime = new($"{B}(?:um\\s+)?halb\\s+(?<h>\\d{{1,2}}|eins|zwei|drei|vier|fünf|fuenf|sechs|sieben|acht|neun|zehn|elf|zwölf|zwoelf){Suffix}{E}", Opt);
 
+    // 9-10:30, 9–10 Uhr, von 9 bis 10:30 Uhr, 2-3pm, from 9 to 11 am
+    private static readonly Regex TimeSpanRegex = new(
+        $"{B}(?:(?<from>von|from)\\s+|(?<lead>um|gegen|ab|at|@)\\s*)?(?<h1>\\d{{1,2}})(?:[:.](?<min1>\\d{{2}}))?(?:\\s*(?<ampm1>am|pm|a\\.m\\.|p\\.m\\.))?(?:\\s*(?<uhr1>uhr|h)(?![\\p{{L}}\\p{{N}}_]))?"
+        + $"(?:\\s*[-–—]\\s*|\\s+(?:bis|to|till|until)\\s+)(?:um\\s+)?(?<h2>\\d{{1,2}})(?:[:.](?<min2>\\d{{2}}))?{Suffix}{E}", Opt);
+
+    /// <summary>A bare "2h" is a length, a bare "15h" a time of day ("um 2h" is one too).</summary>
+    private const int LongestBareHours = 6;
+
+    /// <summary>
+    /// A span of time: the task starts at its first time and takes until the second. Two bare numbers are none ("3-4 Äpfel"): one side needs a colon, "Uhr" or
+    /// am/pm, or the span starts with "um" – or says "von 9 bis 11" in a text that names a day too.
+    /// </summary>
+    private static void TimeSpans(string text, List<Candidate> list)
+    {
+        var hasDay = list.Any(c => c.Slots.Contains(Slot.Date) || c.Slots.Contains(Slot.Recurrence));
+        foreach (Match m in TimeSpanRegex.Matches(text))
+        {
+            var (h1, h2) = (Int(m, "h1"), Int(m, "h2"));
+            var colon = (m.Groups["min1"].Success && text[m.Groups["min1"].Index - 1] == ':') || (m.Groups["min2"].Success && text[m.Groups["min2"].Index - 1] == ':');
+            var clock = colon || m.Groups["lead"].Success || m.Groups["ampm1"].Success || m.Groups["ampm"].Success
+                        || Says(m, "uhr1", "uhr") || Says(m, "uhr", "uhr") || Says(m, "uhr", "o'clock") || Says(m, "uhr", "oclock")
+                        || ((m.Groups["uhr1"].Success || m.Groups["uhr"].Success) && (h1 > LongestBareHours || h2 > LongestBareHours)); // "1-2h" is a guess of the length
+            if (!clock && !(m.Groups["from"].Success && hasDay))
+            {
+                continue;
+            }
+
+            var end = MakeTime(h2, m.Groups["min2"].Success ? Int(m, "min2") : 0, m.Groups["ampm"].Value, m.Groups["part"].Value);
+            // "2-3pm", "7 bis 9 abends": the half of the day counts for both, unless the start is then after the end ("11-1pm")
+            var start = MakeTime(h1, m.Groups["min1"].Success ? Int(m, "min1") : 0, m.Groups["ampm1"].Success ? m.Groups["ampm1"].Value : m.Groups["ampm"].Value, m.Groups["part"].Value);
+            if (start > end && !m.Groups["ampm1"].Success && (m.Groups["ampm"].Success || m.Groups["part"].Success))
+            {
+                start = MakeTime(h1, m.Groups["min1"].Success ? Int(m, "min1") : 0, string.Empty, string.Empty);
+            }
+
+            if (start is not { } a || end is not { } b || a == b)
+            {
+                continue;
+            }
+
+            var minutes = (int)(b - a).TotalMinutes; // over midnight too: 22–1 Uhr is three hours
+            var c = new Candidate { Kind = TokenKind.Time, Start = m.Index, Length = m.Length, Time = a, Minutes = minutes };
+            c.Slots.Add(Slot.Time);
+            c.Slots.Add(Slot.Duration);
+            list.Add(c);
+        }
+    }
+
+    private static bool Says(Match m, string group, string word) => m.Groups[group].Success && m.Groups[group].Value.Equals(word, StringComparison.OrdinalIgnoreCase);
+
     private static void Times(string text, ParseContext ctx, List<Candidate> list)
     {
+        TimeSpans(text, list);
+
         foreach (Match m in ClockTime.Matches(text))
         {
             var lead = m.Value.TrimStart();
@@ -1035,6 +1103,12 @@ public static partial class QuickAddParser
 
             // a bare number is not a time ("3 Äpfel"); "15.30" only with "um" or "Uhr" (it could be a date or an amount)
             if (!(colon || hasLead || m.Groups["uhr"].Success || m.Groups["ampm"].Success))
+            {
+                continue;
+            }
+
+            // "2h" is how long it takes, not two in the morning
+            if (!hasLead && !hasMinutes && Says(m, "uhr", "h") && !m.Groups["part"].Success && Int(m, "h") <= LongestBareHours)
             {
                 continue;
             }
@@ -1063,6 +1137,79 @@ public static partial class QuickAddParser
             {
                 Add(list, TokenKind.Time, m.Index, m.Length, Slot.Time, time: time);
             }
+        }
+    }
+
+    // ---- how long it takes ------------------------------------------------------------------------------------------------
+
+    private const string MinuteWords = "(?:minuten|minutes|minute|mins?)";
+
+    private const string HourWords = "(?:stunden|stunde|std|hours?|hrs?|h)";
+
+    /// <summary>The longest length a text can say, in minutes ("24h Service" is a name, not a length).</summary>
+    private const int LongestSaid = 720;
+
+    // 30 Min., 45min, 2 Stunden, 1,5 Std., 1 Std. 30 Min., 1h30, eine halbe Stunde, anderthalb Stunden, für 20 Minuten, 2 hours long
+    private static readonly Regex DurationRegex = new(
+        $"{B}(?:(?:für|fuer|for|dauer|duration)\\s*:?\\s+)?(?:(?:ca\\.|ca|circa|etwa|ungefähr|about)\\s+)?"
+        + $"(?:(?<h>\\d{{1,2}})\\s*{HourWords}\\.?\\s*(?:(?:und|and)\\s+)?(?<m>\\d{{1,2}})\\s*(?:{MinuteWords}|m)"
+        + "|(?<h>\\d{1,2})h(?<m>\\d{2})"
+        + $"|(?<whole>\\d{{1,2}})[.,](?<part>25|5|50|75)\\s*{HourWords}"
+        + "|(?<quarter>(?:eine\\s+)?viertelstunde|(?:a\\s+)?quarter\\s+of\\s+an\\s+hour)"
+        + "|(?<half>(?:eine\\s+)?halbe\\s+stunde|half\\s+an\\s+hour|(?:a\\s+)?half\\s+hour)"
+        + "|(?<three>(?:eine\\s+)?dreiviertelstunde)"
+        + "|(?<onehalf>(?:anderthalb|eineinhalb)\\s+stunden|(?:an|one)\\s+hour\\s+and\\s+a\\s+half|one\\s+and\\s+a\\s+half\\s+hours)"
+        + $"|{Number}\\s*(?:(?<minutes>{MinuteWords})|(?<hours>{HourWords})))"
+        + $"{E}(?:(?<=min|mins|std|hr|hrs)\\.)?(?:\\s+(?:lang|long){E})?", Opt);
+
+    // "in 10 Minuten" is a moment, "alle 2 Stunden" a repeat, "nach 30 Minuten" a part of the sentence
+    private static readonly Regex NotLongBefore = new(
+        $"{B}(?:in|innerhalb\\s+von|binnen|alle|jede|jeder|jeden|every|each|vor|nach|within|after|before|ab|seit|since|bis|until|per|pro)\\s+$", Opt);
+
+    private static readonly Regex NotLongAfter = new($"^(?:-[\\p{{L}}\\p{{N}}]|\\s+(?:vor|nach|vorher|nachher|danach|davor|später|spaeter|before|after|ago|earlier|later){E})", Opt);
+
+    private static void Durations(string text, List<Candidate> list)
+    {
+        foreach (Match m in DurationRegex.Matches(text))
+        {
+            int minutes;
+            if (m.Groups["m"].Success)
+            {
+                minutes = Int(m, "h") * 60 + Int(m, "m");
+            }
+            else if (m.Groups["whole"].Success)
+            {
+                minutes = Int(m, "whole") * 60 + (m.Groups["part"].Value switch { "25" => 15, "75" => 45, _ => 30 });
+            }
+            else if (m.Groups["quarter"].Success)
+            {
+                minutes = 15;
+            }
+            else if (m.Groups["half"].Success)
+            {
+                minutes = 30;
+            }
+            else if (m.Groups["three"].Success)
+            {
+                minutes = 45;
+            }
+            else if (m.Groups["onehalf"].Success)
+            {
+                minutes = 90;
+            }
+            else
+            {
+                minutes = (NumberValue(m.Groups["n"].Value) ?? 0) * (m.Groups["hours"].Success ? 60 : 1);
+            }
+
+            if (minutes is < 1 or > LongestSaid || NotLongBefore.IsMatch(text[..m.Index]) || NotLongAfter.IsMatch(text[(m.Index + m.Length)..]))
+            {
+                continue;
+            }
+
+            var c = new Candidate { Kind = TokenKind.Duration, Start = m.Index, Length = m.Length, Minutes = minutes };
+            c.Slots.Add(Slot.Duration);
+            list.Add(c);
         }
     }
 

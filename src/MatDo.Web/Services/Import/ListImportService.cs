@@ -212,6 +212,8 @@ public sealed class ListImportService(MatDoDb db, PeopleService people)
                 Priority = record.Priority is >= 1 and <= 4 ? record.Priority : 4,
                 DueDate = record.DueDate,
                 DueTime = record.DueDate is null ? null : record.DueTime,
+                DurationMinutes = R.TaskRules.Duration(record.DurationMinutes),
+                PlannedAt = rule is null ? null : record.PlannedAt,
                 Recurrence = rule is null ? null : Cut(rule, 60),
                 RecurrenceText = rule is null || record.RecurrenceText is null ? null : Cut(record.RecurrenceText, 120),
                 DeadlineDate = record.DeadlineDate,

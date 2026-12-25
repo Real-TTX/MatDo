@@ -622,11 +622,17 @@ namespace MatDo.Data.Migrations
                     b.Property<TimeOnly?>("DueTime")
                         .HasColumnType("time without time zone");
 
+                    b.Property<int?>("DurationMinutes")
+                        .HasColumnType("integer");
+
                     b.Property<bool>("IsCompleted")
                         .HasColumnType("boolean");
 
                     b.Property<long?>("ParentId")
                         .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("PlannedAt")
+                        .HasColumnType("timestamp without time zone");
 
                     b.Property<int>("Priority")
                         .HasColumnType("integer");

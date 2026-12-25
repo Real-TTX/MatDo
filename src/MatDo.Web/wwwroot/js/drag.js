@@ -1,4 +1,4 @@
-/* MatDo: a task in the hand – every drag of a task with a pointer (the rows of a list, the cards of a board, the tasks of a calendar).
+/* MatDo: a task in the hand – every drag of a task with a pointer (the rows of a list, the cards of a board, the tasks of a calendar, the timeline of a day).
 
    - A card of the task (the circle of its priority, its title, its sub-tasks counted; straight, with a shadow) follows the pointer below and right of it, so
      what lies under the pointer stays in sight, and names where the task would go (→ Planung, → Morgen, → Arbeit). The place it left stays faded; in a list in
@@ -9,8 +9,9 @@
      another section (data-drop-group with data-group-section; POST /api/app/tasks/{id}/move) = that section, under another day (data-group-day: Upcoming,
      Today) = that day. A group begins where its section begins, so an empty day takes what is dropped under its heading.
    - A card of the board (views.js: MatDoBoard) moves between the columns and within one as it is dragged; a task of the calendar goes onto a day (MatDoCalendar).
+   - A task of the timeline (day.js: MatDoDay) goes to a time of the day, or out of it beside the timeline.
    - The pointer: a mouse drags a row or a card by any place but its buttons (a mouse swipe of the toolkit gives way), a finger by the handle (the toolkit's
-     reordering by the pointer gives way, its keyboard stays) and a task of the calendar after holding it still for a moment. While a task is in the hand
+     reordering by the pointer gives way, its keyboard stays) and a task of the calendar or the timeline after holding it still for a moment. While a task is in the hand
      <body data-md-dragging>: live.js waits with a reload. */
 (function () {
   'use strict';
@@ -193,6 +194,8 @@
     d.group = d.el.closest('[data-drop-group]');
     d.column = d.el.closest('[data-board-col]');
     d.day = d.el.closest('[data-drop-day]');
+    // a block of the timeline keeps the place it is held by: its start moves, not the pointer
+    d.grab = d.kind === 'day' && d.el.hasAttribute('data-start') ? d.sy - d.el.getBoundingClientRect().top : 0;
     d.ghost = ghostOf(d.el);
     document.body.appendChild(d.ghost);
     d.source = d.kind === 'list' ? blockOf(d.el) : [d.el];
@@ -228,6 +231,7 @@
     var under = document.elementFromPoint(x, y);
     var link = under && under.closest ? under.closest('[data-drop-project], [data-drop-today]') : null;
     var target = null, name = null;
+    if (drag.kind === 'day') { window.MatDoDay.clear(); }
     if (link) {
       target = menuTarget(link, drag.el);
       name = target ? target.name : null;
@@ -243,6 +247,9 @@
         target = { el: day, name: nameOf(day), run: function () { return window.MatDoCalendar.drop(moving, day.getAttribute('data-drop-day')); } };
         name = target.name;
       }
+    } else if (drag.kind === 'day') {
+      target = window.MatDoDay.target(drag.el, under, y - drag.grab);
+      name = target ? target.name : null;
     } else if (drag.kind === 'list') {
       target = listTarget(drag, under, y);
       name = target ? target.name : null;
@@ -284,8 +291,9 @@
       if (target && target.board) { window.MatDoBoard.commit(d.el, d.from); return; }
       window.MatDoBoard.restore(d.el, d.from);
     }
+    if (d.kind === 'day' && !(target && target.run)) { window.MatDoDay.clear(); }
     if (!target || !target.run) { return; }
-    target.run().catch(function () { toast(t('Js.Task.Failed'), 'danger'); });
+    target.run().catch(function () { if (d.kind === 'day') { window.MatDoDay.clear(); } toast(t('Js.Task.Failed'), 'danger'); });
   }
 
   function stopScroll(e) { if (drag && drag.started) { e.preventDefault(); } }
@@ -294,20 +302,21 @@
   document.addEventListener('pointerdown', function (e) {
     if (drag || e.button !== 0 || !e.target.closest) { return; }
     var el = e.target.closest('[data-drag-task]');
-    if (!el || e.target.closest('form, input, textarea, .md-task__fold, .mat-item__options, .mat-item__more')) { return; }
+    if (!el || e.target.closest('form, input, textarea, .md-task__fold, .mat-item__options, .mat-item__more, [data-day-length]')) { return; }
     var kind = el.getAttribute('data-drag-task');
-    if (kind !== 'board' && kind !== 'calendar' && kind !== 'list') { return; }
+    if (kind !== 'board' && kind !== 'calendar' && kind !== 'list' && !(kind === 'day' && window.MatDoDay)) { return; }
     var handle = e.target.closest('.mat-item__handle, [data-board-handle]');
     var mouse = e.pointerType === 'mouse';
     // a finger on a row or a card scrolls, swipes and opens the menu by a long press: it moves them by the handle
-    if (kind !== 'calendar' && !handle && !mouse) { return; }
+    var held = (kind === 'calendar' || kind === 'day') && !handle && !mouse;
+    if (!held && !handle && !mouse) { return; }
     if (handle) {
       e.preventDefault();
       // the toolkit does not reorder this row by the pointer: this drag does (Space on the handle still picks it up with the keyboard)
       if (kind === 'list') { e.stopPropagation(); }
     }
-    drag = { el: el, kind: kind, pointerId: e.pointerId, x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, started: false, mouse: mouse };
-    if (kind === 'calendar' && !mouse) {
+    drag = { el: el, kind: kind, pointerId: e.pointerId, x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, started: false, mouse: mouse, held: held };
+    if (held) {
       drag.timer = setTimeout(function () { if (drag && !drag.started) { begin(drag); } }, HOLD);
     }
     if (!mouse) { document.addEventListener('touchmove', stopScroll, { passive: false }); }
@@ -318,7 +327,7 @@
     if (!drag.started) {
       if (Math.abs(e.clientX - drag.sx) < THRESHOLD && Math.abs(e.clientY - drag.sy) < THRESHOLD) { return; }
       // a finger that moves before the hold is up scrolls the page
-      if (drag.kind === 'calendar' && !drag.mouse) { finish(true); return; }
+      if (drag.held) { finish(true); return; }
       drag.x = e.clientX; drag.y = e.clientY;
       begin(drag);
       e.stopPropagation();

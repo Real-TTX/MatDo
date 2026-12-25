@@ -292,6 +292,7 @@
     var row = rowOf(e.target);
     if (!row || !menu) { return; }
     e.preventDefault();
+    if (document.body.hasAttribute('data-md-dragging')) { return; } // held to be dragged (the timeline), not for the menu
     openMenu(row, e.clientX, e.clientY);
   });
 
@@ -313,6 +314,7 @@
     if (!row) { return; }
     var x = e.clientX, y = e.clientY;
     press = { row: row, x: x, y: y, fired: false, timer: setTimeout(function () {
+      if (document.body.hasAttribute('data-md-dragging')) { press = null; return; } // held to be dragged (the timeline), not for the menu
       press.fired = true;
       if (navigator.vibrate) { navigator.vibrate(15); }
       row.classList.add('is-pressed');

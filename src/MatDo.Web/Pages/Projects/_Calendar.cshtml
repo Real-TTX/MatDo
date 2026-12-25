@@ -20,7 +20,9 @@
     async Task Item(CalendarItem item, bool drag)
     {
         var t = item.Row;
-        var label = (t.DueTime is { } tm ? Dates.Time(tm) + " · " : "") + t.Content;
+        // a later date of a repeating task is at its own time, whatever this one was moved to
+        var at = item.Occurrence ? t.OwnTime : t.DueTime;
+        var label = (at is { } tm ? Dates.Span(tm, t.Minutes) + " · " : "") + t.Content;
         <li class="md-cal__task @Ui.PriorityClass(t.Priority) @(item.Occurrence ? "is-occurrence" : "")" data-priority="@t.Priority" data-project="@t.ProjectId" data-due="@(t.DueDate is { } dd ? Dates.Iso(dd) : null)" data-subtasks="@t.SubTasks"
             @Html.Raw(item.Occurrence ? "" : $"data-task=\"{t.Id}\"") @Html.Raw(drag && !item.Occurrence ? "data-drag-task=\"calendar\"" : "") @Html.Raw(t.Recurrence is null ? "" : "data-repeats")>
             @if (item.Occurrence)
@@ -36,7 +38,7 @@
                 </form>
             }
             <a class="md-cal__link" asp-page="/Tasks/Edit" asp-route-id="@t.Id" title="@label" aria-label="@(item.Occurrence ? L["Calendar.Occurrence", label].Value : label)">
-                @if (t.DueTime is { } time)
+                @if (at is { } time)
                 {
                     <span class="md-cal__time">@Dates.Time(time)</span>
                 }

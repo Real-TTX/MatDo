@@ -3,11 +3,10 @@
 // pages of MatDo and the administration, at 1280 and 390 px, light and dark; every page answers 200, every file of MatDo.Web (_content/MatDo.Web/...) loads,
 // and no page writes an error to the console.
 //   node run.mjs http://localhost:6006   (MATDO_E2E_EMAIL / MATDO_E2E_PASSWORD: the account; default admin@example.com / Start12345)
-import { chromium } from 'playwright-core';
+import { signIn, launchTarget } from './session.mjs';
+const { chromium } = await import(process.env.MATDO_E2E_PLAYWRIGHT || 'playwright-core');
 
 const base = (process.argv[2] || 'http://localhost:6006').replace(/\/$/, '');
-const email = process.env.MATDO_E2E_EMAIL || 'admin@example.com';
-const password = process.env.MATDO_E2E_PASSWORD || 'Start12345';
 let failures = 0;
 
 function check(ok, what) {
@@ -15,7 +14,7 @@ function check(ok, what) {
   if (!ok) { failures++; }
 }
 
-const browser = await chromium.launch({ ...__launchTarget('chromium'), headless: true });
+const browser = await chromium.launch({ ...launchTarget('chromium'), headless: true });
 try {
   for (const [width, scheme] of [[1280, 'light'], [390, 'dark']]) {
     console.log(`-- ${width} px, ${scheme}`);
@@ -28,7 +27,7 @@ try {
     page.on('console', m => { if (m.type() === 'error' && !m.text().startsWith('Transition was aborted')) { errors.push(`${page.url()}: ${m.text()}`); } });
     page.on('response', r => { if (r.status() >= 400 && !r.url().includes('/api/app/events')) { missing.push(`${r.status()} ${r.url()}`); } });
 
-    await signIn(page);
+    await signIn(page, base);
     check(page.url().endsWith('/Today'), 'signed in, on Today');
     if (process.env.MATDO_E2E_SHOTS) { await page.waitForTimeout(1500); await page.screenshot({ path: `${process.env.MATDO_E2E_SHOTS}/today-${width}-${scheme}.png` }); }
     check(await page.locator('#md-shell[data-matdo-base="/"][data-matdo-api="/api/app"]').count() === 1, 'the shell names the base and the API of MatDo');
@@ -92,41 +91,3 @@ try {
 
 console.log(failures === 0 ? 'all checks passed' : `${failures} check(s) failed`);
 process.exit(failures === 0 ? 0 : 1);
-
-async function signIn(page) {
-  // a new installation: the first account signs up and becomes the administrator; otherwise the sign-in page
-  await page.goto(base + '/Account/Register');
-  if (await page.locator('input[name="DisplayName"]').count() > 0) {
-    await page.locator('input[name="DisplayName"]').fill('Admin');
-    await page.locator('input[name="Email"]').fill(email);
-    await page.locator('input[name="Password"]').fill(password);
-    await page.locator('form button[type=submit]').first().click();
-    await page.waitForURL(u => !u.pathname.startsWith('/Account/Register'), { timeout: 15000 }).catch(() => {});
-  }
-
-  if (page.url().includes('/Account/') || !page.url().startsWith(base)) {
-    await page.goto(base + '/Account/Login?local=1');
-    await page.locator('input[name="Email"]').fill(email);
-    await page.locator('input[name="Password"]').fill(password);
-    await page.locator('#login-form button[type=submit]').first().click();
-    await page.waitForURL(u => !u.pathname.startsWith('/Account/Login'), { timeout: 15000 });
-  }
-
-  if (!page.url().endsWith('/Today')) {
-    await page.goto(base + '/Today');
-  }
-}
-
-// Never an installed Edge or Chrome on Windows (each start with a fresh profile costs a failed Windows sign-in): Playwright's own headless shell.
-function __launchTarget(channel) {
-  if (process.platform !== 'win32') return { channel };
-  const fs = process.getBuiltinModule('fs'), path = process.getBuiltinModule('path');
-  const root = path.join(process.env.LOCALAPPDATA || '', 'ms-playwright');
-  const shells = fs.existsSync(root) ? fs.readdirSync(root).filter(d => d.startsWith('chromium_headless_shell-')) : [];
-  shells.sort((a, b) => Number(b.split('-')[1]) - Number(a.split('-')[1]));
-  for (const d of shells) {
-    const exe = path.join(root, d, 'chrome-headless-shell-win64', 'chrome-headless-shell.exe');
-    if (fs.existsSync(exe)) return { executablePath: exe };
-  }
-  return { channel };
-}

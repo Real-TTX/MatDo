@@ -1,0 +1,825 @@
+{
+  "about": "The timeline of a day of MatDo (MatDo.Domain DayPlan and TaskRules.Plan). places: where a task stands on a day (none, timed, open) and its time. moves: a task dragged to a time of the day (to: null = taken out of the timeline). layouts: the scale (an hour with entries 64, a free one 32, an entry at least 44 high), the columns of entries at the same time and the free time between them (from an hour); rows and gaps in minutes since midnight, a row without minutes counts 30; at: the minute of a drop at a height. lengths: the words of a length. Written by MatDo's tests (DayPlanFixtureTests); every port must give the same answers.",
+  "today": "2026-12-25",
+  "places": [
+    {
+      "name": "a time on the day",
+      "recurrence": null,
+      "dueDate": "2026-12-25",
+      "dueTime": "09:00",
+      "plannedAt": null,
+      "day": "2026-12-25",
+      "place": "timed",
+      "time": "09:00"
+    },
+    {
+      "name": "no time: to be planned",
+      "recurrence": null,
+      "dueDate": "2026-12-25",
+      "dueTime": null,
+      "plannedAt": null,
+      "day": "2026-12-25",
+      "place": "open",
+      "time": null
+    },
+    {
+      "name": "overdue: to be planned on today, whatever its time was",
+      "recurrence": null,
+      "dueDate": "2026-12-20",
+      "dueTime": "09:00",
+      "plannedAt": null,
+      "day": "2026-12-25",
+      "place": "open",
+      "time": "09:00"
+    },
+    {
+      "name": "overdue is not on tomorrow",
+      "recurrence": null,
+      "dueDate": "2026-12-20",
+      "dueTime": "09:00",
+      "plannedAt": null,
+      "day": "2026-12-26",
+      "place": "none",
+      "time": "09:00"
+    },
+    {
+      "name": "another day",
+      "recurrence": null,
+      "dueDate": "2026-12-27",
+      "dueTime": "09:00",
+      "plannedAt": null,
+      "day": "2026-12-25",
+      "place": "none",
+      "time": "09:00"
+    },
+    {
+      "name": "no date",
+      "recurrence": null,
+      "dueDate": null,
+      "dueTime": null,
+      "plannedAt": null,
+      "day": "2026-12-25",
+      "place": "none",
+      "time": null
+    },
+    {
+      "name": "a repeating task moved this once",
+      "recurrence": "d:1",
+      "dueDate": "2026-12-25",
+      "dueTime": "08:00",
+      "plannedAt": "2026-12-25T14:00",
+      "day": "2026-12-25",
+      "place": "timed",
+      "time": "14:00"
+    },
+    {
+      "name": "a repeating task without a time, planned this once",
+      "recurrence": "d:1",
+      "dueDate": "2026-12-25",
+      "dueTime": null,
+      "plannedAt": "2026-12-25T14:00",
+      "day": "2026-12-25",
+      "place": "timed",
+      "time": "14:00"
+    },
+    {
+      "name": "its plan of another day does not count",
+      "recurrence": "d:1",
+      "dueDate": "2026-12-25",
+      "dueTime": "08:00",
+      "plannedAt": "2026-12-24T14:00",
+      "day": "2026-12-25",
+      "place": "timed",
+      "time": "08:00"
+    },
+    {
+      "name": "a task that does not repeat has no plan",
+      "recurrence": null,
+      "dueDate": "2026-12-25",
+      "dueTime": "08:00",
+      "plannedAt": "2026-12-25T14:00",
+      "day": "2026-12-25",
+      "place": "timed",
+      "time": "08:00"
+    },
+    {
+      "name": "a repeating task stands on its date only",
+      "recurrence": "d:1",
+      "dueDate": "2026-12-25",
+      "dueTime": "08:00",
+      "plannedAt": "2026-12-25T14:00",
+      "day": "2026-12-26",
+      "place": "none",
+      "time": "14:00"
+    }
+  ],
+  "moves": [
+    {
+      "name": "a task gets its time",
+      "recurrence": null,
+      "dueDate": "2026-12-25",
+      "dueTime": null,
+      "plannedAt": null,
+      "day": "2026-12-25",
+      "to": "10:30",
+      "expect": {
+        "dueDate": "2026-12-25",
+        "dueTime": "10:30",
+        "plannedAt": null
+      }
+    },
+    {
+      "name": "an overdue task comes to the day",
+      "recurrence": null,
+      "dueDate": "2026-12-20",
+      "dueTime": "09:00",
+      "plannedAt": null,
+      "day": "2026-12-25",
+      "to": "10:30",
+      "expect": {
+        "dueDate": "2026-12-25",
+        "dueTime": "10:30",
+        "plannedAt": null
+      }
+    },
+    {
+      "name": "a task loses its time",
+      "recurrence": null,
+      "dueDate": "2026-12-25",
+      "dueTime": "09:00",
+      "plannedAt": null,
+      "day": "2026-12-25",
+      "to": null,
+      "expect": {
+        "dueDate": "2026-12-25",
+        "dueTime": null,
+        "plannedAt": null
+      }
+    },
+    {
+      "name": "a repeating task moves only this once",
+      "recurrence": "d:1",
+      "dueDate": "2026-12-25",
+      "dueTime": "08:00",
+      "plannedAt": null,
+      "day": "2026-12-25",
+      "to": "14:00",
+      "expect": {
+        "dueDate": "2026-12-25",
+        "dueTime": "08:00",
+        "plannedAt": "2026-12-25T14:00"
+      }
+    },
+    {
+      "name": "back to its own time: no plan left",
+      "recurrence": "d:1",
+      "dueDate": "2026-12-25",
+      "dueTime": "08:00",
+      "plannedAt": "2026-12-25T14:00",
+      "day": "2026-12-25",
+      "to": "08:00",
+      "expect": {
+        "dueDate": "2026-12-25",
+        "dueTime": "08:00",
+        "plannedAt": null
+      }
+    },
+    {
+      "name": "taken out of the timeline: its own time again",
+      "recurrence": "d:1",
+      "dueDate": "2026-12-25",
+      "dueTime": "08:00",
+      "plannedAt": "2026-12-25T14:00",
+      "day": "2026-12-25",
+      "to": null,
+      "expect": {
+        "dueDate": "2026-12-25",
+        "dueTime": "08:00",
+        "plannedAt": null
+      }
+    },
+    {
+      "name": "a repeating task without a time",
+      "recurrence": "d:1",
+      "dueDate": "2026-12-25",
+      "dueTime": null,
+      "plannedAt": null,
+      "day": "2026-12-25",
+      "to": "14:00",
+      "expect": {
+        "dueDate": "2026-12-25",
+        "dueTime": null,
+        "plannedAt": "2026-12-25T14:00"
+      }
+    }
+  ],
+  "layouts": [
+    {
+      "name": "an empty day",
+      "rows": [],
+      "now": null,
+      "expect": {
+        "from": 360,
+        "to": 1380,
+        "height": 544,
+        "blocks": [],
+        "gaps": [],
+        "at": [
+          {
+            "top": 0,
+            "minute": 360
+          },
+          {
+            "top": 136,
+            "minute": 615
+          },
+          {
+            "top": 272,
+            "minute": 870
+          },
+          {
+            "top": 408,
+            "minute": 1125
+          },
+          {
+            "top": 544,
+            "minute": 1380
+          }
+        ]
+      }
+    },
+    {
+      "name": "an empty day at night",
+      "rows": [],
+      "now": 1410,
+      "expect": {
+        "from": 360,
+        "to": 1440,
+        "height": 576,
+        "blocks": [],
+        "gaps": [],
+        "at": [
+          {
+            "top": 0,
+            "minute": 360
+          },
+          {
+            "top": 144,
+            "minute": 630
+          },
+          {
+            "top": 288,
+            "minute": 900
+          },
+          {
+            "top": 432,
+            "minute": 1170
+          },
+          {
+            "top": 576,
+            "minute": 1440
+          }
+        ]
+      }
+    },
+    {
+      "name": "one hour, half an hour, a short one",
+      "rows": [
+        {
+          "start": 540,
+          "minutes": 90
+        },
+        {
+          "start": 660,
+          "minutes": 60
+        },
+        {
+          "start": 1080,
+          "minutes": 15
+        }
+      ],
+      "now": null,
+      "expect": {
+        "from": 360,
+        "to": 1380,
+        "height": 660,
+        "blocks": [
+          {
+            "row": 0,
+            "start": 540,
+            "end": 630,
+            "top": 96,
+            "height": 96,
+            "column": 0,
+            "columns": 1
+          },
+          {
+            "row": 1,
+            "start": 660,
+            "end": 720,
+            "top": 208,
+            "height": 64,
+            "column": 0,
+            "columns": 1
+          },
+          {
+            "row": 2,
+            "start": 1080,
+            "end": 1095,
+            "top": 464,
+            "height": 44,
+            "column": 0,
+            "columns": 1
+          }
+        ],
+        "gaps": [
+          {
+            "start": 720,
+            "end": 1080,
+            "top": 272,
+            "height": 192
+          }
+        ],
+        "at": [
+          {
+            "top": 0,
+            "minute": 360
+          },
+          {
+            "top": 165,
+            "minute": 600
+          },
+          {
+            "top": 330,
+            "minute": 825
+          },
+          {
+            "top": 495,
+            "minute": 1095
+          },
+          {
+            "top": 660,
+            "minute": 1380
+          }
+        ]
+      }
+    },
+    {
+      "name": "free time that is over is not named, the rest from now on",
+      "rows": [
+        {
+          "start": 480,
+          "minutes": 30
+        },
+        {
+          "start": 540,
+          "minutes": 60
+        },
+        {
+          "start": 900,
+          "minutes": 30
+        }
+      ],
+      "now": 720,
+      "expect": {
+        "from": 360,
+        "to": 1380,
+        "height": 632,
+        "blocks": [
+          {
+            "row": 0,
+            "start": 480,
+            "end": 510,
+            "top": 64,
+            "height": 44,
+            "column": 0,
+            "columns": 1
+          },
+          {
+            "row": 1,
+            "start": 540,
+            "end": 600,
+            "top": 124,
+            "height": 64,
+            "column": 0,
+            "columns": 1
+          },
+          {
+            "row": 2,
+            "start": 900,
+            "end": 930,
+            "top": 348,
+            "height": 44,
+            "column": 0,
+            "columns": 1
+          }
+        ],
+        "gaps": [
+          {
+            "start": 720,
+            "end": 900,
+            "top": 188,
+            "height": 160
+          }
+        ],
+        "at": [
+          {
+            "top": 0,
+            "minute": 360
+          },
+          {
+            "top": 158,
+            "minute": 570
+          },
+          {
+            "top": 316,
+            "minute": 840
+          },
+          {
+            "top": 474,
+            "minute": 1080
+          },
+          {
+            "top": 632,
+            "minute": 1380
+          }
+        ]
+      }
+    },
+    {
+      "name": "side by side",
+      "rows": [
+        {
+          "start": 540,
+          "minutes": 120
+        },
+        {
+          "start": 570,
+          "minutes": 30
+        },
+        {
+          "start": 600,
+          "minutes": 90
+        },
+        {
+          "start": 690,
+          "minutes": 30
+        }
+      ],
+      "now": null,
+      "expect": {
+        "from": 360,
+        "to": 1380,
+        "height": 664,
+        "blocks": [
+          {
+            "row": 0,
+            "start": 540,
+            "end": 660,
+            "top": 96,
+            "height": 140,
+            "column": 0,
+            "columns": 2
+          },
+          {
+            "row": 1,
+            "start": 570,
+            "end": 600,
+            "top": 128,
+            "height": 44,
+            "column": 1,
+            "columns": 2
+          },
+          {
+            "row": 2,
+            "start": 600,
+            "end": 690,
+            "top": 172,
+            "height": 96,
+            "column": 1,
+            "columns": 2
+          },
+          {
+            "row": 3,
+            "start": 690,
+            "end": 720,
+            "top": 268,
+            "height": 44,
+            "column": 0,
+            "columns": 1
+          }
+        ],
+        "gaps": [],
+        "at": [
+          {
+            "top": 0,
+            "minute": 360
+          },
+          {
+            "top": 166,
+            "minute": 600
+          },
+          {
+            "top": 332,
+            "minute": 765
+          },
+          {
+            "top": 498,
+            "minute": 1065
+          },
+          {
+            "top": 664,
+            "minute": 1380
+          }
+        ]
+      }
+    },
+    {
+      "name": "the same start: the longer one first",
+      "rows": [
+        {
+          "start": 540,
+          "minutes": 30
+        },
+        {
+          "start": 540,
+          "minutes": 60
+        },
+        {
+          "start": 540,
+          "minutes": 60
+        }
+      ],
+      "now": null,
+      "expect": {
+        "from": 360,
+        "to": 1380,
+        "height": 588,
+        "blocks": [
+          {
+            "row": 1,
+            "start": 540,
+            "end": 600,
+            "top": 96,
+            "height": 76,
+            "column": 0,
+            "columns": 3
+          },
+          {
+            "row": 2,
+            "start": 540,
+            "end": 600,
+            "top": 96,
+            "height": 76,
+            "column": 1,
+            "columns": 3
+          },
+          {
+            "row": 0,
+            "start": 540,
+            "end": 570,
+            "top": 96,
+            "height": 44,
+            "column": 2,
+            "columns": 3
+          }
+        ],
+        "gaps": [],
+        "at": [
+          {
+            "top": 0,
+            "minute": 360
+          },
+          {
+            "top": 147,
+            "minute": 570
+          },
+          {
+            "top": 294,
+            "minute": 825
+          },
+          {
+            "top": 441,
+            "minute": 1110
+          },
+          {
+            "top": 588,
+            "minute": 1380
+          }
+        ]
+      }
+    },
+    {
+      "name": "without a length half an hour",
+      "rows": [
+        {
+          "start": 960,
+          "minutes": null
+        }
+      ],
+      "now": 975,
+      "expect": {
+        "from": 360,
+        "to": 1380,
+        "height": 572,
+        "blocks": [
+          {
+            "row": 0,
+            "start": 960,
+            "end": 990,
+            "top": 320,
+            "height": 44,
+            "column": 0,
+            "columns": 1
+          }
+        ],
+        "gaps": [],
+        "at": [
+          {
+            "top": 0,
+            "minute": 360
+          },
+          {
+            "top": 143,
+            "minute": 630
+          },
+          {
+            "top": 286,
+            "minute": 900
+          },
+          {
+            "top": 429,
+            "minute": 1110
+          },
+          {
+            "top": 572,
+            "minute": 1380
+          }
+        ]
+      }
+    },
+    {
+      "name": "an early and a late one widen the day",
+      "rows": [
+        {
+          "start": 330,
+          "minutes": 45
+        },
+        {
+          "start": 1380,
+          "minutes": 120
+        }
+      ],
+      "now": null,
+      "expect": {
+        "from": 300,
+        "to": 1440,
+        "height": 664,
+        "blocks": [
+          {
+            "row": 0,
+            "start": 330,
+            "end": 375,
+            "top": 16,
+            "height": 48,
+            "column": 0,
+            "columns": 1
+          },
+          {
+            "row": 1,
+            "start": 1380,
+            "end": 1440,
+            "top": 600,
+            "height": 64,
+            "column": 0,
+            "columns": 1
+          }
+        ],
+        "gaps": [
+          {
+            "start": 375,
+            "end": 1380,
+            "top": 64,
+            "height": 536
+          }
+        ],
+        "at": [
+          {
+            "top": 0,
+            "minute": 300
+          },
+          {
+            "top": 166,
+            "minute": 570
+          },
+          {
+            "top": 332,
+            "minute": 885
+          },
+          {
+            "top": 498,
+            "minute": 1185
+          },
+          {
+            "top": 664,
+            "minute": 1440
+          }
+        ]
+      }
+    },
+    {
+      "name": "a short one in a long one stretches its part",
+      "rows": [
+        {
+          "start": 540,
+          "minutes": 180
+        },
+        {
+          "start": 600,
+          "minutes": 5
+        }
+      ],
+      "now": null,
+      "expect": {
+        "from": 360,
+        "to": 1380,
+        "height": 678.67,
+        "blocks": [
+          {
+            "row": 0,
+            "start": 540,
+            "end": 720,
+            "top": 96,
+            "height": 230.67,
+            "column": 0,
+            "columns": 2
+          },
+          {
+            "row": 1,
+            "start": 600,
+            "end": 605,
+            "top": 160,
+            "height": 44,
+            "column": 1,
+            "columns": 2
+          }
+        ],
+        "gaps": [],
+        "at": [
+          {
+            "top": 0,
+            "minute": 360
+          },
+          {
+            "top": 169.67,
+            "minute": 600
+          },
+          {
+            "top": 339.34,
+            "minute": 750
+          },
+          {
+            "top": 509,
+            "minute": 1065
+          },
+          {
+            "top": 678.67,
+            "minute": 1380
+          }
+        ]
+      }
+    }
+  ],
+  "lengths": [
+    {
+      "minutes": 5,
+      "de": "5 Min.",
+      "en": "5 min"
+    },
+    {
+      "minutes": 45,
+      "de": "45 Min.",
+      "en": "45 min"
+    },
+    {
+      "minutes": 60,
+      "de": "1 Std.",
+      "en": "1 h"
+    },
+    {
+      "minutes": 90,
+      "de": "1 Std. 30 Min.",
+      "en": "1 h 30 min"
+    },
+    {
+      "minutes": 120,
+      "de": "2 Std.",
+      "en": "2 h"
+    },
+    {
+      "minutes": 725,
+      "de": "12 Std. 5 Min.",
+      "en": "12 h 5 min"
+    }
+  ]
+}

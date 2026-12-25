@@ -95,6 +95,7 @@ public sealed class MigrationTests
 
         await host.Services.MigrateMatDoAsync();
         Assert.Equal(before, await FingerprintsAsync(connection, "matdo"));
+        Assert.Equal(["0"], await TestDb.RowsAsync(connection, """SELECT count(*) FROM matdo."Task" WHERE "DurationMinutes" IS NOT NULL OR "PlannedAt" IS NOT NULL"""));
         Assert.Equal(people, await TestDb.RowsAsync(connection,
             """SELECT "Id", "DisplayName", "Email", "TimeZone", "Language", "AutoCreateProjects", "AutoCreateLabels", "ReminderMinutes", "DigestTime", "LastDigestDate" FROM matdo."Person" ORDER BY "Id" """));
         Assert.Equal("BPublicKey | privatekey", (await TestDb.RowsAsync(connection, """SELECT "VapidPublicKey", "VapidPrivateKey" FROM matdo."Setting" """)).Single());
@@ -194,13 +195,16 @@ public sealed class MigrationTests
             SELECT 'table ' || table_name FROM information_schema.tables WHERE table_schema = 'matdo'
             """)).Order(StringComparer.Ordinal)];
 
+    /// <summary>Columns MatDo.Web's own migrations added since the move: they are empty in the moved rows and not part of what is compared.</summary>
+    private const string AddedLater = "ARRAY['DurationMinutes', 'PlannedAt']";
+
     /// <summary>Every row of every product table in <paramref name="schema"/>, as text (counts, ids, values).</summary>
     private static async Task<Dictionary<string, string>> FingerprintsAsync(string connection, string schema)
     {
         var result = new Dictionary<string, string>();
         foreach (var table in Tables)
         {
-            var rows = await TestDb.ScalarAsync(connection, $"""SELECT count(*) || ':' || coalesce(md5(string_agg(t::text, ',' ORDER BY "Id")), '-') FROM {schema}."{table}" t""");
+            var rows = await TestDb.ScalarAsync(connection, $"""SELECT count(*) || ':' || coalesce(md5(string_agg((to_jsonb(t) - {AddedLater})::text, ',' ORDER BY "Id")), '-') FROM {schema}."{table}" t""");
             result[table] = (string)rows!;
         }
 

@@ -158,6 +158,7 @@ public sealed class FixtureTests
         ["priority"] = r.Priority,
         ["dueDate"] = Iso(r.DueDate),
         ["dueTime"] = r.DueTime?.ToString("HH:mm", CultureInfo.InvariantCulture),
+        ["durationMinutes"] = r.DurationMinutes,
         ["recurrence"] = r.Recurrence,
         ["recurrenceText"] = r.RecurrenceText,
         ["deadline"] = Iso(r.Deadline),

@@ -15,7 +15,9 @@
     ViewData["Crumbs"] = crumbs;
     var due = Dates.ParseIso(Model.DueDate);
     var repeatName = Model.Recurrence.Length > 0 ? MatDo.Domain.Parsing.Recurrence.Describe(Model.Recurrence) : string.Empty;
-    var dueText = string.Join(" · ", new[] { due is { } dd ? Dates.Relative(dd, Dates.ParseTime(Model.DueTime), Model.Today) : string.Empty, repeatName }.Where(x => x.Length > 0));
+    int? length = int.TryParse(Model.Duration, out var minutes) ? minutes : null;
+    var dueTime = Dates.ParseTime(Model.DueTime);
+    var dueText = string.Join(" · ", new[] { due is { } dd ? Dates.Relative(dd, dueTime, length, Model.Today) : string.Empty, length is { } len && (due is null || dueTime is null) ? Dates.Duration(len) : string.Empty, repeatName }.Where(x => x.Length > 0));
     var deadlineText = Dates.ParseIso(Model.Deadline) is { } dl ? Dates.Relative(dl, Model.Today) : string.Empty;
 }
 
@@ -67,6 +69,12 @@
                         </div>
                         <input type="hidden" name="DueDate" value="@Model.DueDate" />
                         <input type="hidden" name="DueTime" value="@Model.DueTime" />
+                        <input type="hidden" name="Duration" value="@Model.Duration" />
+                        @if (Model.PlannedOnce is { } once)
+                        {
+                            @* this one was moved in the timeline of the day; its own time stays *@
+                            <p class="mat-hint">@L["Tasks.PlannedOnce", Dates.Time(once)]</p>
+                        }
                         <input type="hidden" name="Recurrence" value="@Model.Recurrence" />
                     </div>
                     <div class="mat-field">

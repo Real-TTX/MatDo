@@ -2,10 +2,11 @@
    - A button with data-pick-open and aria-controls opens its panel (data-pick-pop, popover="manual" so a dialog never clips it); a click outside, Escape or
      another panel closes it. Before it opens, the panel gets "md:pick-open" (its owner fills in the current values).
    - MatDoPick.due(panel, owner): the panel of a date (partial _DuePop): quick choices, time, repeat, the date in words, the month. owner.get() gives
-     { date: '2026-10-20', time: '15:00', repeat: 'd:1', repeatName: 'Every day' }; owner.pick({ date, time }) a day (or none) was chosen, owner.time(value),
+     { date: '2026-10-20', time: '15:00', duration: '90', repeat: 'd:1', repeatName: 'Every day' }; owner.pick({ date, time }) a day (or none) was chosen, owner.time(value),
+     owner.duration(minutes, '' = not said),
      owner.repeat(rule, name, first) a repeat ('' = none; first = its first day on or after the date, asked from /api/app/repeat).
    - MatDoPick.priority(panel, pick): the panel of the priorities (partial _PriorityPop).
-   - MatDoPick.label(date, time): "Today 15:00", "Tomorrow", "Mon 26 Oct" in the language of the page. */
+   - MatDoPick.label(date, time, minutes): "Today 15:00", "Today 15:00–16:30", "Tomorrow", "Mon 26 Oct" in the language of the page; MatDoPick.length(minutes): "1 h 30 min". */
 window.MatDoPick = (function () {
   'use strict';
 
@@ -19,14 +20,26 @@ window.MatDoPick = (function () {
   // like Dates.Relative on the server: the weekday within the next six days, else the day and the month
   var WEEKDAY = new Intl.DateTimeFormat(document.documentElement.lang || 'en', { weekday: 'long' });
   var DAY_FORMAT = new Intl.DateTimeFormat(document.documentElement.lang || 'en', { day: 'numeric', month: 'short' });
-  function label(isoDate, time) {
+  function length(minutes) {
+    var m = parseInt(minutes, 10);
+    if (!m) { return ''; }
+    var key = m < 60 ? 'Js.Duration.M' : m % 60 === 0 ? 'Js.Duration.H' : 'Js.Duration.HM';
+    return t(key).replace('{0}', m < 60 ? m : Math.floor(m / 60)).replace('{1}', m % 60);
+  }
+  function span(time, minutes) {
+    var m = parseInt(minutes, 10);
+    if (!m || m >= 1440) { return time; }
+    var p = time.split(':'), end = ((+p[0]) * 60 + (+p[1]) + m) % 1440;
+    return time + '–' + pad(Math.floor(end / 60)) + ':' + pad(end % 60);
+  }
+  function label(isoDate, time, minutes) {
     if (!isoDate) { return ''; }
     var p = isoDate.split('-');
     var d = new Date(+p[0], +p[1] - 1, +p[2]);
     var today = new Date(); today.setHours(0, 0, 0, 0);
     var diff = Math.round((d - today) / 86400000);
     var text = diff === 0 ? t('Js.Today') : diff === 1 ? t('Js.Tomorrow') : diff === 2 ? t('Js.DayAfterTomorrow') : diff === -1 ? t('Js.Yesterday') : diff > 2 && diff < 7 ? WEEKDAY.format(d) : DAY_FORMAT.format(d);
-    return time ? text + ' ' + time : text;
+    return time ? text + ' ' + span(time, minutes) : text;
   }
 
   // ---- the panels ------------------------------------------------------------------------------------------------------------
@@ -85,6 +98,7 @@ window.MatDoPick = (function () {
   function due(panel, owner) {
     var calendar = $('[data-due-calendar]', panel);
     var timeField = $('[data-due-time]', panel);
+    var lengthField = $('[data-due-length]', panel);
     var text = $('[data-due-text]', panel);
     var repNow = $('[data-due-repeat-now]', panel);
     var syncing = false;
@@ -103,8 +117,19 @@ window.MatDoPick = (function () {
       if (!(window.MatUi && MatUi.picker && MatUi.picker.set(timeField, value))) { timeField.value = value; }
       syncing = false;
     }
+    // a length that is none of the choices ("37 min", or drawn in the timeline) becomes one
+    function setLength(value) {
+      if (!lengthField) { return; }
+      syncing = true;
+      if (window.MatUi && MatUi.picker) {
+        if (value) { MatUi.picker.addOption(lengthField, { value: value, name: length(value) }); }
+        MatUi.picker.set(lengthField, value || '');
+      } else { lengthField.value = value || ''; }
+      syncing = false;
+    }
     function sync() {
       var s = owner.get();
+      setLength(s.duration ? String(s.duration) : '');
       setCalendar(s.date || '');
       setTime(s.time || '');
       if (repNow) { repNow.textContent = s.repeat && s.repeatName ? s.repeatName : repNow.getAttribute('data-empty'); }
@@ -141,6 +166,7 @@ window.MatDoPick = (function () {
         if (timeField.value && !owner.get().date) { setCalendar(iso(new Date())); }
       });
     }
+    if (lengthField) { lengthField.addEventListener('change', function () { if (!syncing && owner.duration) { owner.duration(lengthField.value); } }); }
     if (text) {
       text.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); if (owner.words) { owner.words(text.value.trim()); } close(panel, true); } });
       text.addEventListener('change', function () { if (owner.words) { owner.words(text.value.trim()); } });
@@ -284,5 +310,5 @@ window.MatDoPick = (function () {
     });
   }
 
-  return { due: due, priority: priority, label: label, closeAll: closeAll, close: close, isOpen: isOpen, iso: iso };
+  return { due: due, priority: priority, label: label, length: length, span: span, closeAll: closeAll, close: close, isOpen: isOpen, iso: iso };
 })();

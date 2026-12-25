@@ -1,0 +1,149 @@
+@using MatDo.Domain.Calendar
+@model DayTimeline
+@*
+    The timeline of a day (Today, DayTimeline over DayPlan of the domain): beside it what still has no time – overdue and due today – with the editor, then the
+    hours with the tasks at their time, as high as they take. An hour in which something is planned is higher than a free one. day.js + drag.js: a task dragged
+    into the day gets that time (POST /api/app/tasks/{id}/plan; a repeating one just this once), dragged out it loses it; the lower edge of a block changes its
+    length, the arrow keys on its handles do both; a click on free time adds a task there. Everything is drawn here: without the script the tasks open and can be
+    checked off, their time and length are on their page.
+*@
+@{
+    var layout = Model.Layout;
+
+    async Task Check(TaskRow t)
+    {
+        <form class="md-task__check md-cal__check" method="post" asp-page="/Tasks/Add" asp-page-handler="Complete" data-task-toggle>
+            <input type="hidden" name="id" value="@t.Id" />
+            <input type="hidden" name="ReturnUrl" value="@Model.ReturnUrl" />
+            <button type="submit" class="md-check md-check--sm @Ui.PriorityClass(t.Priority)" aria-label="@L["Tasks.Complete"]: @t.Content" title="@L["Tasks.Complete"]">@Ui.Icon("check")</button>
+        </form>
+    }
+
+    async Task Tray(string id, string title, string? hint, IReadOnlyList<TaskRow> rows, bool overdue)
+    {
+        <section class="md-group md-day__open" aria-labelledby="@id">
+            <div class="md-group__head">
+                <h2 class="md-group__title @(overdue ? "md-due--overdue" : "")" id="@id">@title <span class="md-group__count">@rows.Count</span></h2>
+                @if (hint is not null)
+                {
+                    <small class="mat-muted md-day__hint">@hint</small>
+                }
+            </div>
+            <ul class="md-day__trayitems">
+                @foreach (var t in rows)
+                {
+                    <li class="md-task md-day__item @Ui.PriorityClass(t.Priority)" data-task="@t.Id" data-priority="@t.Priority" data-project="@t.ProjectId" data-due="@Dates.Iso(t.DueDate!.Value)" data-minutes="@t.Minutes" data-subtasks="@t.SubTasks" data-drag-task="day">
+                        @{ await Check(t); }
+                        <a class="md-day__link" asp-page="/Tasks/Edit" asp-route-id="@t.Id">
+                            <span class="md-task__title">@t.Content</span>
+                            @if (overdue || t.Minutes is not null || t.Recurrence is not null)
+                            {
+                                <span class="md-day__meta">
+                                    @if (overdue) { <span class="md-due--overdue">@Dates.Relative(t.DueDate!.Value, Model.Day)</span> }
+                                    @if (t.Minutes is { } minutes) { <span>@Dates.Duration(minutes)</span> }
+                                    @if (t.Recurrence is not null) { @Ui.Icon("repeat") }
+                                </span>
+                            }
+                        </a>
+                    </li>
+                }
+            </ul>
+        </section>
+    }
+
+    async Task Block(DayBlock<TaskRow> b)
+    {
+        var t = b.Row;
+        var time = Dates.Span(t.DueTime!.Value, t.Minutes);
+        <li class="md-day__slot">
+            @DayTimeline.Strut(b.Height)
+            <div class="md-task md-day__block @Ui.PriorityClass(t.Priority) @(b.Height >= 64 ? "is-tall" : "")" data-task="@t.Id" data-priority="@t.Priority" data-project="@t.ProjectId" data-due="@Dates.Iso(Model.Day)"
+                 data-start="@b.Span.Start" data-minutes="@t.Minutes" data-subtasks="@t.SubTasks" data-drag-task="day">
+                @{ await Check(t); }
+                <a class="md-day__link" asp-page="/Tasks/Edit" asp-route-id="@t.Id" aria-label="@time · @t.Content">
+                    <span class="md-task__title">@t.Content</span>
+                    <span class="md-day__meta">
+                        <span class="md-day__time">@time</span>
+                        @if (t.Recurrence is not null) { @Ui.Icon("repeat") }
+                        @if (!t.ProjectIsInbox) { <span class="md-day__project">@Ui.Icon("hash", null, t.ProjectColor)@t.ProjectName</span> }
+                    </span>
+                </a>
+                <button type="button" class="mat-item__handle md-day__grip" data-day-move aria-label="@L["Day.Move", t.Content]" aria-describedby="md-day-help">@Ui.Icon("grip")</button>
+                <button type="button" class="md-day__edge" data-day-length aria-label="@L["Day.Length", t.Content]" aria-describedby="md-day-help"></button>
+            </div>
+        </li>
+    }
+}
+
+<div class="md-day" data-timeline="@Dates.Iso(Model.Day)" data-points="@Model.Points">
+    <p class="mat-sr-only" id="md-day-help">@L["Day.Help"]</p>
+    <p class="mat-sr-only" aria-live="polite" data-day-live></p>
+    <div class="md-day__tray" data-day-tray data-drop-name="@L["Day.Open"]">
+        @if (Model.Overdue.Count > 0)
+        {
+            await Tray("h-overdue", L["Today.Overdue"].Value, null, Model.Overdue, overdue: true);
+        }
+        @{ await Tray("h-open", L["Day.Open"].Value, Model.Open.Count > 0 ? L["Day.OpenHint"].Value : null, Model.Open, overdue: false); }
+        <partial name="_QuickAdd" model="Model.Editor" />
+    </div>
+
+    <section class="md-day__plan" aria-label="@L["Today.Views.Timeline"]">
+        <ol class="md-day__hours" aria-hidden="true">
+            @for (var minute = layout.From; minute <= layout.To; minute += 60)
+            {
+                <li class="md-day__hour"><span>@((minute / 60).ToString("00", System.Globalization.CultureInfo.InvariantCulture)):00</span>@DayTimeline.Strut(layout.TopOf(Math.Min(minute + 60, layout.To)) - layout.TopOf(minute))</li>
+            }
+        </ol>
+        <div class="md-day__track" data-day-track>
+            <ul class="md-day__list">
+                @{
+                    var top = 0.0;
+                }
+                @foreach (var group in Model.Groups)
+                {
+                    var start = group[0].Top;
+                    var bottom = group.Max(b => b.Top + b.Height);
+                    @if (Model.GapBefore(group) is { } gap)
+                    {
+                        // a task added into the free time starts on the next quarter of an hour
+                        var at = Dates.Time(DayPlan.TimeAt((gap.Start + DayPlan.Step - 1) / DayPlan.Step * DayPlan.Step));
+                        <li class="md-day__free">
+                            @DayTimeline.Strut(start - top)
+                            <button type="button" class="md-day__gap" data-day-add="@at" aria-label="@L["Day.AddAt", at]">@Ui.Icon("plus")<span>@L["Day.Free", Dates.Duration(gap.Minutes / 5 * 5)]</span></button>
+                        </li>
+                    }
+                    else if (start > top)
+                    {
+                        <li class="md-day__free" aria-hidden="true">@DayTimeline.Strut(start - top)</li>
+                    }
+                    @if (group.Count == 1)
+                    {
+                        await Block(group[0]);
+                    }
+                    else
+                    {
+                        <li class="md-day__side">
+                            @for (var column = 0; column < group[0].Columns; column++)
+                            {
+                                var filled = start;
+                                <ul class="md-day__col">
+                                    @foreach (var b in group.Where(b => b.Column == column))
+                                    {
+                                        if (b.Top > filled)
+                                        {
+                                            <li aria-hidden="true">@DayTimeline.Strut(b.Top - filled)</li>
+                                        }
+                                        await Block(b);
+                                        filled = b.Top + b.Height;
+                                    }
+                                </ul>
+                            }
+                        </li>
+                    }
+                    top = bottom;
+                }
+            </ul>
+            <div class="md-day__now" data-day-now="@Model.Now" aria-hidden="true">@DayTimeline.Strut(layout.TopOf(Model.Now))<i></i></div>
+        </div>
+    </section>
+</div>

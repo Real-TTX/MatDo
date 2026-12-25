@@ -66,6 +66,19 @@ public static class Dates
     public static string Relative(DateOnly date, TimeOnly? time, DateOnly today)
         => time is null ? Relative(date, today) : $"{Relative(date, today)} {Time(time.Value)}";
 
+    /// <summary>With the length of the task: "Today 09:00–10:30"; without a time or a length as <see cref="Relative(DateOnly, TimeOnly?, DateOnly)"/>.</summary>
+    public static string Relative(DateOnly date, TimeOnly? time, int? minutes, DateOnly today)
+        => time is null ? Relative(date, today) : $"{Relative(date, today)} {Span(time.Value, minutes)}";
+
+    /// <summary>"09:00–10:30", without a length "09:00".</summary>
+    public static string Span(TimeOnly time, int? minutes) => minutes is > 0 and < 1440 ? $"{Time(time)}–{Time(time.AddMinutes(minutes.Value))}" : Time(time);
+
+    /// <summary>"45 min", "2 h", "1 h 30 min" / "45 Min.", "2 Std.", "1 Std. 30 Min."</summary>
+    public static string Duration(int minutes)
+        => minutes < 60 ? Text.T("Common.Duration.Minutes", minutes)
+            : minutes % 60 == 0 ? Text.T("Common.Duration.Hours", minutes / 60)
+            : Text.T("Common.Duration.HoursMinutes", minutes / 60, minutes % 60);
+
     private static string DayMonth(DateOnly date) => De ? $"{date.Day}. {MonthsShort[date.Month - 1]}" : $"{date.Day} {MonthsShort[date.Month - 1]}";
 
     /// <summary>"24 Dec 2026" / "24. Dez. 2026".</summary>

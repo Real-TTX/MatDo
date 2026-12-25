@@ -66,6 +66,8 @@ public sealed class PersonDataService(MatDoDb db)
             t.Priority,
             DueDate = t.DueDate,
             DueTime = t.DueTime,
+            t.DurationMinutes,
+            t.PlannedAt,
             t.Recurrence,
             t.RecurrenceText,
             Deadline = t.DeadlineDate,

@@ -189,6 +189,19 @@ public sealed class TaskItem : SoftEntity
 
     public TimeOnly? DueTime { get; set; }
 
+    /// <summary>How long the task takes, in minutes (1 to 1440); null: not said.</summary>
+    public int? DurationMinutes { get; set; }
+
+    /// <summary>
+    /// A repeating task moved in the timeline of its day: the day and time of this one occurrence (floating, as <see cref="DueDate"/>). It counts while its day is
+    /// the due date (<see cref="MatDo.Domain.Records.TaskRules.TimeOf"/>), so a check-off ends it. Read <see cref="Time"/>.
+    /// </summary>
+    public DateTime? PlannedAt { get; set; }
+
+    /// <summary>The time of the task on its date: its own, or the one this occurrence was moved to.</summary>
+    [System.ComponentModel.DataAnnotations.Schema.NotMapped]
+    public TimeOnly? Time => MatDo.Domain.Records.TaskRules.TimeOf(Recurrence, DueDate, DueTime, PlannedAt);
+
     /// <summary>The rule of a repeating task (<see cref="MatDo.Domain.Parsing.Recurrence"/>), and the words it was given in.</summary>
     public string? Recurrence { get; set; }
 

@@ -77,17 +77,18 @@ public sealed class NotificationService(IServiceScopeFactory scopes, ILogger<Not
         var from = DateOnly.FromDateTime(now).AddDays(-2);
         var to = DateOnly.FromDateTime(now).AddDays(2);
         var tasks = await db.Tasks.Include(t => t.Project)
-            .Where(t => !t.IsCompleted && t.DueDate != null && t.DueTime != null && t.DueDate >= from && t.DueDate <= to && !t.Project!.IsArchived)
+            .Where(t => !t.IsCompleted && t.DueDate != null && (t.DueTime != null || t.PlannedAt != null) && t.DueDate >= from && t.DueDate <= to && !t.Project!.IsArchived)
             .ToListAsync(ct);
 
         foreach (var task in tasks)
         {
-            if (Recipient(task) is not { } userId || !people.TryGetValue(userId, out var user) || user.ReminderMinutes is not { } minutes)
+            // the time of this date: a repeating task moved in the timeline of its day reminds before that time
+            if (task.Time is not { } time || Recipient(task) is not { } userId || !people.TryGetValue(userId, out var user) || user.ReminderMinutes is not { } minutes)
             {
                 continue;
             }
 
-            var due = Moment(task.DueDate!.Value, task.DueTime!.Value, user.TimeZone);
+            var due = Moment(task.DueDate!.Value, time, user.TimeZone);
             var at = due.AddMinutes(-minutes);
             if (at > now || now - at > Late || task.RemindedFor == due)
             {
@@ -98,7 +99,6 @@ public sealed class NotificationService(IServiceScopeFactory scopes, ILogger<Not
             await db.SaveChangesAsync(ct); // first: a failing push service must not get the same reminder every minute
             var badge = await DueCountAsync(db, userId, Dates.Today(user.TimeZone), ct);
             var project = task.Project!.IsInbox ? null : task.Project.Name;
-            var time = task.DueTime.Value;
             await push.SendAsync(userId, () => new PushPayload(
                 task.Content,
                 Body(minutes, time, project),
@@ -124,9 +124,9 @@ public sealed class NotificationService(IServiceScopeFactory scopes, ILogger<Not
 
             user.LastDigestDate = today;
             await db.SaveChangesAsync(ct);
-            var due = await DueQuery(db, user.Id, today)
-                .OrderBy(t => t.DueDate < today).ThenBy(t => t.DueTime == null).ThenBy(t => t.DueTime).ThenBy(t => t.Priority)
-                .Select(t => new { t.Content, Overdue = t.DueDate < today }).ToListAsync(ct);
+            var due = (await DueQuery(db, user.Id, today).AsNoTracking().ToListAsync(ct))
+                .OrderBy(t => t.DueDate < today).ThenBy(t => t.Time is null).ThenBy(t => t.Time).ThenBy(t => t.Priority)
+                .Select(t => new { t.Content, Overdue = t.DueDate < today }).ToList();
             if (due.Count == 0)
             {
                 continue;

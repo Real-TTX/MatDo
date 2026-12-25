@@ -28,6 +28,9 @@ public sealed class QuickAddInput
 
     public TimeOnly? DueTime { get; init; }
 
+    /// <summary>How long it takes, chosen by hand (minutes): wins over the text.</summary>
+    public int? DurationMinutes { get; init; }
+
     /// <summary>A repeat chosen by hand (a rule, see <see cref="MatDo.Domain.Parsing.Recurrence"/>): wins over the one of the text, starts on the date (today without one).</summary>
     public string? Recurrence { get; init; }
 
@@ -167,6 +170,7 @@ public sealed class QuickAddService(MatDoDb db, ProjectService projects, TaskSer
             Priority = input.Priority is >= 1 and <= 4 ? input.Priority.Value : parse.Priority ?? 4,
             Recurrence = parse.Recurrence,
             RecurrenceText = parse.RecurrenceText is null ? null : Trim(parse.RecurrenceText, 120),
+            DurationMinutes = MatDo.Domain.Records.TaskRules.Duration(input.DurationMinutes ?? parse.DurationMinutes),
             DeadlineDate = parse.Deadline,
             Source = input.Source,
             ClientId = input.ClientId,

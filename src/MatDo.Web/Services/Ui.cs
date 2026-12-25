@@ -56,9 +56,9 @@ public static partial class Ui
     public static IReadOnlyList<(int Value, string Label)> Priorities => [(1, PriorityName(1)), (2, PriorityName(2)), (3, PriorityName(3)), (4, PriorityName(4))];
 
     /// <summary>The label of a due date in a row, and whether it is overdue / today / soon (the class of its colour).</summary>
-    public static (string Text, string Class) Due(DateOnly date, TimeOnly? time, DateOnly today)
+    public static (string Text, string Class) Due(DateOnly date, TimeOnly? time, DateOnly today, int? minutes = null)
     {
-        var text = Dates.Relative(date, time, today);
+        var text = Dates.Relative(date, time, minutes, today);
         var cls = date < today ? "md-due--overdue" : date == today ? "md-due--today" : date.DayNumber - today.DayNumber == 1 ? "md-due--tomorrow" : date.DayNumber - today.DayNumber < 7 ? "md-due--week" : "md-due--later";
         return (text, cls);
     }

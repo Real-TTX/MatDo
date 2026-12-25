@@ -78,7 +78,8 @@ public static class WebhookApi
             project = ProjectName(task),
             due = task.DueDate is { } d ? Dates.Iso(d) : null,
             time = task.DueTime is { } t ? Dates.Time(t) : null,
-            dueText = task.DueDate is { } dd ? Dates.Relative(dd, task.DueTime, today) : null,
+            duration = task.DurationMinutes,
+            dueText = task.DueDate is { } dd ? Dates.Relative(dd, task.DueTime, task.DurationMinutes, today) : null,
             recurrence = task.Recurrence is null ? null : Recurrence.Describe(task.Recurrence),
             deadline = task.DeadlineDate is { } dl ? Dates.Iso(dl) : null,
             priority = task.Priority,
@@ -121,7 +122,12 @@ public static class WebhookApi
         var parts = new List<string> { Text.T("Webhook.Quoted", task.Content) };
         if (task.DueDate is { } d)
         {
-            parts.Add(Dates.Relative(d, task.DueTime, today));
+            parts.Add(Dates.Relative(d, task.DueTime, task.DurationMinutes, today));
+        }
+
+        if (task.DurationMinutes is { } minutes && task.DueTime is null)
+        {
+            parts.Add(Dates.Duration(minutes));
         }
 
         parts.Add(ProjectName(task));

@@ -15,5 +15,7 @@
   "Hotkeys.PickUp": { "en": "Pick up the card, put it down", "de": "Karte aufnehmen, ablegen" },
   "Hotkeys.MoveCard": { "en": "Move it (left and right: another column)", "de": "Bewegen (links und rechts: andere Spalte)" },
   "Hotkeys.PutBack": { "en": "Take it back", "de": "Zurücknehmen" },
+  "Hotkeys.OnTimeline": { "en": "In the timeline (on the handles of a task)", "de": "In der Zeitleiste (auf den Griffen einer Aufgabe)" },
+  "Hotkeys.MoveTask": { "en": "15 minutes earlier or later, shorter or longer", "de": "15 Minuten früher oder später, kürzer oder länger" },
   "Hotkeys.Space": { "en": "Space", "de": "Leertaste" }
 }

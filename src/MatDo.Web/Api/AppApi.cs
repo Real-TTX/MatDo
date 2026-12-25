@@ -22,6 +22,12 @@ public static class AppApi
 
     public sealed record DueBody(string? Date);
 
+    /// <summary>A task put into the timeline of a day: the day and the time (null: out of the timeline).</summary>
+    public sealed record PlanBody(string? Date, string? Time);
+
+    /// <summary>How long a task takes, in minutes (null: not said).</summary>
+    public sealed record DurationBody(int? Minutes);
+
     /// <summary>A card moved on the board: its section (null: none) and the order of that column after the drop (ids, top to bottom).</summary>
     public sealed record MoveBody(long? SectionId, long[]? Ids);
 
@@ -43,6 +49,7 @@ public static class AppApi
         string? Off,
         string? DueDate,
         string? DueTime,
+        string? Duration,
         string? Recurrence,
         bool NoDate,
         string? Priority,
@@ -74,8 +81,10 @@ public static class AppApi
                 tokens = p.Tokens.Select(t => new { kind = t.Kind.ToString().ToLowerInvariant(), start = t.Start, length = t.Length }),
                 due = p.DueDate is { } d ? Dates.Iso(d) : null,
                 time = p.DueTime is { } t ? Dates.Time(t) : null,
-                dueText = p.DueDate is { } dd ? Dates.Relative(dd, p.DueTime, today) : p.DueTime is { } tt ? Dates.Time(tt) : null,
+                dueText = p.DueDate is { } dd ? Dates.Relative(dd, p.DueTime, p.DurationMinutes, today) : p.DueTime is { } tt ? Dates.Span(tt, p.DurationMinutes) : null,
                 dueClass = p.DueDate is { } dc ? Ui.Due(dc, p.DueTime, today).Class : null,
+                duration = p.DurationMinutes,
+                durationText = p.DurationMinutes is { } minutes ? Dates.Duration(minutes) : null,
                 recurrence = p.Recurrence is null ? null : Recurrence.Describe(p.Recurrence),
                 project = preview.ProjectName is null ? null : new { id = preview.ProjectId, name = preview.ProjectName, color = preview.ProjectColor, isNew = preview.ProjectIsNew },
                 section = preview.SectionName,
@@ -173,6 +182,7 @@ public static class AppApi
                 ParentId = body.ParentId,
                 DueDate = Dates.ParseIso(body.DueDate),
                 DueTime = Dates.ParseTime(body.DueTime),
+                DurationMinutes = int.TryParse(body.Duration, out var minutes) ? minutes : null,
                 Recurrence = body.Recurrence,
                 NoDate = body.NoDate,
                 Priority = int.TryParse(body.Priority, out var p) ? p : null,
@@ -192,7 +202,7 @@ public static class AppApi
                 id = task.Id,
                 content = task.Content,
                 message = task.DueDate is { } d
-                    ? Localization.Text.T("Tasks.AddedDue", task.Content, where, Dates.Relative(d, task.DueTime, today))
+                    ? Localization.Text.T("Tasks.AddedDue", task.Content, where, Dates.Relative(d, task.DueTime, task.DurationMinutes, today))
                     : Localization.Text.T("Tasks.Added", task.Content, where),
             };
             return Results.Json(answer, statusCode: StatusCodes.Status201Created);
@@ -238,6 +248,32 @@ public static class AppApi
                 ? Results.Json(new { due = due is { } d ? Dates.Iso(d) : null, dueText = due is { } dt ? Dates.Relative(dt, me.Today) : null })
                 : Results.NotFound();
         });
+
+        // the timeline of a day (day.js): a task dragged to a time (a repeating one just this once) or out of it, and its length
+        changes.MapPost("/tasks/{id:long}/plan", async (long id, PlanBody body, CurrentPerson me, TaskService tasks) =>
+        {
+            var time = Dates.ParseTime(body.Time);
+            if (Dates.ParseIso(body.Date) is not { } date || (time is null && !string.IsNullOrEmpty(body.Time)))
+            {
+                return Results.BadRequest();
+            }
+
+            return await tasks.PlanAsync(me.RequiredId, id, date, time) is { } planned
+                ? Results.Json(new
+                {
+                    due = Dates.Iso(planned.Date),
+                    time = planned.Time is { } t ? Dates.Time(t) : null,
+                    dueText = Dates.Relative(planned.Date, planned.Time, planned.Minutes, me.Today),
+                    once = planned.Once,
+                    taken = planned.Taken,
+                })
+                : Results.NotFound();
+        });
+
+        changes.MapPost("/tasks/{id:long}/duration", async (long id, DurationBody body, CurrentPerson me, TaskService tasks)
+            => await tasks.SetDurationAsync(me.RequiredId, id, body.Minutes)
+                ? Results.Json(new { minutes = body.Minutes, text = body.Minutes is { } m ? Dates.Duration(m) : null })
+                : Results.NotFound());
 
         changes.MapPost("/tasks/{id:long}/priority", async (long id, PriorityBody body, CurrentPerson me, TaskService tasks)
             => await tasks.SetPriorityAsync(me.RequiredId, id, body.Priority) ? Results.Json(new { priority = body.Priority }) : Results.NotFound());

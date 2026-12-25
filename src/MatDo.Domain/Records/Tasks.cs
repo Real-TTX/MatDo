@@ -226,6 +226,16 @@ public sealed record TaskItem : ITaskRecord
     [JsonConverter(typeof(ShortTimeConverter))]
     public TimeOnly? DueTime { get; set; }
 
+    /// <summary>How long the task takes, in minutes (1 … <see cref="MaxDurationMinutes"/>); null: not said. It stands without a time too (a task still to be planned).</summary>
+    public int? DurationMinutes { get; set; }
+
+    /// <summary>
+    /// Only for a repeating task: the time of this one occurrence (<c>yyyy-MM-ddTHH:mm</c>), when it was moved in the timeline of the day. It counts while
+    /// its day is the <see cref="DueDate"/> – the check-off moves that on, so the next occurrence is at <see cref="DueTime"/> again. Read <see cref="Time"/>.
+    /// </summary>
+    [JsonConverter(typeof(ShortMomentConverter))]
+    public DateTime? PlannedAt { get; set; }
+
     /// <summary>MatDo's rule (<c>d:1</c>, <c>w:1:1,4</c>, <c>m:1:L;c;u=2027-06-30</c>; <see cref="MatDo.Domain.Parsing.Recurrence"/>).</summary>
     public string? Recurrence { get; set; }
 
@@ -264,6 +274,13 @@ public sealed record TaskItem : ITaskRecord
     public Dictionary<string, JsonElement>? Extra { get; set; }
 
     public const int MaxCompletions = 100;
+
+    /// <summary>The longest duration of a task: a day.</summary>
+    public const int MaxDurationMinutes = 1440;
+
+    /// <summary>The time of the task on its date: its own, or the one this occurrence was moved to (<see cref="PlannedAt"/>).</summary>
+    [JsonIgnore]
+    public TimeOnly? Time => TaskRules.TimeOf(Recurrence, DueDate, DueTime, PlannedAt);
 
     [JsonIgnore]
     public bool IsRepeating => !string.IsNullOrEmpty(Recurrence);
@@ -331,6 +348,30 @@ public static class Palette
     public static bool IsColor(string? hex) => hex is not null && Colors.Any(color => color.Hex.Equals(hex, StringComparison.OrdinalIgnoreCase));
 
     public static string NameOf(string hex) => Colors.FirstOrDefault(color => color.Hex.Equals(hex, StringComparison.OrdinalIgnoreCase)).Name ?? hex;
+}
+
+/// <summary>A day and a time without a zone as <c>yyyy-MM-ddTHH:mm</c> (FORMAT.md); reads seconds too, anything else is null.</summary>
+public sealed class ShortMomentConverter : JsonConverter<DateTime?>
+{
+    public const string Format = "yyyy-MM-ddTHH:mm";
+
+    public static DateTime? Parse(string? text)
+        => DateTime.TryParseExact(text, [Format, "yyyy-MM-ddTHH:mm:ss"], CultureInfo.InvariantCulture, DateTimeStyles.None, out var moment) ? moment : null;
+
+    public override DateTime? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+        => reader.TokenType == JsonTokenType.Null ? null : Parse(reader.GetString());
+
+    public override void Write(Utf8JsonWriter writer, DateTime? value, JsonSerializerOptions options)
+    {
+        if (value is { } moment)
+        {
+            writer.WriteStringValue(moment.ToString(Format, CultureInfo.InvariantCulture));
+        }
+        else
+        {
+            writer.WriteNullValue();
+        }
+    }
 }
 
 /// <summary>A time as <c>HH:mm</c> (FORMAT.md); reads <c>HH:mm:ss</c> too.</summary>

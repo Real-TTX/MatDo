@@ -60,13 +60,17 @@ else
                             }
                             @if (t.DueDate is { } due && (Model.ShowDate || t.DueTime is not null || t.Recurrence is not null))
                             {
-                                var (text, cls) = Ui.Due(due, t.DueTime, Model.Today);
+                                var (text, cls) = Ui.Due(due, t.DueTime, Model.Today, t.Minutes);
                                 if (t.IsCompleted)
                                 {
                                     // done: the day it was for, not how far it is from today
                                     text = Dates.Short(due);
                                 }
-                                <span class="md-due @(t.IsCompleted ? "" : cls)" data-due-text>@Ui.Icon(t.Recurrence is null ? "calendar" : "repeat")@(Model.ShowDate ? text : t.DueTime is { } tm ? Dates.Time(tm) : "")</span>
+                                <span class="md-due @(t.IsCompleted ? "" : cls)" data-due-text>@Ui.Icon(t.Recurrence is null ? "calendar" : "repeat")@(Model.ShowDate ? text : t.DueTime is { } tm ? Dates.Span(tm, t.Minutes) : "")</span>
+                            }
+                            @if (t.Minutes is { } minutes && (t.DueTime is null || t.DueDate is null))
+                            {
+                                <span class="md-meta">@Ui.Icon("clock")@Dates.Duration(minutes)</span>
                             }
                             @if (t.Deadline is { } dl)
                             {

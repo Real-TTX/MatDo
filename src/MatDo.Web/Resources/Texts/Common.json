@@ -31,6 +31,9 @@
   "Common.Role.Admin": { "en": "Administrator", "de": "Administrator" },
   "Common.Role.User": { "en": "User", "de": "Benutzer" },
 
+  "Common.Duration.Minutes": { "en": "{0} min", "de": "{0} Min." },
+  "Common.Duration.Hours": { "en": "{0} h", "de": "{0} Std." },
+  "Common.Duration.HoursMinutes": { "en": "{0} h {1} min", "de": "{0} Std. {1} Min." },
   "Common.Date.Today": { "en": "Today", "de": "Heute" },
   "Common.Date.Tomorrow": { "en": "Tomorrow", "de": "Morgen" },
   "Common.Date.DayAfterTomorrow": { "en": "Day after tomorrow", "de": "Übermorgen" },

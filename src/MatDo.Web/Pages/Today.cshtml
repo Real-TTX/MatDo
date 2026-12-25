@@ -3,45 +3,72 @@
 @{ Layout = "_MatDoLayout"; }
 @{
     ViewData["Title"] = L["Today.Title"].Value;
-    ViewData["PageSub"] = Dates.Long(Model.Today) + " · " + Model.Toolbar.Counted(Model.Toolbar.Matching);
+    ViewData["OwnHead"] = true;
     ViewData["ActiveNav"] = "today";
-    ViewData["Width"] = "narrow";
+    ViewData["Width"] = Model.Timeline is null ? "narrow" : null;
+    var views = new (string Value, string Icon, string Label)[] { (TodayModel.List, "list", L["Today.Views.List"].Value), (TodayModel.Day, "clock", L["Today.Views.Timeline"].Value) };
 }
 
 @section TopActions {
     <partial name="_ToolbarTop" model="Model.Toolbar" />
 }
 
+<div class="mat-page__head">
+    <div class="mat-page__title">
+        <h1>@L["Today.Title"]</h1>
+        <p class="mat-page__sub">@(Dates.Long(Model.Today) + " · " + Model.Toolbar.Counted(Model.Toolbar.Matching))</p>
+    </div>
+    <div class="mat-page__actions">
+        @* the list or the timeline of the day: remembered by this browser *@
+        <form class="md-viewswitch" method="post" asp-page-handler="View">
+            <input type="hidden" name="returnUrl" value="@Model.Here" />
+            <div class="mat-seg" role="group" aria-label="@L["Today.Views"]">
+                @foreach (var v in views)
+                {
+                    <button type="submit" class="mat-seg__btn" name="view" value="@v.Value" aria-pressed="@(Model.View == v.Value ? "true" : "false")" aria-label="@v.Label" data-tip="@v.Label">@Ui.Icon(v.Icon)<span>@v.Label</span></button>
+                }
+            </div>
+        </form>
+    </div>
+</div>
+
 <div class="mat-list md-view">
     <partial name="_DoToolbar" model="Model.Toolbar" />
 
-    @if (Model.Overdue.Rows.Count > 0)
+    @if (Model.Timeline is not null)
     {
-        <section class="md-group" aria-labelledby="h-overdue">
-            <div class="md-group__head">
-                <h2 class="md-group__title md-due--overdue" id="h-overdue">@L["Today.Overdue"] <span class="md-group__count">@Model.Overdue.Rows.Count</span></h2>
-                <form method="post" asp-page-handler="Reschedule">
-                    <button type="submit" class="mat-btn mat-btn--ghost mat-btn--sm">@Ui.Icon("calendar-today")<span>@L["Today.Reschedule"]</span></button>
-                </form>
-            </div>
-            <partial name="_TaskList" model="Model.Overdue" />
-        </section>
+        <partial name="_Timeline" model="Model.Timeline" />
     }
-
-    <section class="md-group" aria-labelledby="h-today" data-drop-group data-group-day="@Dates.Iso(Model.Today)" data-drop-name="@L["Common.Date.Today"]">
-        <div class="md-group__head">
-            <h2 class="md-group__title" id="h-today">@Dates.Short(Model.Today) · @L["Common.Date.Today"] <span class="md-group__count">@Model.Due.Rows.Count</span></h2>
-        </div>
-        <partial name="_TaskList" model="Model.Due" />
-        <partial name="_QuickAdd" model="Model.Editor" />
-    </section>
-
-    @if (Model.Overdue.Rows.Count == 0 && Model.Due.Rows.Count == 0)
+    else
     {
-        <div class="mat-empty">
-            <span class="mat-empty__icon">@Ui.Icon("circle-check")</span>
-            <div class="mat-empty__title">@L["Today.Empty.Title"]</div>
-            <p>@Html.Raw(L["Today.Empty.Text"].Value)</p>
-        </div>
+        @if (Model.Overdue.Rows.Count > 0)
+        {
+            <section class="md-group" aria-labelledby="h-overdue">
+                <div class="md-group__head">
+                    <h2 class="md-group__title md-due--overdue" id="h-overdue">@L["Today.Overdue"] <span class="md-group__count">@Model.Overdue.Rows.Count</span></h2>
+                    <form method="post" asp-page-handler="Reschedule">
+                        <button type="submit" class="mat-btn mat-btn--ghost mat-btn--sm">@Ui.Icon("calendar-today")<span>@L["Today.Reschedule"]</span></button>
+                    </form>
+                </div>
+                <partial name="_TaskList" model="Model.Overdue" />
+            </section>
+        }
+
+        <section class="md-group" aria-labelledby="h-today" data-drop-group data-group-day="@Dates.Iso(Model.Today)" data-drop-name="@L["Common.Date.Today"]">
+            <div class="md-group__head">
+                <h2 class="md-group__title" id="h-today">@Dates.Short(Model.Today) · @L["Common.Date.Today"] <span class="md-group__count">@Model.Due.Rows.Count</span></h2>
+            </div>
+            <partial name="_TaskList" model="Model.Due" />
+            <partial name="_QuickAdd" model="Model.Editor" />
+        </section>
+
+        @if (Model.Overdue.Rows.Count == 0 && Model.Due.Rows.Count == 0)
+        {
+            <div class="mat-empty">
+                <span class="mat-empty__icon">@Ui.Icon("circle-check")</span>
+                <div class="mat-empty__title">@L["Today.Empty.Title"]</div>
+                <p>@Html.Raw(L["Today.Empty.Text"].Value)</p>
+            </div>
+        }
     }
 </div>

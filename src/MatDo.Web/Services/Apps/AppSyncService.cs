@@ -25,7 +25,7 @@ public sealed class AppSyncService(MatDoDb db, ProjectService projects, TaskServ
 
     public const int MaxCompletions = 100;
 
-    public static readonly IReadOnlyList<string> Features = ["quick", "parse", "teams", "comments", "events", "teamAdmin", "rotation", "reorder", "attachments"];
+    public static readonly IReadOnlyList<string> Features = ["quick", "parse", "teams", "comments", "events", "teamAdmin", "rotation", "reorder", "attachments", "duration"];
 
     public async Task<ApiMe> MeAsync(long userId, CancellationToken ct = default)
     {
@@ -208,6 +208,7 @@ public sealed class AppSyncService(MatDoDb db, ProjectService projects, TaskServ
                 ApiId.Of(t.ProjectId), ApiId.Of(t.SectionId), ApiId.Of(t.ParentId),
                 t.Content, t.Description, t.Priority,
                 Iso(t.DueDate), t.DueTime is { } time ? Dates.Time(time) : null,
+                t.DurationMinutes, t.PlannedAt?.ToString(MatDo.Domain.Records.ShortMomentConverter.Format, CultureInfo.InvariantCulture),
                 t.Recurrence, t.Recurrence is null ? null : t.RecurrenceText ?? Recurrence.Describe(t.Recurrence),
                 Iso(t.DeadlineDate),
                 labels.GetValueOrDefault(t.Id) ?? [],

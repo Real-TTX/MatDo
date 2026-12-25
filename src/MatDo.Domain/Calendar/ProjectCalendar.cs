@@ -16,7 +16,7 @@ public sealed record CalendarDay<T>(DateOnly Date, bool InPeriod, bool IsToday, 
 public readonly record struct CalendarTask(DateOnly? DueDate, TimeOnly? DueTime, string? Recurrence, int Priority, int SortOrder, string Tie)
 {
     /// <summary>The fields of a record of the format (a folder list, MatCloud's general sync).</summary>
-    public static CalendarTask Of(TaskItem task) => new(task.DueDate, task.DueTime, task.Recurrence, task.Priority, task.SortOrder, task.Id);
+    public static CalendarTask Of(TaskItem task) => new(task.DueDate, task.Time, task.Recurrence, task.Priority, task.SortOrder, task.Id);
 }
 
 /// <summary>

@@ -17,7 +17,7 @@
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function icon(name) { return '<svg class="mat-icon" aria-hidden="true" focusable="false"><use href="#mat-i-' + name + '"></use></svg>'; }
   // a date picked by hand, as the server writes it (the shared label of pick.js)
-  function label(isoDate, time) { return MatDoPick.label(isoDate, time); }
+  function label(isoDate, time, minutes) { return MatDoPick.label(isoDate, time, minutes); }
 
   function init(root) {
     if (root.__qa) { return; }
@@ -30,6 +30,7 @@
     var off = $('[data-qa-off]', root);
     var due = $('[data-qa-due]', root);
     var time = $('[data-qa-time]', root);
+    var duration = $('[data-qa-duration]', root);
     var noDate = $('[data-qa-nodate]', root);
     var repeat = $('[data-qa-repeat]', root);
     var repeatName = '';
@@ -72,6 +73,8 @@
         var textRepeat = p.recurrence && !repeat.value;
         html += chip('date', textRepeat ? 'repeat' : 'calendar', p.dueText + (textRepeat ? ' · ' + p.recurrence : ''));
       }
+      // the length stands in the date when there is a time (09:00–10:30), else on its own
+      if (!duration.value && p.duration && (!p.time || noDate.value === 'true' || due.value)) { html += chip('duration', 'clock', p.durationText); }
       if (p.project && touched.value !== 'true') { html += chip('project', 'hash', p.project.name, p.project.isNew ? '<span class="md-chip__new">' + esc(t('Js.New')) + '</span>' : ''); }
       if (p.section) { html += chip('section', 'list', p.section); }
       if (!prio.value && p.priority) { html += chip('priority', 'flag', 'P' + p.priority); }
@@ -82,11 +85,12 @@
       chips.innerHTML = html;
       var dateLabel = $('[data-qa-date-label]', root), prioLabel = $('[data-qa-priority-label]', root);
       var fallback = defaultDue && defaultDue.value && !p.dueText ? label(defaultDue.value) : '';
-      dateLabel.textContent = noDate.value === 'true' ? t('Js.NoDate') : due.value ? label(due.value, time.value) : fallback || t('Js.Kind.date');
-      if (repeat.value && noDate.value !== 'true') { dateLabel.textContent = (due.value || fallback ? dateLabel.textContent + ' · ' : '') + repeatName; }
+      dateLabel.textContent = noDate.value === 'true' ? t('Js.NoDate') : due.value ? label(due.value, time.value, duration.value) : fallback || t('Js.Kind.date');
+      if (duration.value && !(due.value && time.value && noDate.value !== 'true')) { dateLabel.textContent = (noDate.value === 'true' || due.value || fallback ? dateLabel.textContent + ' · ' : '') + MatDoPick.length(duration.value); }
+      if (repeat.value && noDate.value !== 'true') { dateLabel.textContent = (due.value || fallback || duration.value ? dateLabel.textContent + ' · ' : '') + repeatName; }
       prioLabel.textContent = prio.value ? 'P' + prio.value : t('Js.Kind.priority');
       // a button with a value picked by hand shows it, also on a phone (where the others show their icon only)
-      dateLabel.parentNode.classList.toggle('is-set', noDate.value === 'true' || !!due.value || !!fallback || !!repeat.value);
+      dateLabel.parentNode.classList.toggle('is-set', noDate.value === 'true' || !!due.value || !!fallback || !!repeat.value || !!duration.value);
       var dateIcon = dateLabel.parentNode.querySelector('.mat-icon use');
       if (dateIcon) { dateIcon.setAttribute('href', '#mat-i-' + (repeat.value && noDate.value !== 'true' ? 'repeat' : 'calendar')); }
       prioLabel.parentNode.classList.toggle('is-set', !!prio.value);
@@ -121,7 +125,7 @@
 
     function reset() {
       form.reset();
-      due.value = time.value = prio.value = off.value = repeat.value = repeatName = '';
+      due.value = time.value = duration.value = prio.value = off.value = repeat.value = repeatName = '';
       labels.value = labels.defaultValue;
       noDate.value = 'false';
       touched.value = 'false';
@@ -189,9 +193,10 @@
     var datePop = $('[data-pick-pop="date"]', root);
     MatDoPick.due(datePop, {
       get: function () {
-        return { date: due.value, time: time.value, repeat: repeat.value, repeatName: repeatName, base: (parsed && parsed.due) || (defaultDue && defaultDue.value) || '' };
+        return { date: due.value, time: time.value, duration: duration.value || (parsed && parsed.duration) || '', repeat: repeat.value, repeatName: repeatName, base: (parsed && parsed.due) || (defaultDue && defaultDue.value) || '' };
       },
       pick: function (s) { pickDate(s.date, s.time); },
+      duration: function (value) { duration.value = value; setOff('duration', true); parse(); },
       // a repeat picked by hand wins over the one of the text; it starts on the date of the editor (the server moves it to the first fitting day)
       repeat: function (value, name) { repeat.value = value; repeatName = value ? name : ''; if (value) { noDate.value = 'false'; } renderChips(); input.focus(); },
       // a time without a day: today (like the text "at 3pm"); with a day: that day at this time
@@ -232,7 +237,7 @@
       e.preventDefault();
       var fields = new FormData(form);
       var body = {};
-      ['Text', 'Description', 'DefaultProjectId', 'DefaultSectionId', 'DefaultDueDate', 'ParentId', 'Off', 'DueDate', 'DueTime', 'Recurrence', 'Priority', 'Labels'].forEach(function (k) {
+      ['Text', 'Description', 'DefaultProjectId', 'DefaultSectionId', 'DefaultDueDate', 'ParentId', 'Off', 'DueDate', 'DueTime', 'Duration', 'Recurrence', 'Priority', 'Labels'].forEach(function (k) {
         var v = fields.get(k);
         body[k.charAt(0).toLowerCase() + k.slice(1)] = v === null || v === '' ? null : String(v);
       });
@@ -274,6 +279,9 @@
     });
 
     root.__qaRender = renderChips;
+    root.__qaReset = reset;
+    // a free time of the timeline: the task starts then
+    root.__qaPick = function (date, at) { due.value = date; time.value = at; noDate.value = 'false'; setOff('date', true); renderChips(); };
     paint();
     renderChips(); // the buttons show what the editor starts with (the day of the page, its labels)
     if (root.open) { autosize(input); }
@@ -307,11 +315,12 @@
       openQuick();
     }
   });
-  // MatDoQuick.open({ due: '2026-12-14' }): the dialog with another day than the page's (a day of the calendar; '' = no date); it has the page's again when it closes
+  // MatDoQuick.open({ due: '2026-12-14', time: '09:00' }): the dialog with that moment (a free time of the timeline). MatDoQuick.open({ due: '2026-12-14' }): the dialog with another day than the page's (a day of the calendar; '' = no date); it has the page's again when it closes
   window.MatDoQuick = {
     open: function (o) {
       if (!dialog) { return; }
       var root = $('[data-quickadd]', dialog), dd = $('[data-qa-default-due]', dialog);
+      if (o && o.time && root && root.__qaPick) { root.__qaPick(o.due, o.time); openQuick(); return; }
       if (o && 'due' in o && dd) {
         if (!dd.hasAttribute('data-page-due')) { dd.setAttribute('data-page-due', dd.value); }
         dd.value = o.due || '';
@@ -322,8 +331,8 @@
   };
   if (dialog) {
     dialog.addEventListener('close', function () {
-      var f = $('[data-qa-form]', dialog); if (f) { f.reset(); }
       var dd = $('[data-qa-default-due]', dialog), root = $('[data-quickadd]', dialog);
+      if (root && root.__qaReset) { root.__qaReset(); }
       if (dd && dd.hasAttribute('data-page-due')) { dd.value = dd.getAttribute('data-page-due'); dd.removeAttribute('data-page-due'); if (root && root.__qaRender) { root.__qaRender(); } }
       // tasks were added while it was open: the page shows them now
       if (dialog.__added) { dialog.__added = false; location.reload(); }

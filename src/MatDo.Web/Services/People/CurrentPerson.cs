@@ -53,4 +53,7 @@ public sealed class CurrentPerson(IDoHost host)
     public string TimeZone => Actor?.TimeZone ?? "Europe/Berlin";
 
     public DateOnly Today => Dates.Today(TimeZone);
+
+    /// <summary>The time it is in the zone of the person.</summary>
+    public TimeOnly Now => Dates.Now(TimeZone);
 }

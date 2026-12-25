@@ -643,6 +643,7 @@ public sealed partial class AppEditService(MatDoDb db, ProjectService projects, 
         return new ApiParse(p.Title,
             p.DueDate is { } d ? Dates.Iso(d) : null,
             p.DueTime is { } t ? Dates.Time(t) : null,
+            p.DurationMinutes,
             p.Recurrence,
             p.Recurrence is null ? null : p.RecurrenceText ?? Recurrence.Describe(p.Recurrence),
             p.Priority,
@@ -826,10 +827,24 @@ public sealed partial class AppEditService(MatDoDb db, ProjectService projects, 
             }
         }
 
+        // the time of just this occurrence (a repeating task moved in the timeline) ends with another date, time or repetition
+        var moved = (due, time, rule) != (task.DueDate, task.DueTime, task.Recurrence);
         task.DueDate = due;
         task.DueTime = due is null ? null : time;
         task.Recurrence = due is null ? null : rule;
         task.RecurrenceText = task.Recurrence is null ? null : ruleText;
+        task.PlannedAt = task.Recurrence is null ? null : body.Has("plannedAt") ? body.Moment("plannedAt") : moved ? null : task.PlannedAt;
+
+        if (body.Has("durationMinutes"))
+        {
+            var minutes = body.Int("durationMinutes");
+            if (MatDo.Domain.Records.TaskRules.Duration(minutes) != minutes)
+            {
+                throw new ApiBodyException("durationMinutes");
+            }
+
+            task.DurationMinutes = minutes;
+        }
 
         if (body.Has("deadlineDate"))
         {

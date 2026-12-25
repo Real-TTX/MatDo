@@ -166,6 +166,7 @@ public sealed class MatDoDb(DbContextOptions<MatDoDb> options, CurrentPerson? cu
             e.Property(x => x.Description).HasMaxLength(10000);
             e.Property(x => x.Recurrence).HasMaxLength(60);
             e.Property(x => x.RecurrenceText).HasMaxLength(120);
+            e.Property(x => x.PlannedAt).HasColumnType("timestamp without time zone");
             e.HasIndex(x => new { x.CreateUserId, x.ClientId }).IsUnique().HasFilter("\"ClientId\" IS NOT NULL");
             e.HasIndex(x => x.UpdateDate);
             e.HasQueryFilter(x => x.UpdateState != SoftEntity.Deleted);
