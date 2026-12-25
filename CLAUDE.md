@@ -50,7 +50,7 @@ administration, MatPlatform, the layout with MatDo's brand, the PWA at `/`). Mat
   Windows (each start costs a failed Windows sign-in). Screenshots in `docs/images/`. Check 390 px and dark mode for every new page.
 - Migrations: MatDo's data `dotnet ef migrations add <Name> -p src/MatDo.Web -s src/MatDo.Web -o Data/Migrations --context MatDoDb` (schema `matdo`, history
   `matdo.__EFMigrationsHistory`, run by both hosts); the shell's accounts `dotnet ef migrations add <Name> -p src/MatDo -s src/MatDo -o Data/Migrations --context AppDbContext`
-  (schema public). At start-up the shell's run first (its `MoveToMatdo` moved the old tables into `matdo` once and marked MatDo.Web's `Initial` as done), then
+  (schema public, always through `ShellDatabase.UseAccounts`: the compose user is named `matdo` like the schema, so without its search path PostgreSQL would look there first). At start-up the shell's run first (its `MoveToMatdo` moved the old tables into `matdo` once and marked MatDo.Web's `Initial` as done), then
   MatDo.Web's (`MigrateMatDoAsync`). `Product/MigrationTests` compares the moved schema with MatDo.Web's own and moves a database of real shape there and back.
 - Git Bash `curl -d` with umlauts sends Latin-1: test the webhook with `--data-binary @file` (UTF-8).
 
