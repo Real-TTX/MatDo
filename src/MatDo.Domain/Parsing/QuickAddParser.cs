@@ -84,7 +84,7 @@ public sealed class ParseResult
 /// The quick add: reads a task from one line of text, like Todoist does, in German and English.
 /// <code>Milch kaufen morgen um 17 Uhr #Einkauf @laden p2</code>
 /// <code>Projekt EIMER Angebot schreiben übermorgen 9:30 Priorität 1</code> (the keywords come from the settings of the person)
-/// <code>Bericht morgen 9–10:30</code> <code>Wohnung putzen 45 Min.</code>
+/// <code>Bericht morgen 9–10:30</code> <code>Wohnung putzen 45 Min.</code> <code>Zahnarzt mo 9 Uhr</code> <code>Müll mor</code> (days in short, as in Todoist)
 /// Every finding claims a part of the text; the parts are found from left to right, a longer one wins at the same place, and of each kind only the first counts
 /// (labels: all). What is not claimed is the title. The parser is pure: everything it needs is in the <see cref="ParseContext"/>.
 /// </summary>
@@ -143,6 +143,9 @@ public static partial class QuickAddParser
 
         public int? Minutes { get; init; }
 
+        /// <summary>A day in two or three letters ("mo", "fri"): it counts only when the text names no other day ("Mo anrufen 24.12.").</summary>
+        public bool IsShortDay { get; init; }
+
         public int End => Start + Length;
     }
 
@@ -168,10 +171,10 @@ public static partial class QuickAddParser
         Deadlines(text, ctx, candidates);
 
         // the end date and "after completion" belong to a repeat: without one they are not taken (the date is then the due date)
-        var accepted = Accept(candidates, ctx, _ => true);
+        var accepted = AcceptDays(candidates, ctx, _ => true);
         if (!accepted.Any(a => a.Slots.Contains(Slot.Recurrence)) && accepted.Any(a => a.Slots.Contains(Slot.Until) || a.Slots.Contains(Slot.FromDone)))
         {
-            accepted = Accept(candidates, ctx, c => !c.Slots.Contains(Slot.Until) && !c.Slots.Contains(Slot.FromDone));
+            accepted = AcceptDays(candidates, ctx, c => !c.Slots.Contains(Slot.Until) && !c.Slots.Contains(Slot.FromDone));
         }
 
         // the section is looked for in the project that was found (or the inbox)
@@ -226,6 +229,13 @@ public static partial class QuickAddParser
 
         result.Title = Title(text, accepted);
         return result;
+    }
+
+    /// <summary>A day in two or three letters is only looked at when nothing else in the text says the day.</summary>
+    private static List<Candidate> AcceptDays(List<Candidate> candidates, ParseContext ctx, Func<Candidate, bool> filter)
+    {
+        var clear = Accept(candidates, ctx, c => !c.IsShortDay && filter(c));
+        return clear.Any(a => a.Slots.Contains(Slot.Date)) || !candidates.Any(c => c.IsShortDay) ? clear : Accept(candidates, ctx, filter);
     }
 
     /// <summary>Left to right, the longer one first at the same place (the end date of a repeat before a plain date); a kind that is taken does not take a second one.</summary>
@@ -584,9 +594,11 @@ public static partial class QuickAddParser
             Dates(inner, ctx, found);
             var date = found.FirstOrDefault(c => c.Start == 0 && c.Length == inner.Trim().Length && c.Date is not null)
                        ?? found.FirstOrDefault(c => c.Date is not null && inner.Trim().Length == c.Length);
-            if (date is not null)
+            // "{do}": nothing else can be meant there
+            var day = date?.Date ?? (OnlyDay.Match(inner) is { Success: true } only ? NextWeekday(ctx.Today, Weekday(only.Groups["dow"].Value), strictlyAfter: false) : null);
+            if (day is not null)
             {
-                Add(list, TokenKind.Deadline, i, close - i + 1, Slot.Deadline, date: date.Date);
+                Add(list, TokenKind.Deadline, i, close - i + 1, Slot.Deadline, date: day);
             }
         }
     }
@@ -782,6 +794,7 @@ public static partial class QuickAddParser
             return;
         }
 
+        var shortDays = ShortDays(text, ctx.Today);
         foreach (Match m in UntilLead.Matches(text))
         {
             var at = m.Index + m.Length;
@@ -791,6 +804,11 @@ public static partial class QuickAddParser
             if (date is not null)
             {
                 Add(list, TokenKind.Recurrence, m.Index, m.Length + date.Length, Slot.Until, date: date.Date);
+            }
+            else if (shortDays.FirstOrDefault(d => d.Day == at) is { End: > 0 } day)
+            {
+                // "bis so" at the end: only the whole text says that it is one
+                Add(list, TokenKind.Recurrence, m.Index, day.End - m.Index, Slot.Until, date: day.Date);
             }
         }
 
@@ -822,7 +840,7 @@ public static partial class QuickAddParser
     private static readonly Regex DayOnly = new($"{B}(?:am|on\\s+the)\\s+(?<d>\\d{{1,2}})(?:\\.|st|nd|rd|th){E}?", Opt);
 
     private static readonly Regex Relative = new(
-        $"{B}{Lead}(?:(?<w>übermorgen|uebermorgen|day\\s+after\\s+tomorrow|heute|today|tonight|morgen|tomorrow|tmr)(?:\\s+(?<part>{DayParts}))?){E}",
+        $"{B}{Lead}(?:(?<w>übermorgen|uebermorgen|day\\s+after\\s+tomorrow|heute?|today|tonight|morgen|mor|tomorrow|tmrw?)(?:\\s+(?<part>{DayParts}))?){E}",
         Opt);
 
     private static readonly Regex InSpan = new($"{B}(?:in|innerhalb\\s+von)\\s+{Number}\\s+(?<unit>tage?n?|wochen?|monate?n?|jahre?n?|days?|weeks?|months?|years?){E}", Opt);
@@ -833,9 +851,79 @@ public static partial class QuickAddParser
     private const string WeekWords = "(?<after>übernächste[nrs]?|uebernaechste[nrs]?)\\s+woche|(?:nächste[nrs]?|naechste[nrs]?|kommende[nrs]?)\\s+woche|next\\s+week|(?<after2>week\\s+after\\s+next)";
 
     // a weekday in that week, in either order: "nächste Woche Mittwoch", "Mittwoch nächste Woche", "am Mittwoch der nächsten Woche", "next week friday", "friday next week"
-    private static readonly Regex WeekThenDay = new($"{B}{Lead}(?:{WeekWords})\\s+(?:am\\s+|on\\s+)?(?<dow>{Weekdays}){E}", Opt);
+    private static readonly Regex WeekThenDay = new($"{B}{Lead}(?:{WeekWords})\\s+(?:am\\s+|on\\s+)?(?<dow>{Weekdays}|{SureDay}){E}", Opt);
 
-    private static readonly Regex DayThenWeek = new($"{B}{Lead}(?<dow>{Weekdays})\\s+(?:in\\s+der\\s+|der\\s+|in\\s+)?(?:{WeekWords}){E}", Opt);
+    private static readonly Regex DayThenWeek = new($"{B}{Lead}(?<dow>{Weekdays}|{SureDay})\\s+(?:in\\s+der\\s+|der\\s+|in\\s+)?(?:{WeekWords}){E}", Opt);
+
+    // ---- days in short: "mo", "Di.", "am do", "fri" ---------------------------------------------------------------------
+
+    // A word of its own: no part of "Mo-Fr", "#mo" or "di@example.com".
+    private const string W = @"(?<![^\s(])";
+    private const string WEnd = @"\.?(?=$|[\s,;:!?)])";
+
+    // These are days wherever they stand – but "5 mo" and "5 mi" are months and miles, and "Fr. Müller" is a person.
+    private const string SureDay = "(?:(?<!(?:^|\\s)\\d{1,3}\\s)(?:mon?|mi)|di|fri|fr(?!\\.\\s+(?-i:\\p{Lu}))|sa|tues|wed|thurs|thur|thu)" + WEnd;
+
+    // These are other words, too ("so schnell wie möglich", "do the dishes", "the sun", "ich tue"): the text around them has to say that a day is meant.
+    private const string NoDayAfter = "(?<!(?:^|\\s)(?:to|the|i|we|you|they|ich|wir)\\s)";
+    private const string ClockAfter = "(?:\\d{1,2}(?:[:.]\\d{2})?(?:\\s*[-–]\\s*\\d{1,2}(?:[:.]\\d{2})?)?\\s*(?:uhr|am|pm|o'clock)(?![\\p{L}\\p{N}_])|\\d{1,2}:\\d{2})";
+    private const string NextWords = "übernächste[nrs]?|uebernaechste[nrs]?|nächste[nrs]?|naechste[nrs]?|kommende[nrs]?|diese[nrs]?|next|this|coming";
+
+    private static readonly Regex ShortDay = new(
+        $"{W}(?:"
+        // "mo", "am Di.", "nächsten fr", "by fri"
+        + $"{Lead}(?:(?<next>{NextWords})\\s+)?(?<dow>{SureDay})"
+        // "am so", "am nächsten do", "kommenden so" – not "I am so happy"
+        + $"|(?:(?<!(?:^|\\s)i\\s)am\\s+(?:(?<next>übernächsten|uebernaechsten|nächsten|naechsten|kommenden)\\s+)?|(?<next>übernächsten|uebernaechsten|nächsten|naechsten|kommenden|diesen)\\s+)(?<dow>so|do){WEnd}"
+        // "on sat", "next sun"
+        + $"|(?:on\\s+(?:(?<next>next|this|coming)\\s+)?|(?<next>next|this|coming)\\s+)(?<dow>sat|sun|tue){WEnd}"
+        // with a time behind it: "do 9:30", "so 15 Uhr" ("so um 15 Uhr" is about three)
+        + $"|{Lead}{NoDayAfter}(?:(?<dow>so)(?=\\.?\\s+{ClockAfter})|(?<dow>do|sat|sun|tue)(?=\\.?\\s+(?:{ClockAfter}|(?:um|at)\\s+\\d))|(?<today>(?-i:heu))(?=\\s+(?:{ClockAfter}|um\\s+\\d))){WEnd}"
+        // the last word, or before the marks behind it: "Oma anrufen so #Familie p2"
+        + $"|(?!^){Lead}{NoDayAfter}(?:(?<dow>so|do|sat|sun|tue)|(?<today>(?-i:heu)))(?=\\.?(?:\\s*$|\\s+(?:[#@/{{]|(?:p|!!)[1-4](?![\\p{{L}}\\p{{N}}_])))){WEnd}"
+        // with a capital in the middle of a sentence: "Zahnarzt Do mit Anna"
+        + $"|(?:(?<=[^\\s.!?:;(]\\s){Lead}|(?:bis(?:\\s+zum)?|by|für|fuer|for|ab|due)\\s+){NoDayAfter}(?<dow>(?-i:So|Do|Sat|Sun|Tue)){WEnd}"
+        + ")",
+        Opt);
+
+    // "Mo-Fr", "Mo, Mi und Fr", "Sa & So": several days are no date
+    private static readonly Regex DayRun = new($"{B}{Day}(?:\\s*(?:[-–—/&+,]|(?<![\\p{{L}}])(?:bis|und|oder|and|or|to|till|until)(?![\\p{{L}}]))\\s*{Day})+", Opt);
+
+    // "Do, 24.12.", "Freitag den 24. Dezember": the day of the week that stands before a date belongs to it
+    private static readonly Regex DayBeforeDate = new($"{W}{Lead}(?:{Weekdays}|(?:{DayShort})\\.?)(?:\\s*,)?\\s+(?:(?:den|the)\\s+)?$", Opt);
+
+    private static readonly Regex OnlyDay = new($"^\\s*(?<dow>{DayShort})\\.?\\s*$", Opt);
+
+    /// <summary>The days in two or three letters: where the words begin (with "am", "bis"), where the day itself does, and its date.</summary>
+    private static List<(int Start, int Day, int End, DateOnly Date)> ShortDays(string text, DateOnly today)
+    {
+        var found = new List<(int, int, int, DateOnly)>();
+        foreach (Match m in ShortDay.Matches(text))
+        {
+            if (m.Groups["today"].Success)
+            {
+                found.Add((m.Index, m.Groups["today"].Index, m.Index + m.Length, today));
+            }
+            else if (!IsInRun(text, m.Groups["dow"]))
+            {
+                found.Add((m.Index, m.Groups["dow"].Index, m.Index + m.Length, NamedDay(today, m)));
+            }
+        }
+
+        return found;
+    }
+
+    private static bool IsInRun(string text, Group day) => DayRun.Matches(text).Any(run => day.Index < run.Index + run.Length && run.Index < day.Index + day.Length);
+
+    /// <summary>The day of the week of a match, with "next" and "the one after" before it.</summary>
+    private static DateOnly NamedDay(DateOnly today, Match m)
+    {
+        var word = m.Groups["next"].Value.ToLowerInvariant();
+        var strictly = word.Length > 0 && !word.StartsWith("dies", StringComparison.Ordinal) && word != "this";
+        var date = NextWeekday(today, Weekday(m.Groups["dow"].Value), strictly);
+        // "übernächsten Freitag": the one after the next one
+        return word.StartsWith("über", StringComparison.Ordinal) || word.StartsWith("ueber", StringComparison.Ordinal) ? date.AddDays(7) : date;
+    }
 
     // a moment from now: "in 10 min", "in 10min", "in 2 Stunden", "in einer halben Stunde", "in 15 minutes", "in an hour"
     private static readonly Regex InTime = new(
@@ -855,6 +943,7 @@ public static partial class QuickAddParser
     private static void Dates(string text, ParseContext ctx, List<Candidate> list)
     {
         var today = ctx.Today;
+        var before = list.Count;
 
         foreach (Match m in IsoDate.Matches(text))
         {
@@ -881,6 +970,15 @@ public static partial class QuickAddParser
             AddDate(list, m, Resolve(today, m.Groups["y"].Success ? Int(m, "y") : null, Month(m.Groups["mon"].Value), Int(m, "d")));
         }
 
+        // "Do, 24.12.": the day of the week goes along
+        foreach (var c in list.Skip(before).ToList())
+        {
+            if (DayBeforeDate.Match(text[..c.Start]) is { Success: true } m)
+            {
+                Add(list, TokenKind.Date, m.Index, c.End - m.Index, Slot.Date, date: c.Date);
+            }
+        }
+
         foreach (Match m in DayOnly.Matches(text))
         {
             var d = Int(m, "d");
@@ -899,8 +997,8 @@ public static partial class QuickAddParser
             var w = m.Groups["w"].Value.ToLowerInvariant();
             var date = w switch
             {
-                "heute" or "today" or "tonight" => today,
-                "morgen" or "tomorrow" or "tmr" => today.AddDays(1),
+                "heute" or "heut" or "today" or "tonight" => today,
+                "morgen" or "mor" or "tomorrow" or "tmr" or "tmrw" => today.AddDays(1),
                 _ => today.AddDays(2),
             };
             TimeOnly? time = w == "tonight" ? new TimeOnly(19, 0) : null;
@@ -940,12 +1038,14 @@ public static partial class QuickAddParser
 
         foreach (Match m in WeekdayRegex.Matches(text))
         {
-            var dow = Weekday(m.Groups["dow"].Value);
-            var word = m.Groups["next"].Value.ToLowerInvariant();
-            var strictly = word.Length > 0 && !word.StartsWith("dies", StringComparison.Ordinal) && word != "this";
-            var date = NextWeekday(today, dow, strictly);
-            // "übernächsten Freitag": the one after the next one
-            AddDate(list, m, word.StartsWith("über", StringComparison.Ordinal) || word.StartsWith("ueber", StringComparison.Ordinal) ? date.AddDays(7) : date);
+            AddDate(list, m, NamedDay(today, m));
+        }
+
+        foreach (var (start, _, end, date) in ShortDays(text, today))
+        {
+            var c = new Candidate { Kind = TokenKind.Date, Start = start, Length = end - start, Date = date, IsShortDay = true };
+            c.Slots.Add(Slot.Date);
+            list.Add(c);
         }
 
         // a weekday of a named week (the weeks start on Monday): longer than the week or the weekday alone, so it wins over both
@@ -953,6 +1053,12 @@ public static partial class QuickAddParser
         {
             foreach (Match m in regex.Matches(text))
             {
+                // "nächste Woche Mo-Fr" is no Monday
+                if (m.Groups["dow"].Length < 6 && IsInRun(text, m.Groups["dow"]))
+                {
+                    continue;
+                }
+
                 var weeks = m.Groups["after"].Success || m.Groups["after2"].Success ? 2 : 1;
                 var dow = Weekday(m.Groups["dow"].Value);
                 AddDate(list, m, MondayOf(today).AddDays(7 * weeks + ((int)dow + 6) % 7));

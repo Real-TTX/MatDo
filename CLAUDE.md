@@ -61,6 +61,8 @@ src/MatDo.Domain                THE domain, a package for the whole family (MatD
                                 MatCloud's module "do" as the NuGet package MatDo.Domain (GitHub Packages, workflow domain.yml: a new <Version> in the csproj is
                                 published and tagged MatDo.Domain/v<version>; a change without one fails). Pure, trimmable (IsAotCompatible), no reflection.
   Parsing/QuickAddParser.cs     THE parser (pure): candidates per kind, accepted left to right (longer first, one per kind, labels many); the rest is the title
+                                Days in short (`ShortDays`: "mo", "Di.", "mor"; 1.5) are looked at only when no other day is in the text (`IsShortDay`); "so", "do", "sat", "sun", "tue" only where
+                                the text around them says a day; "Mo-Fr" and "Fr. Müller" are none. A weekday right before a date belongs to it ("Do, 24.12.")
   Parsing/Recurrence.cs         rules d:n, wd, w:n[:dows 1,4], m:n[:day|L|1x1|Lx5], y:n, options ;c (from the check-off) ;u=date (end); NextDue() for checking off
                                 (null after the end: completed), FirstOnOrAfter() for a start date; the parser also reads "bis 31.12.", "ab Erledigung", "every!"
   Parsing/KeywordKind.cs        the kinds of keywords (stored numbers)
