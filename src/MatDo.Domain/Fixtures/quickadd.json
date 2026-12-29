@@ -4327,6 +4327,2310 @@
       }
     },
     {
+      "text": "Müll rausbringen mor",
+      "expect": {
+        "title": "Müll rausbringen",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": "2026-10-20",
+        "dueTime": null,
+        "durationMinutes": null,
+        "recurrence": null,
+        "recurrenceText": null,
+        "deadline": null,
+        "description": null,
+        "tokens": [
+          {
+            "kind": "date",
+            "start": 17,
+            "length": 3,
+            "text": "mor"
+          }
+        ]
+      }
+    },
+    {
+      "text": "Müll mor 18 Uhr",
+      "expect": {
+        "title": "Müll",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": "2026-10-20",
+        "dueTime": "18:00",
+        "durationMinutes": null,
+        "recurrence": null,
+        "recurrenceText": null,
+        "deadline": null,
+        "description": null,
+        "tokens": [
+          {
+            "kind": "date",
+            "start": 5,
+            "length": 3,
+            "text": "mor"
+          },
+          {
+            "kind": "time",
+            "start": 9,
+            "length": 6,
+            "text": "18 Uhr"
+          }
+        ]
+      }
+    },
+    {
+      "text": "mor Zahnarzt",
+      "expect": {
+        "title": "Zahnarzt",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": "2026-10-20",
+        "dueTime": null,
+        "durationMinutes": null,
+        "recurrence": null,
+        "recurrenceText": null,
+        "deadline": null,
+        "description": null,
+        "tokens": [
+          {
+            "kind": "date",
+            "start": 0,
+            "length": 3,
+            "text": "mor"
+          }
+        ]
+      }
+    },
+    {
+      "text": "Müll heut",
+      "expect": {
+        "title": "Müll",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": "2026-10-19",
+        "dueTime": null,
+        "durationMinutes": null,
+        "recurrence": null,
+        "recurrenceText": null,
+        "deadline": null,
+        "description": null,
+        "tokens": [
+          {
+            "kind": "date",
+            "start": 5,
+            "length": 4,
+            "text": "heut"
+          }
+        ]
+      }
+    },
+    {
+      "text": "Müll heut Abend",
+      "expect": {
+        "title": "Müll",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": "2026-10-19",
+        "dueTime": "19:00",
+        "durationMinutes": null,
+        "recurrence": null,
+        "recurrenceText": null,
+        "deadline": null,
+        "description": null,
+        "tokens": [
+          {
+            "kind": "date",
+            "start": 5,
+            "length": 10,
+            "text": "heut Abend"
+          }
+        ]
+      }
+    },
+    {
+      "text": "Müll heu",
+      "expect": {
+        "title": "Müll",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": "2026-10-19",
+        "dueTime": null,
+        "durationMinutes": null,
+        "recurrence": null,
+        "recurrenceText": null,
+        "deadline": null,
+        "description": null,
+        "tokens": [
+          {
+            "kind": "date",
+            "start": 5,
+            "length": 3,
+            "text": "heu"
+          }
+        ]
+      }
+    },
+    {
+      "text": "Heu kaufen",
+      "expect": {
+        "title": "Heu kaufen",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": null,
+        "dueTime": null,
+        "durationMinutes": null,
+        "recurrence": null,
+        "recurrenceText": null,
+        "deadline": null,
+        "description": null,
+        "tokens": []
+      }
+    },
+    {
+      "text": "call mom tmrw 5pm",
+      "expect": {
+        "title": "call mom",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": "2026-10-20",
+        "dueTime": "17:00",
+        "durationMinutes": null,
+        "recurrence": null,
+        "recurrenceText": null,
+        "deadline": null,
+        "description": null,
+        "tokens": [
+          {
+            "kind": "date",
+            "start": 9,
+            "length": 4,
+            "text": "tmrw"
+          },
+          {
+            "kind": "time",
+            "start": 14,
+            "length": 3,
+            "text": "5pm"
+          }
+        ]
+      }
+    },
+    {
+      "text": "Moritz anrufen",
+      "expect": {
+        "title": "Moritz anrufen",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": null,
+        "dueTime": null,
+        "durationMinutes": null,
+        "recurrence": null,
+        "recurrenceText": null,
+        "deadline": null,
+        "description": null,
+        "tokens": []
+      }
+    },
+    {
+      "text": "Zahnarzt mo",
+      "expect": {
+        "title": "Zahnarzt",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": "2026-10-19",
+        "dueTime": null,
+        "durationMinutes": null,
+        "recurrence": null,
+        "recurrenceText": null,
+        "deadline": null,
+        "description": null,
+        "tokens": [
+          {
+            "kind": "date",
+            "start": 9,
+            "length": 2,
+            "text": "mo"
+          }
+        ]
+      }
+    },
+    {
+      "text": "Zahnarzt di",
+      "expect": {
+        "title": "Zahnarzt",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": "2026-10-20",
+        "dueTime": null,
+        "durationMinutes": null,
+        "recurrence": null,
+        "recurrenceText": null,
+        "deadline": null,
+        "description": null,
+        "tokens": [
+          {
+            "kind": "date",
+            "start": 9,
+            "length": 2,
+            "text": "di"
+          }
+        ]
+      }
+    },
+    {
+      "text": "Zahnarzt Di. 9 Uhr",
+      "expect": {
+        "title": "Zahnarzt",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": "2026-10-20",
+        "dueTime": "09:00",
+        "durationMinutes": null,
+        "recurrence": null,
+        "recurrenceText": null,
+        "deadline": null,
+        "description": null,
+        "tokens": [
+          {
+            "kind": "date",
+            "start": 9,
+            "length": 3,
+            "text": "Di."
+          },
+          {
+            "kind": "time",
+            "start": 13,
+            "length": 5,
+            "text": "9 Uhr"
+          }
+        ]
+      }
+    },
+    {
+      "text": "di Zahnarzt 9:30",
+      "expect": {
+        "title": "Zahnarzt",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": "2026-10-20",
+        "dueTime": "09:30",
+        "durationMinutes": null,
+        "recurrence": null,
+        "recurrenceText": null,
+        "deadline": null,
+        "description": null,
+        "tokens": [
+          {
+            "kind": "date",
+            "start": 0,
+            "length": 2,
+            "text": "di"
+          },
+          {
+            "kind": "time",
+            "start": 12,
+            "length": 4,
+            "text": "9:30"
+          }
+        ]
+      }
+    },
+    {
+      "text": "Mi: Zahnarzt",
+      "expect": {
+        "title": "Zahnarzt",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": "2026-10-21",
+        "dueTime": null,
+        "durationMinutes": null,
+        "recurrence": null,
+        "recurrenceText": null,
+        "deadline": null,
+        "description": null,
+        "tokens": [
+          {
+            "kind": "date",
+            "start": 0,
+            "length": 2,
+            "text": "Mi"
+          }
+        ]
+      }
+    },
+    {
+      "text": "Zahnarzt fr 19 Uhr",
+      "expect": {
+        "title": "Zahnarzt",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": "2026-10-23",
+        "dueTime": "19:00",
+        "durationMinutes": null,
+        "recurrence": null,
+        "recurrenceText": null,
+        "deadline": null,
+        "description": null,
+        "tokens": [
+          {
+            "kind": "date",
+            "start": 9,
+            "length": 2,
+            "text": "fr"
+          },
+          {
+            "kind": "time",
+            "start": 12,
+            "length": 6,
+            "text": "19 Uhr"
+          }
+        ]
+      }
+    },
+    {
+      "text": "Zahnarzt Fr um 19:00",
+      "expect": {
+        "title": "Zahnarzt",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": "2026-10-23",
+        "dueTime": "19:00",
+        "durationMinutes": null,
+        "recurrence": null,
+        "recurrenceText": null,
+        "deadline": null,
+        "description": null,
+        "tokens": [
+          {
+            "kind": "date",
+            "start": 9,
+            "length": 2,
+            "text": "Fr"
+          },
+          {
+            "kind": "time",
+            "start": 12,
+            "length": 8,
+            "text": "um 19:00"
+          }
+        ]
+      }
+    },
+    {
+      "text": "Zahnarzt Fr. um 19 Uhr",
+      "expect": {
+        "title": "Zahnarzt",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": "2026-10-23",
+        "dueTime": "19:00",
+        "durationMinutes": null,
+        "recurrence": null,
+        "recurrenceText": null,
+        "deadline": null,
+        "description": null,
+        "tokens": [
+          {
+            "kind": "date",
+            "start": 9,
+            "length": 3,
+            "text": "Fr."
+          },
+          {
+            "kind": "time",
+            "start": 13,
+            "length": 9,
+            "text": "um 19 Uhr"
+          }
+        ]
+      }
+    },
+    {
+      "text": "Zahnarzt sa #EIMER p2",
+      "expect": {
+        "title": "Zahnarzt",
+        "project": "EIMER",
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": 2,
+        "dueDate": "2026-10-24",
+        "dueTime": null,
+        "durationMinutes": null,
+        "recurrence": null,
+        "recurrenceText": null,
+        "deadline": null,
+        "description": null,
+        "tokens": [
+          {
+            "kind": "date",
+            "start": 9,
+            "length": 2,
+            "text": "sa"
+          },
+          {
+            "kind": "project",
+            "start": 12,
+            "length": 6,
+            "text": "#EIMER"
+          },
+          {
+            "kind": "priority",
+            "start": 19,
+            "length": 2,
+            "text": "p2"
+          }
+        ]
+      }
+    },
+    {
+      "text": "Zahnarzt am mi",
+      "expect": {
+        "title": "Zahnarzt",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": "2026-10-21",
+        "dueTime": null,
+        "durationMinutes": null,
+        "recurrence": null,
+        "recurrenceText": null,
+        "deadline": null,
+        "description": null,
+        "tokens": [
+          {
+            "kind": "date",
+            "start": 9,
+            "length": 5,
+            "text": "am mi"
+          }
+        ]
+      }
+    },
+    {
+      "text": "Bericht bis fr",
+      "expect": {
+        "title": "Bericht",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": "2026-10-23",
+        "dueTime": null,
+        "durationMinutes": null,
+        "recurrence": null,
+        "recurrenceText": null,
+        "deadline": null,
+        "description": null,
+        "tokens": [
+          {
+            "kind": "date",
+            "start": 8,
+            "length": 6,
+            "text": "bis fr"
+          }
+        ]
+      }
+    },
+    {
+      "text": "Bericht nächsten mo",
+      "expect": {
+        "title": "Bericht",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": "2026-10-26",
+        "dueTime": null,
+        "durationMinutes": null,
+        "recurrence": null,
+        "recurrenceText": null,
+        "deadline": null,
+        "description": null,
+        "tokens": [
+          {
+            "kind": "date",
+            "start": 8,
+            "length": 11,
+            "text": "nächsten mo"
+          }
+        ]
+      }
+    },
+    {
+      "text": "Bericht übernächsten di",
+      "expect": {
+        "title": "Bericht",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": "2026-10-27",
+        "dueTime": null,
+        "durationMinutes": null,
+        "recurrence": null,
+        "recurrenceText": null,
+        "deadline": null,
+        "description": null,
+        "tokens": [
+          {
+            "kind": "date",
+            "start": 8,
+            "length": 15,
+            "text": "übernächsten di"
+          }
+        ]
+      }
+    },
+    {
+      "text": "Bericht kommenden Fr.",
+      "expect": {
+        "title": "Bericht",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": "2026-10-23",
+        "dueTime": null,
+        "durationMinutes": null,
+        "recurrence": null,
+        "recurrenceText": null,
+        "deadline": null,
+        "description": null,
+        "tokens": [
+          {
+            "kind": "date",
+            "start": 8,
+            "length": 13,
+            "text": "kommenden Fr."
+          }
+        ]
+      }
+    },
+    {
+      "text": "report fri 7pm",
+      "expect": {
+        "title": "report",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": "2026-10-23",
+        "dueTime": "19:00",
+        "durationMinutes": null,
+        "recurrence": null,
+        "recurrenceText": null,
+        "deadline": null,
+        "description": null,
+        "tokens": [
+          {
+            "kind": "date",
+            "start": 7,
+            "length": 3,
+            "text": "fri"
+          },
+          {
+            "kind": "time",
+            "start": 11,
+            "length": 3,
+            "text": "7pm"
+          }
+        ]
+      }
+    },
+    {
+      "text": "report by thu",
+      "expect": {
+        "title": "report",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": "2026-10-22",
+        "dueTime": null,
+        "durationMinutes": null,
+        "recurrence": null,
+        "recurrenceText": null,
+        "deadline": null,
+        "description": null,
+        "tokens": [
+          {
+            "kind": "date",
+            "start": 7,
+            "length": 6,
+            "text": "by thu"
+          }
+        ]
+      }
+    },
+    {
+      "text": "report next wed",
+      "expect": {
+        "title": "report",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": "2026-10-21",
+        "dueTime": null,
+        "durationMinutes": null,
+        "recurrence": null,
+        "recurrenceText": null,
+        "deadline": null,
+        "description": null,
+        "tokens": [
+          {
+            "kind": "date",
+            "start": 7,
+            "length": 8,
+            "text": "next wed"
+          }
+        ]
+      }
+    },
+    {
+      "text": "report mon",
+      "expect": {
+        "title": "report",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": "2026-10-19",
+        "dueTime": null,
+        "durationMinutes": null,
+        "recurrence": null,
+        "recurrenceText": null,
+        "deadline": null,
+        "description": null,
+        "tokens": [
+          {
+            "kind": "date",
+            "start": 7,
+            "length": 3,
+            "text": "mon"
+          }
+        ]
+      }
+    },
+    {
+      "text": "Zahnarzt do",
+      "expect": {
+        "title": "Zahnarzt",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": "2026-10-22",
+        "dueTime": null,
+        "durationMinutes": null,
+        "recurrence": null,
+        "recurrenceText": null,
+        "deadline": null,
+        "description": null,
+        "tokens": [
+          {
+            "kind": "date",
+            "start": 9,
+            "length": 2,
+            "text": "do"
+          }
+        ]
+      }
+    },
+    {
+      "text": "Zahnarzt so",
+      "expect": {
+        "title": "Zahnarzt",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": "2026-10-25",
+        "dueTime": null,
+        "durationMinutes": null,
+        "recurrence": null,
+        "recurrenceText": null,
+        "deadline": null,
+        "description": null,
+        "tokens": [
+          {
+            "kind": "date",
+            "start": 9,
+            "length": 2,
+            "text": "so"
+          }
+        ]
+      }
+    },
+    {
+      "text": "Oma anrufen so @telefon p2",
+      "expect": {
+        "title": "Oma anrufen",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [
+          "telefon"
+        ],
+        "priority": 2,
+        "dueDate": "2026-10-25",
+        "dueTime": null,
+        "durationMinutes": null,
+        "recurrence": null,
+        "recurrenceText": null,
+        "deadline": null,
+        "description": null,
+        "tokens": [
+          {
+            "kind": "date",
+            "start": 12,
+            "length": 2,
+            "text": "so"
+          },
+          {
+            "kind": "label",
+            "start": 15,
+            "length": 8,
+            "text": "@telefon"
+          },
+          {
+            "kind": "priority",
+            "start": 24,
+            "length": 2,
+            "text": "p2"
+          }
+        ]
+      }
+    },
+    {
+      "text": "Oma anrufen So 15 Uhr",
+      "expect": {
+        "title": "Oma anrufen",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": "2026-10-25",
+        "dueTime": "15:00",
+        "durationMinutes": null,
+        "recurrence": null,
+        "recurrenceText": null,
+        "deadline": null,
+        "description": null,
+        "tokens": [
+          {
+            "kind": "date",
+            "start": 12,
+            "length": 2,
+            "text": "So"
+          },
+          {
+            "kind": "time",
+            "start": 15,
+            "length": 6,
+            "text": "15 Uhr"
+          }
+        ]
+      }
+    },
+    {
+      "text": "oma anrufen so 15 uhr",
+      "expect": {
+        "title": "oma anrufen",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": "2026-10-25",
+        "dueTime": "15:00",
+        "durationMinutes": null,
+        "recurrence": null,
+        "recurrenceText": null,
+        "deadline": null,
+        "description": null,
+        "tokens": [
+          {
+            "kind": "date",
+            "start": 12,
+            "length": 2,
+            "text": "so"
+          },
+          {
+            "kind": "time",
+            "start": 15,
+            "length": 6,
+            "text": "15 uhr"
+          }
+        ]
+      }
+    },
+    {
+      "text": "Zahnarzt do 9:30",
+      "expect": {
+        "title": "Zahnarzt",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": "2026-10-22",
+        "dueTime": "09:30",
+        "durationMinutes": null,
+        "recurrence": null,
+        "recurrenceText": null,
+        "deadline": null,
+        "description": null,
+        "tokens": [
+          {
+            "kind": "date",
+            "start": 9,
+            "length": 2,
+            "text": "do"
+          },
+          {
+            "kind": "time",
+            "start": 12,
+            "length": 4,
+            "text": "9:30"
+          }
+        ]
+      }
+    },
+    {
+      "text": "Zahnarzt do um 9",
+      "expect": {
+        "title": "Zahnarzt",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": "2026-10-22",
+        "dueTime": "09:00",
+        "durationMinutes": null,
+        "recurrence": null,
+        "recurrenceText": null,
+        "deadline": null,
+        "description": null,
+        "tokens": [
+          {
+            "kind": "date",
+            "start": 9,
+            "length": 2,
+            "text": "do"
+          },
+          {
+            "kind": "time",
+            "start": 12,
+            "length": 4,
+            "text": "um 9"
+          }
+        ]
+      }
+    },
+    {
+      "text": "Do 9:30 Zahnarzt",
+      "expect": {
+        "title": "Zahnarzt",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": "2026-10-22",
+        "dueTime": "09:30",
+        "durationMinutes": null,
+        "recurrence": null,
+        "recurrenceText": null,
+        "deadline": null,
+        "description": null,
+        "tokens": [
+          {
+            "kind": "date",
+            "start": 0,
+            "length": 2,
+            "text": "Do"
+          },
+          {
+            "kind": "time",
+            "start": 3,
+            "length": 4,
+            "text": "9:30"
+          }
+        ]
+      }
+    },
+    {
+      "text": "Zahnarzt Do mit Anna",
+      "expect": {
+        "title": "Zahnarzt mit Anna",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": "2026-10-22",
+        "dueTime": null,
+        "durationMinutes": null,
+        "recurrence": null,
+        "recurrenceText": null,
+        "deadline": null,
+        "description": null,
+        "tokens": [
+          {
+            "kind": "date",
+            "start": 9,
+            "length": 2,
+            "text": "Do"
+          }
+        ]
+      }
+    },
+    {
+      "text": "Zahnarzt am do mit Anna",
+      "expect": {
+        "title": "Zahnarzt mit Anna",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": "2026-10-22",
+        "dueTime": null,
+        "durationMinutes": null,
+        "recurrence": null,
+        "recurrenceText": null,
+        "deadline": null,
+        "description": null,
+        "tokens": [
+          {
+            "kind": "date",
+            "start": 9,
+            "length": 5,
+            "text": "am do"
+          }
+        ]
+      }
+    },
+    {
+      "text": "Zahnarzt am nächsten so mit Anna",
+      "expect": {
+        "title": "Zahnarzt mit Anna",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": "2026-10-25",
+        "dueTime": null,
+        "durationMinutes": null,
+        "recurrence": null,
+        "recurrenceText": null,
+        "deadline": null,
+        "description": null,
+        "tokens": [
+          {
+            "kind": "date",
+            "start": 9,
+            "length": 14,
+            "text": "am nächsten so"
+          }
+        ]
+      }
+    },
+    {
+      "text": "party on sat with Ben",
+      "expect": {
+        "title": "party with Ben",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": "2026-10-24",
+        "dueTime": null,
+        "durationMinutes": null,
+        "recurrence": null,
+        "recurrenceText": null,
+        "deadline": null,
+        "description": null,
+        "tokens": [
+          {
+            "kind": "date",
+            "start": 6,
+            "length": 6,
+            "text": "on sat"
+          }
+        ]
+      }
+    },
+    {
+      "text": "party sat at 9",
+      "expect": {
+        "title": "party",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": "2026-10-24",
+        "dueTime": "09:00",
+        "durationMinutes": null,
+        "recurrence": null,
+        "recurrenceText": null,
+        "deadline": null,
+        "description": null,
+        "tokens": [
+          {
+            "kind": "date",
+            "start": 6,
+            "length": 3,
+            "text": "sat"
+          },
+          {
+            "kind": "time",
+            "start": 10,
+            "length": 4,
+            "text": "at 9"
+          }
+        ]
+      }
+    },
+    {
+      "text": "party next sun",
+      "expect": {
+        "title": "party",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": "2026-10-25",
+        "dueTime": null,
+        "durationMinutes": null,
+        "recurrence": null,
+        "recurrenceText": null,
+        "deadline": null,
+        "description": null,
+        "tokens": [
+          {
+            "kind": "date",
+            "start": 6,
+            "length": 8,
+            "text": "next sun"
+          }
+        ]
+      }
+    },
+    {
+      "text": "So schnell wie möglich anrufen",
+      "expect": {
+        "title": "So schnell wie möglich anrufen",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": null,
+        "dueTime": null,
+        "durationMinutes": null,
+        "recurrence": null,
+        "recurrenceText": null,
+        "deadline": null,
+        "description": null,
+        "tokens": []
+      }
+    },
+    {
+      "text": "Anrufen so schnell wie möglich",
+      "expect": {
+        "title": "Anrufen so schnell wie möglich",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": null,
+        "dueTime": null,
+        "durationMinutes": null,
+        "recurrence": null,
+        "recurrenceText": null,
+        "deadline": null,
+        "description": null,
+        "tokens": []
+      }
+    },
+    {
+      "text": "Anruf so um 15 Uhr",
+      "expect": {
+        "title": "Anruf so",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": "2026-10-19",
+        "dueTime": "15:00",
+        "durationMinutes": null,
+        "recurrence": null,
+        "recurrenceText": null,
+        "deadline": null,
+        "description": null,
+        "tokens": [
+          {
+            "kind": "time",
+            "start": 9,
+            "length": 9,
+            "text": "um 15 Uhr"
+          }
+        ]
+      }
+    },
+    {
+      "text": "do the dishes",
+      "expect": {
+        "title": "do the dishes",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": null,
+        "dueTime": null,
+        "durationMinutes": null,
+        "recurrence": null,
+        "recurrenceText": null,
+        "deadline": null,
+        "description": null,
+        "tokens": []
+      }
+    },
+    {
+      "text": "Things to do",
+      "expect": {
+        "title": "Things to do",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": null,
+        "dueTime": null,
+        "durationMinutes": null,
+        "recurrence": null,
+        "recurrenceText": null,
+        "deadline": null,
+        "description": null,
+        "tokens": []
+      }
+    },
+    {
+      "text": "Liste to do #EIMER",
+      "expect": {
+        "title": "Liste to do",
+        "project": "EIMER",
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": null,
+        "dueTime": null,
+        "durationMinutes": null,
+        "recurrence": null,
+        "recurrenceText": null,
+        "deadline": null,
+        "description": null,
+        "tokens": [
+          {
+            "kind": "project",
+            "start": 12,
+            "length": 6,
+            "text": "#EIMER"
+          }
+        ]
+      }
+    },
+    {
+      "text": "To Do Liste schreiben",
+      "expect": {
+        "title": "To Do Liste schreiben",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": null,
+        "dueTime": null,
+        "durationMinutes": null,
+        "recurrence": null,
+        "recurrenceText": null,
+        "deadline": null,
+        "description": null,
+        "tokens": []
+      }
+    },
+    {
+      "text": "Fertig. So geht das",
+      "expect": {
+        "title": "Fertig. So geht das",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": null,
+        "dueTime": null,
+        "durationMinutes": null,
+        "recurrence": null,
+        "recurrenceText": null,
+        "deadline": null,
+        "description": null,
+        "tokens": []
+      }
+    },
+    {
+      "text": "I am so happy",
+      "expect": {
+        "title": "I am so happy",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": null,
+        "dueTime": null,
+        "durationMinutes": null,
+        "recurrence": null,
+        "recurrenceText": null,
+        "deadline": null,
+        "description": null,
+        "tokens": []
+      }
+    },
+    {
+      "text": "Fr. Müller anrufen",
+      "expect": {
+        "title": "Fr. Müller anrufen",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": null,
+        "dueTime": null,
+        "durationMinutes": null,
+        "recurrence": null,
+        "recurrenceText": null,
+        "deadline": null,
+        "description": null,
+        "tokens": []
+      }
+    },
+    {
+      "text": "Fr. Müller anrufen morgen",
+      "expect": {
+        "title": "Fr. Müller anrufen",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": "2026-10-20",
+        "dueTime": null,
+        "durationMinutes": null,
+        "recurrence": null,
+        "recurrenceText": null,
+        "deadline": null,
+        "description": null,
+        "tokens": [
+          {
+            "kind": "date",
+            "start": 19,
+            "length": 6,
+            "text": "morgen"
+          }
+        ]
+      }
+    },
+    {
+      "text": "Laufen 5 mi",
+      "expect": {
+        "title": "Laufen 5 mi",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": null,
+        "dueTime": null,
+        "durationMinutes": null,
+        "recurrence": null,
+        "recurrenceText": null,
+        "deadline": null,
+        "description": null,
+        "tokens": []
+      }
+    },
+    {
+      "text": "Vertrag 5 mo prüfen",
+      "expect": {
+        "title": "Vertrag 5 mo prüfen",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": null,
+        "dueTime": null,
+        "durationMinutes": null,
+        "recurrence": null,
+        "recurrenceText": null,
+        "deadline": null,
+        "description": null,
+        "tokens": []
+      }
+    },
+    {
+      "text": "Öffnungszeiten Mo-Fr eintragen",
+      "expect": {
+        "title": "Öffnungszeiten Mo-Fr eintragen",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": null,
+        "dueTime": null,
+        "durationMinutes": null,
+        "recurrence": null,
+        "recurrenceText": null,
+        "deadline": null,
+        "description": null,
+        "tokens": []
+      }
+    },
+    {
+      "text": "Öffnungszeiten Mo - Fr eintragen",
+      "expect": {
+        "title": "Öffnungszeiten Mo - Fr eintragen",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": null,
+        "dueTime": null,
+        "durationMinutes": null,
+        "recurrence": null,
+        "recurrenceText": null,
+        "deadline": null,
+        "description": null,
+        "tokens": []
+      }
+    },
+    {
+      "text": "Putzen Mo, Mi und Fr",
+      "expect": {
+        "title": "Putzen Mo, Mi und Fr",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": null,
+        "dueTime": null,
+        "durationMinutes": null,
+        "recurrence": null,
+        "recurrenceText": null,
+        "deadline": null,
+        "description": null,
+        "tokens": []
+      }
+    },
+    {
+      "text": "Schwimmen Sa & So",
+      "expect": {
+        "title": "Schwimmen Sa & So",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": null,
+        "dueTime": null,
+        "durationMinutes": null,
+        "recurrence": null,
+        "recurrenceText": null,
+        "deadline": null,
+        "description": null,
+        "tokens": []
+      }
+    },
+    {
+      "text": "Büro mo bis fr",
+      "expect": {
+        "title": "Büro mo bis fr",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": null,
+        "dueTime": null,
+        "durationMinutes": null,
+        "recurrence": null,
+        "recurrenceText": null,
+        "deadline": null,
+        "description": null,
+        "tokens": []
+      }
+    },
+    {
+      "text": "Plan nächste Woche Mo-Fr Urlaub",
+      "expect": {
+        "title": "Plan Mo-Fr Urlaub",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": "2026-10-26",
+        "dueTime": null,
+        "durationMinutes": null,
+        "recurrence": null,
+        "recurrenceText": null,
+        "deadline": null,
+        "description": null,
+        "tokens": [
+          {
+            "kind": "date",
+            "start": 5,
+            "length": 13,
+            "text": "nächste Woche"
+          }
+        ]
+      }
+    },
+    {
+      "text": "Kinder abholen Mo oder Di",
+      "expect": {
+        "title": "Kinder abholen Mo oder Di",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": null,
+        "dueTime": null,
+        "durationMinutes": null,
+        "recurrence": null,
+        "recurrenceText": null,
+        "deadline": null,
+        "description": null,
+        "tokens": []
+      }
+    },
+    {
+      "text": "#mo aufräumen",
+      "expect": {
+        "title": "#mo aufräumen",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": null,
+        "dueTime": null,
+        "durationMinutes": null,
+        "recurrence": null,
+        "recurrenceText": null,
+        "deadline": null,
+        "description": null,
+        "tokens": []
+      }
+    },
+    {
+      "text": "Mail an di@example.com",
+      "expect": {
+        "title": "Mail an di@example.com",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": null,
+        "dueTime": null,
+        "durationMinutes": null,
+        "recurrence": null,
+        "recurrenceText": null,
+        "deadline": null,
+        "description": null,
+        "tokens": []
+      }
+    },
+    {
+      "text": "Mobil kaufen",
+      "expect": {
+        "title": "Mobil kaufen",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": null,
+        "dueTime": null,
+        "durationMinutes": null,
+        "recurrence": null,
+        "recurrenceText": null,
+        "deadline": null,
+        "description": null,
+        "tokens": []
+      }
+    },
+    {
+      "text": "Diana anrufen",
+      "expect": {
+        "title": "Diana anrufen",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": null,
+        "dueTime": null,
+        "durationMinutes": null,
+        "recurrence": null,
+        "recurrenceText": null,
+        "deadline": null,
+        "description": null,
+        "tokens": []
+      }
+    },
+    {
+      "text": "so",
+      "expect": {
+        "title": "so",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": null,
+        "dueTime": null,
+        "durationMinutes": null,
+        "recurrence": null,
+        "recurrenceText": null,
+        "deadline": null,
+        "description": null,
+        "tokens": []
+      }
+    },
+    {
+      "text": "do",
+      "expect": {
+        "title": "do",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": null,
+        "dueTime": null,
+        "durationMinutes": null,
+        "recurrence": null,
+        "recurrenceText": null,
+        "deadline": null,
+        "description": null,
+        "tokens": []
+      }
+    },
+    {
+      "text": "mo",
+      "expect": {
+        "title": "",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": "2026-10-19",
+        "dueTime": null,
+        "durationMinutes": null,
+        "recurrence": null,
+        "recurrenceText": null,
+        "deadline": null,
+        "description": null,
+        "tokens": [
+          {
+            "kind": "date",
+            "start": 0,
+            "length": 2,
+            "text": "mo"
+          }
+        ]
+      }
+    },
+    {
+      "text": "Mo anrufen 24.12.",
+      "expect": {
+        "title": "Mo anrufen",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": "2026-12-24",
+        "dueTime": null,
+        "durationMinutes": null,
+        "recurrence": null,
+        "recurrenceText": null,
+        "deadline": null,
+        "description": null,
+        "tokens": [
+          {
+            "kind": "date",
+            "start": 11,
+            "length": 6,
+            "text": "24.12."
+          }
+        ]
+      }
+    },
+    {
+      "text": "Fr 24.12. Geschenke",
+      "expect": {
+        "title": "Geschenke",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": "2026-12-24",
+        "dueTime": null,
+        "durationMinutes": null,
+        "recurrence": null,
+        "recurrenceText": null,
+        "deadline": null,
+        "description": null,
+        "tokens": [
+          {
+            "kind": "date",
+            "start": 0,
+            "length": 9,
+            "text": "Fr 24.12."
+          }
+        ]
+      }
+    },
+    {
+      "text": "Fr, 24.12. Geschenke",
+      "expect": {
+        "title": "Geschenke",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": "2026-12-24",
+        "dueTime": null,
+        "durationMinutes": null,
+        "recurrence": null,
+        "recurrenceText": null,
+        "deadline": null,
+        "description": null,
+        "tokens": [
+          {
+            "kind": "date",
+            "start": 0,
+            "length": 10,
+            "text": "Fr, 24.12."
+          }
+        ]
+      }
+    },
+    {
+      "text": "Feier Do, 24.12.2026 18 Uhr",
+      "expect": {
+        "title": "Feier",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": "2026-12-24",
+        "dueTime": "18:00",
+        "durationMinutes": null,
+        "recurrence": null,
+        "recurrenceText": null,
+        "deadline": null,
+        "description": null,
+        "tokens": [
+          {
+            "kind": "date",
+            "start": 6,
+            "length": 14,
+            "text": "Do, 24.12.2026"
+          },
+          {
+            "kind": "time",
+            "start": 21,
+            "length": 6,
+            "text": "18 Uhr"
+          }
+        ]
+      }
+    },
+    {
+      "text": "Feier am Donnerstag, den 24. Dezember",
+      "expect": {
+        "title": "Feier",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": "2026-12-24",
+        "dueTime": null,
+        "durationMinutes": null,
+        "recurrence": null,
+        "recurrenceText": null,
+        "deadline": null,
+        "description": null,
+        "tokens": [
+          {
+            "kind": "date",
+            "start": 6,
+            "length": 31,
+            "text": "am Donnerstag, den 24. Dezember"
+          }
+        ]
+      }
+    },
+    {
+      "text": "Feier so 27.12.",
+      "expect": {
+        "title": "Feier",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": "2026-12-27",
+        "dueTime": null,
+        "durationMinutes": null,
+        "recurrence": null,
+        "recurrenceText": null,
+        "deadline": null,
+        "description": null,
+        "tokens": [
+          {
+            "kind": "date",
+            "start": 6,
+            "length": 9,
+            "text": "so 27.12."
+          }
+        ]
+      }
+    },
+    {
+      "text": "Feier sat, Dec 26",
+      "expect": {
+        "title": "Feier",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": "2026-12-26",
+        "dueTime": null,
+        "durationMinutes": null,
+        "recurrence": null,
+        "recurrenceText": null,
+        "deadline": null,
+        "description": null,
+        "tokens": [
+          {
+            "kind": "date",
+            "start": 6,
+            "length": 11,
+            "text": "sat, Dec 26"
+          }
+        ]
+      }
+    },
+    {
+      "text": "Bericht mo Frist 24.12.",
+      "expect": {
+        "title": "Bericht",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": "2026-10-19",
+        "dueTime": null,
+        "durationMinutes": null,
+        "recurrence": null,
+        "recurrenceText": null,
+        "deadline": "2026-12-24",
+        "description": null,
+        "tokens": [
+          {
+            "kind": "date",
+            "start": 8,
+            "length": 2,
+            "text": "mo"
+          },
+          {
+            "kind": "deadline",
+            "start": 11,
+            "length": 12,
+            "text": "Frist 24.12."
+          }
+        ]
+      }
+    },
+    {
+      "text": "Bericht fr Deadline do",
+      "expect": {
+        "title": "Bericht",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": "2026-10-23",
+        "dueTime": null,
+        "durationMinutes": null,
+        "recurrence": null,
+        "recurrenceText": null,
+        "deadline": "2026-10-22",
+        "description": null,
+        "tokens": [
+          {
+            "kind": "date",
+            "start": 8,
+            "length": 2,
+            "text": "fr"
+          },
+          {
+            "kind": "deadline",
+            "start": 11,
+            "length": 11,
+            "text": "Deadline do"
+          }
+        ]
+      }
+    },
+    {
+      "text": "Bericht Frist mi",
+      "expect": {
+        "title": "Bericht",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": null,
+        "dueTime": null,
+        "durationMinutes": null,
+        "recurrence": null,
+        "recurrenceText": null,
+        "deadline": "2026-10-21",
+        "description": null,
+        "tokens": [
+          {
+            "kind": "deadline",
+            "start": 8,
+            "length": 8,
+            "text": "Frist mi"
+          }
+        ]
+      }
+    },
+    {
+      "text": "Bericht morgen {do}",
+      "expect": {
+        "title": "Bericht",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": "2026-10-20",
+        "dueTime": null,
+        "durationMinutes": null,
+        "recurrence": null,
+        "recurrenceText": null,
+        "deadline": "2026-10-22",
+        "description": null,
+        "tokens": [
+          {
+            "kind": "date",
+            "start": 8,
+            "length": 6,
+            "text": "morgen"
+          },
+          {
+            "kind": "deadline",
+            "start": 15,
+            "length": 4,
+            "text": "{do}"
+          }
+        ]
+      }
+    },
+    {
+      "text": "Bericht {fr}",
+      "expect": {
+        "title": "Bericht",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": null,
+        "dueTime": null,
+        "durationMinutes": null,
+        "recurrence": null,
+        "recurrenceText": null,
+        "deadline": "2026-10-23",
+        "description": null,
+        "tokens": [
+          {
+            "kind": "deadline",
+            "start": 8,
+            "length": 4,
+            "text": "{fr}"
+          }
+        ]
+      }
+    },
+    {
+      "text": "Zahnarzt nächste Woche di",
+      "expect": {
+        "title": "Zahnarzt",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": "2026-10-27",
+        "dueTime": null,
+        "durationMinutes": null,
+        "recurrence": null,
+        "recurrenceText": null,
+        "deadline": null,
+        "description": null,
+        "tokens": [
+          {
+            "kind": "date",
+            "start": 9,
+            "length": 16,
+            "text": "nächste Woche di"
+          }
+        ]
+      }
+    },
+    {
+      "text": "Zahnarzt di nächste Woche",
+      "expect": {
+        "title": "Zahnarzt",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": "2026-10-27",
+        "dueTime": null,
+        "durationMinutes": null,
+        "recurrence": null,
+        "recurrenceText": null,
+        "deadline": null,
+        "description": null,
+        "tokens": [
+          {
+            "kind": "date",
+            "start": 9,
+            "length": 16,
+            "text": "di nächste Woche"
+          }
+        ]
+      }
+    },
+    {
+      "text": "Zahnarzt übernächste Woche am mi",
+      "expect": {
+        "title": "Zahnarzt",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": "2026-11-04",
+        "dueTime": null,
+        "durationMinutes": null,
+        "recurrence": null,
+        "recurrenceText": null,
+        "deadline": null,
+        "description": null,
+        "tokens": [
+          {
+            "kind": "date",
+            "start": 9,
+            "length": 23,
+            "text": "übernächste Woche am mi"
+          }
+        ]
+      }
+    },
+    {
+      "text": "review next week fri",
+      "expect": {
+        "title": "review",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": "2026-10-30",
+        "dueTime": null,
+        "durationMinutes": null,
+        "recurrence": null,
+        "recurrenceText": null,
+        "deadline": null,
+        "description": null,
+        "tokens": [
+          {
+            "kind": "date",
+            "start": 7,
+            "length": 13,
+            "text": "next week fri"
+          }
+        ]
+      }
+    },
+    {
+      "text": "Bericht jeden Tag bis fr",
+      "expect": {
+        "title": "Bericht",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": "2026-10-19",
+        "dueTime": null,
+        "durationMinutes": null,
+        "recurrence": "d:1;u=2026-10-23",
+        "recurrenceText": "jeden Tag bis fr",
+        "deadline": null,
+        "description": null,
+        "tokens": [
+          {
+            "kind": "recurrence",
+            "start": 8,
+            "length": 9,
+            "text": "jeden Tag"
+          },
+          {
+            "kind": "recurrence",
+            "start": 18,
+            "length": 6,
+            "text": "bis fr"
+          }
+        ]
+      }
+    },
+    {
+      "text": "Bericht jeden Tag bis so",
+      "expect": {
+        "title": "Bericht",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": "2026-10-19",
+        "dueTime": null,
+        "durationMinutes": null,
+        "recurrence": "d:1;u=2026-10-25",
+        "recurrenceText": "jeden Tag bis so",
+        "deadline": null,
+        "description": null,
+        "tokens": [
+          {
+            "kind": "recurrence",
+            "start": 8,
+            "length": 9,
+            "text": "jeden Tag"
+          },
+          {
+            "kind": "recurrence",
+            "start": 18,
+            "length": 6,
+            "text": "bis so"
+          }
+        ]
+      }
+    },
+    {
+      "text": "Bericht täglich ab mo",
+      "expect": {
+        "title": "Bericht",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": "2026-10-19",
+        "dueTime": null,
+        "durationMinutes": null,
+        "recurrence": "d:1",
+        "recurrenceText": "täglich",
+        "deadline": null,
+        "description": null,
+        "tokens": [
+          {
+            "kind": "recurrence",
+            "start": 8,
+            "length": 7,
+            "text": "täglich"
+          },
+          {
+            "kind": "date",
+            "start": 16,
+            "length": 5,
+            "text": "ab mo"
+          }
+        ]
+      }
+    },
+    {
+      "text": "Yoga jeden mo",
+      "expect": {
+        "title": "Yoga",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": "2026-10-19",
+        "dueTime": null,
+        "durationMinutes": null,
+        "recurrence": "w:1:1",
+        "recurrenceText": "jeden mo",
+        "deadline": null,
+        "description": null,
+        "tokens": [
+          {
+            "kind": "recurrence",
+            "start": 5,
+            "length": 8,
+            "text": "jeden mo"
+          }
+        ]
+      }
+    },
+    {
+      "text": "Yoga jede Woche do 18 Uhr",
+      "expect": {
+        "title": "Yoga",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": "2026-10-22",
+        "dueTime": "18:00",
+        "durationMinutes": null,
+        "recurrence": "w:1:4",
+        "recurrenceText": "jede Woche do",
+        "deadline": null,
+        "description": null,
+        "tokens": [
+          {
+            "kind": "recurrence",
+            "start": 5,
+            "length": 13,
+            "text": "jede Woche do"
+          },
+          {
+            "kind": "time",
+            "start": 19,
+            "length": 6,
+            "text": "18 Uhr"
+          }
+        ]
+      }
+    },
+    {
       "text": "Projekt Neubau planen",
       "context": {
         "allowNewProjects": true

@@ -25,7 +25,7 @@ Selbst gehostet: ein App-Container und PostgreSQL. Port **6006**.
 ## Auf einen Blick
 
 **Aufgaben wie in Todoist**
-- **Schnelleingabe** in einer Zeile: `Angebot schreiben übermorgen 9:30 Projekt Kunde EIMER @wichtig p1` – erkannte Teile werden **im Text markiert** und als Chips angezeigt; ein ✕ am Chip schaltet die Erkennung für diese Art ab
+- **Schnelleingabe** in einer Zeile: `Angebot schreiben übermorgen 9:30 Projekt Kunde EIMER @wichtig p1` – erkannte Teile werden **im Text markiert** und als Chips angezeigt; ein ✕ am Chip schaltet die Erkennung für diese Art ab. Tage gehen auch kurz: `mor`, `mo`, `Di.`, `fr 19 Uhr`, `nächsten mi`
 - Datum (mit Kalender, Uhrzeit, Dauer und Wiederholung), Priorität, Labels und Projekt zusätzlich per Button – dieselben Felder auf der Seite einer Aufgabe; alle Tastenkürzel unter *Einstellungen → Hotkeys*
 - **Eingang**, **Heute** (mit Überfälligem und „Auf heute verschieben“), **Demnächst** (14 Tage, pro Tag ein Editor), **Filter & Suche**, **Labels**, **Erledigt**
 - **Heute als Zeitleiste** (oben umgeschaltet): der Tag mit jeder Aufgabe an ihrer Uhrzeit und so hoch, wie sie dauert (`Bericht morgen 9–10:30`, `Wischen 30 Min.`); was noch keine Uhrzeit hat, steht daneben und wird in den Tag gezogen, die untere Kante ändert die Dauer, freie Zeit angetippt legt dort eine Aufgabe an. Eine wiederkehrende Aufgabe verschiebt sich nur dieses eine Mal, eine freie Team-Aufgabe wird dabei deine
