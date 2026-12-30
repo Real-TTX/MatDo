@@ -16,6 +16,17 @@
     </div>
 </div>
 
+@* the import is a page of the product: both hosts have it *@
+<div class="mat-card">
+    <div class="mat-card__head"><h2 class="mat-card__title">@Ui.Icon("upload")@L["Data.Import"]</h2></div>
+    <div class="mat-card__body">
+        <p>@L["Data.Import.Text"]</p>
+        <div class="mat-btn-row mat-btn-row--plain">
+            <a class="mat-btn mat-btn--secondary" asp-page="/Account/Import">@Ui.Icon("upload")<span>@L["Import.Todoist"]</span></a>
+        </div>
+    </div>
+</div>
+
 @* deleting the account (FORM-09: no danger zone – the destructive button is the last of its row and asks first, FORM-11) *@
 <form class="mat-form" method="post" asp-page-handler="Delete" novalidate>
     <partial name="_DoFormSummary" model="ViewData.ModelState" />

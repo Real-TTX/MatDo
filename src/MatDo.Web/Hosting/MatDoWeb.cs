@@ -44,6 +44,7 @@ public static class MatDoWeb
         services.AddScoped<AppTeamService>();
         services.AddScoped<DoHousekeeping>();
         services.AddScoped<Services.Import.ListImportService>();
+        services.AddScoped<Services.Import.TodoistImportService>();
         services.AddSingleton<LiveService>();
         services.AddScoped<PushService>();
         services.AddHostedService<NotificationService>();
