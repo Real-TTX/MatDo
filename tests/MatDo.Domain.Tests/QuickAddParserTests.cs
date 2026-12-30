@@ -208,12 +208,84 @@ public sealed class QuickAddParserTests
     [InlineData("Müll rausbringen jährlich am 24.12.", "y:1", 2026, 12, 24)]
     [InlineData("Müll rausbringen alle 2 Wochen ab 2.11.", "w:2", 2026, 11, 2)]
     [InlineData("Müll rausbringen jeden Freitag ab 1.12.", "w:1:5", 2026, 12, 4)]
+    [InlineData("Müll rausbringen every 1st monday", "m:1:1x1", 2026, 11, 2)]
+    [InlineData("Müll rausbringen every 3rd friday", "m:1:3x5", 2026, 11, 20)]
+    [InlineData("Müll rausbringen every 2nd monday", "m:1:2x1", 2026, 11, 9)]
+    [InlineData("Müll rausbringen every 4th tuesday of the month", "m:1:4x2", 2026, 10, 27)]
+    [InlineData("Müll rausbringen every 3rd fri", "m:1:3x5", 2026, 11, 20)]
+    [InlineData("Müll rausbringen every last sat", "m:1:Lx6", 2026, 10, 31)]
+    [InlineData("Müll rausbringen every! 1st monday", "m:1:1x1;c", 2026, 11, 2)]
+    [InlineData("Müll rausbringen jeden 1. Montag", "m:1:1x1", 2026, 11, 2)]
+    [InlineData("Müll rausbringen jeden 3. Freitag", "m:1:3x5", 2026, 11, 20)]
+    [InlineData("Müll rausbringen jeden 3. Fr", "m:1:3x5", 2026, 11, 20)]
+    [InlineData("Müll rausbringen jeden 1. Do", "m:1:1x4", 2026, 11, 5)]
+    [InlineData("Müll rausbringen jeden 1. so im monat", "m:1:1x7", 2026, 11, 1)]
+    [InlineData("Müll rausbringen jeden 2. Montag", "w:2:1", 2026, 10, 19)]
+    [InlineData("Müll rausbringen jeden 2. Montag im Monat", "m:1:2x1", 2026, 11, 9)]
+    [InlineData("Müll rausbringen jeden Monat am 1. Montag", "m:1:1x1", 2026, 11, 2)]
+    [InlineData("Müll rausbringen every month on the 3rd friday", "m:1:3x5", 2026, 11, 20)]
+    [InlineData("Müll rausbringen alle 2 Monate am 2. Dienstag", "m:2:2x2", 2026, 11, 10)]
+    [InlineData("Müll rausbringen every 15th day of the month", "m:1:15", 2026, 11, 15)]
+    [InlineData("Müll rausbringen every 2nd day", "d:2", 2026, 10, 19)]
+    [InlineData("Müll rausbringen jeden 2. Tag", "d:2", 2026, 10, 19)]
+    [InlineData("Müll rausbringen every 10th day", "d:10", 2026, 10, 19)]
+    [InlineData("Müll rausbringen jede 2. Woche am Donnerstag", "w:2:4", 2026, 10, 22)]
+    [InlineData("Müll rausbringen every 3rd month", "m:3", 2026, 10, 19)]
+    [InlineData("Müll rausbringen every jan 27", "y:1", 2027, 1, 27)]
+    [InlineData("Müll rausbringen every 27 january", "y:1", 2027, 1, 27)]
+    [InlineData("Müll rausbringen every 27th of january", "y:1", 2027, 1, 27)]
+    [InlineData("Müll rausbringen every october 19th", "y:1", 2026, 10, 19)]
+    [InlineData("Müll rausbringen jeden 27. Januar", "y:1", 2027, 1, 27)]
+    [InlineData("Müll rausbringen jeden 24.12.", "y:1", 2026, 12, 24)]
+    [InlineData("Müll rausbringen jeden 29. Februar", "y:1", 2028, 2, 29)]
+    [InlineData("Müll rausbringen jeden 27. Januar ab 1.3.2027", "y:1", 2028, 1, 27)]
+    [InlineData("Müll rausbringen every last day", "m:1:L", 2026, 10, 31)]
+    [InlineData("Müll rausbringen jeden letzten Tag", "m:1:L", 2026, 10, 31)]
+    [InlineData("Müll rausbringen every quarter", "m:3", 2026, 10, 19)]
+    [InlineData("Müll rausbringen jedes Quartal am 1.", "m:3:1", 2026, 11, 1)]
+    [InlineData("Müll rausbringen every weekend", "w:1:6", 2026, 10, 24)]
+    [InlineData("Müll rausbringen jedes Wochenende", "w:1:6", 2026, 10, 24)]
+    [InlineData("Müll rausbringen every other weekend", "w:2:6", 2026, 10, 24)]
+    [InlineData("Müll rausbringen jedes zweite Wochenende", "w:2:6", 2026, 10, 24)]
+    [InlineData("Müll rausbringen every! day", "d:1;c", 2026, 10, 19)]
+    [InlineData("Müll rausbringen every! month", "m:1;c", 2026, 10, 19)]
+    [InlineData("Müll rausbringen every! weekday", "wd;c", 2026, 10, 19)]
+    [InlineData("Müll rausbringen jede! Woche", "w:1;c", 2026, 10, 19)]
     public void Recurrence(string text, string rule, int y, int m, int d)
     {
         var r = P(text);
         Assert.Equal(rule, r.Recurrence);
         Assert.Equal(new DateOnly(y, m, d), r.DueDate);
         Assert.Equal("Müll rausbringen", r.Title);
+    }
+
+    [Theory]
+    [InlineData("Report every 5th friday")] // there is no rule for a fifth weekday
+    [InlineData("Party every last day of school")]
+    [InlineData("Trinken every quarter of an hour")]
+    [InlineData("Bericht every 31 february")]
+    public void No_repeat_instead_of_a_wrong_one(string text) => Assert.Null(P(text).Recurrence);
+
+    [Theory]
+    [InlineData("every 1st do the dishes", "m:1:1", "do the dishes")]
+    [InlineData("jeden 3. Fr. Müller anrufen", "m:1:3", "Fr. Müller anrufen")]
+    public void A_day_of_the_month_before_a_word_that_is_no_weekday(string text, string rule, string title)
+    {
+        var r = P(text);
+        Assert.Equal(rule, r.Recurrence);
+        Assert.Equal(title, r.Title);
+    }
+
+    [Fact]
+    public void The_day_before_new_year()
+    {
+        var ctx = new ParseContext { Today = new DateOnly(2026, 12, 30), Now = new TimeOnly(10, 0) };
+        var r = QuickAddParser.Parse("Team every 1st monday", ctx);
+        Assert.Equal(("m:1:1x1", new DateOnly(2027, 1, 4), "Team"), (r.Recurrence, r.DueDate, r.Title));
+        r = QuickAddParser.Parse("Team every 3rd friday", ctx);
+        Assert.Equal(("m:1:3x5", new DateOnly(2027, 1, 15), "Team"), (r.Recurrence, r.DueDate, r.Title));
+        r = QuickAddParser.Parse("Team every 2nd monday", ctx);
+        Assert.Equal(("m:1:2x1", new DateOnly(2027, 1, 11), "Team"), (r.Recurrence, r.DueDate, r.Title));
     }
 
     [Fact]

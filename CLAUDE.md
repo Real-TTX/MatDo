@@ -63,6 +63,8 @@ src/MatDo.Domain                THE domain, a package for the whole family (MatD
   Parsing/QuickAddParser.cs     THE parser (pure): candidates per kind, accepted left to right (longer first, one per kind, labels many); the rest is the title
                                 Days in short (`ShortDays`: "mo", "Di.", "mor"; 1.5) are looked at only when no other day is in the text (`IsShortDay`); "so", "do", "sat", "sun", "tue" only where
                                 the text around them says a day; "Mo-Fr" and "Fr. Müller" are none. A weekday right before a date belongs to it ("Do, 24.12.")
+                                Repeats with an ordinal (1.6): "every 2nd monday" is the second of the month, "jeden 2. Montag" every other week (as "jeden zweiten"); a day of
+                                the year ("jeden 27. Januar") is y:1 whose first date is that day (`YearDay`); "every 5th friday" has no rule and is no repeat
   Parsing/Recurrence.cs         rules d:n, wd, w:n[:dows 1,4], m:n[:day|L|1x1|Lx5], y:n, options ;c (from the check-off) ;u=date (end); NextDue() for checking off
                                 (null after the end: completed), FirstOnOrAfter() for a start date; the parser also reads "bis 31.12.", "ab Erledigung", "every!"
   Parsing/KeywordKind.cs        the kinds of keywords (stored numbers)
