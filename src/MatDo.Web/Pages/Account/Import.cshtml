@@ -1,0 +1,114 @@
+@page "/Account/Import"
+@using MatDo.Services.Import
+@inject MatDo.Hosting.IDoHost Host
+@model MatDo.Pages.Account.ImportModel
+@{ Layout = "_MatDoLayout"; }
+@{
+    ViewData["Title"] = L["Import.Title"].Value;
+    ViewData["Crumbs"] = new List<(string, string?)> { (L["Settings.Title"].Value, Host.SettingsUrl), (L["Import.Title"].Value, null) };
+    ViewData["Width"] = "narrow";
+    var error = ViewData.ModelState["upload"]?.Errors.FirstOrDefault()?.ErrorMessage;
+}
+
+@if (Model.Result is { } r)
+{
+    <div class="mat-alert mat-alert--success" role="status" id="import-done">
+        @Ui.Icon("check-circle")
+        <div class="mat-alert__body">
+            <strong>@L["Import.Done"]</strong>
+            <p>@ImportModel.Numbers(r)</p>
+        </div>
+    </div>
+
+    @if (r.Skipped.Count > 0 || r.TooMany > 0)
+    {
+        <div class="mat-alert mat-alert--warning" role="status" id="import-skipped">
+            @Ui.Icon("alert")
+            <div class="mat-alert__body">
+                <strong>@L["Import.Skipped"]</strong>
+                <ul class="mat-alert__list">
+                    @foreach (var s in r.Skipped)
+                    {
+                        <li>@s.Name: @L["Import.Problem." + s.Problem]</li>
+                    }
+                    @if (r.TooMany > 0)
+                    {
+                        <li>@L["Import.TooMany", r.TooMany, TodoistReader.MaxTasks]</li>
+                    }
+                </ul>
+            </div>
+        </div>
+    }
+
+    @if (r.Checks.Count > 0)
+    {
+        <div class="mat-card" id="import-checks">
+            <div class="mat-card__head"><h2 class="mat-card__title">@Ui.Icon("alert")@L["Import.Checks"]</h2></div>
+            <ul class="mat-itemlist" aria-label="@L["Import.Checks"]">
+                @foreach (var c in r.Checks)
+                {
+                    <li class="mat-item">
+                        <a class="mat-item__main" asp-page="/Tasks/Edit" asp-route-id="@c.TaskId">
+                            <span class="mat-item__body">
+                                <span class="mat-item__title">@c.Task</span>
+                                <span class="mat-item__text">@ImportModel.Describe(c)</span>
+                            </span>
+                        </a>
+                    </li>
+                }
+            </ul>
+            @if (r.MoreChecks > 0)
+            {
+                <div class="mat-card__body"><p class="mat-muted">@L["Import.MoreChecks", r.MoreChecks]</p></div>
+            }
+        </div>
+    }
+
+    <div class="mat-card" id="import-projects">
+        <div class="mat-card__head"><h2 class="mat-card__title">@Ui.Icon("folder")@L["Projects.Title"]</h2></div>
+        <ul class="mat-itemlist" aria-label="@L["Projects.Title"]">
+            @foreach (var p in r.Projects)
+            {
+                <li class="mat-item">
+                    <a class="mat-item__main" asp-page="/Projects/View" asp-route-id="@p.Id">
+                        <span class="mat-item__body">
+                            <span class="mat-item__title">@(p.IsInbox ? L["Project.Inbox"].Value : p.Name)</span>
+                            <span class="mat-item__text">@L["Import.Count.Tasks", p.Tasks]</span>
+                        </span>
+                    </a>
+                </li>
+            }
+        </ul>
+        @if (r.Files > 0 || r.Assigned > 0)
+        {
+            <div class="mat-card__body">
+                @if (r.Files > 0)
+                {
+                    <p class="mat-muted">@L["Import.Files", r.Files]</p>
+                }
+                @if (r.Assigned > 0)
+                {
+                    <p class="mat-muted">@L["Import.Assigned", r.Assigned]</p>
+                }
+            </div>
+        }
+    </div>
+}
+
+<form class="mat-form" method="post" enctype="multipart/form-data" asp-page="/Account/Import" id="import-form" novalidate>
+    <partial name="_DoFormSummary" model="ViewData.ModelState" />
+    <div class="mat-card">
+        <div class="mat-card__head"><h2 class="mat-card__title">@Ui.Icon("upload")@L["Import.Todoist"]</h2></div>
+        <div class="mat-card__body mat-form">
+            <div class="mat-field @(error is null ? null : "is-invalid")">
+                <label class="mat-label" for="upload">@L["Import.File"]</label>
+                <div class="mat-upload" data-upload data-max-size="25MB">
+                    <input class="mat-upload__input" type="file" id="upload" name="upload" accept=".csv,.zip" required data-msg-required="@L["Import.FileRequired"]" aria-describedby="upload-hint upload-error" />
+                </div>
+                <span class="mat-hint" id="upload-hint">@L["Import.File.Hint"]</span>
+                <span class="mat-error" id="upload-error" aria-live="polite">@error</span>
+            </div>
+        </div>
+    </div>
+    <md-buttons save="@L["Import.Start"]" save-icon="upload" back="@Host.SettingsUrl" />
+</form>

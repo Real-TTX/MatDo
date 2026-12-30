@@ -15,6 +15,14 @@
     "en": "Download (JSON)",
     "de": "Herunterladen (JSON)"
   },
+  "Data.Import": {
+    "en": "Import",
+    "de": "Importieren"
+  },
+  "Data.Import.Text": {
+    "en": "Projects from Todoist, as CSV or as a whole backup.",
+    "de": "Projekte aus Todoist, als CSV oder als ganzes Backup."
+  },
   "Data.Delete": {
     "en": "Delete account",
     "de": "Konto löschen"
