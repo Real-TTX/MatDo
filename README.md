@@ -65,6 +65,7 @@ Die **Schlüsselwörter** legt jede Person unter *Einstellungen → Schlüsselw�
 **Oberfläche**
 - **Englisch und Deutsch** (EN / DE): Sprache aus dem Konto, sonst aus dem Umschalter der Anmeldeseite, sonst aus dem Browser. Datumsangaben, Wiederholungen, Meldungen und die Antworten des Webhooks folgen der Sprache; die Schnelleingabe versteht immer beide
 - **Menü-Umschalter unten** im Menü: *Aufgaben*, *Einstellungen* (Profil, Schlüsselwörter, Webhooks, Benachrichtigungen, Hotkeys, Passwort, Deine Daten) und – für Administratoren – *Administration* (Benutzer, System)
+- **Import aus Todoist** (*Einstellungen → Deine Daten*): ein Projekt (CSV) oder ein ganzes Backup (ZIP) mit Abschnitten, Unteraufgaben, Labels, Prioritäten, Terminen, Wiederholungen, Fristen und Kommentaren; danach steht da, welche Aufgaben zu prüfen sind (Todoist exportiert z. B. den Beginn einer Wiederholung nicht)
 - **Deine Daten (DSGVO):** alles als JSON herunterladen und das Konto endgültig löschen; Team-Projekte bleiben beim Team
 - Design von [MatDesign](https://github.com/Real-TTX/MatDesign) (MatUi), hell/dunkel, Smartphone. Das erste Konto ist der Administrator.
 
