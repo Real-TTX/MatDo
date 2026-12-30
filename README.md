@@ -45,7 +45,7 @@ Selbst gehostet: ein App-Container und PostgreSQL. Port **6006**.
 | Datum | heute, morgen, übermorgen, am Freitag, nächsten Montag, übernächsten Freitag, in 3 Tagen, nächste Woche, **nächste Woche Mittwoch**, **Mittwoch nächster Woche**, übernächste Woche, am Wochenende, Monatsende, 24.12., 24.12.2027, 24. Dezember, 2026-12-24 · today, tomorrow, next friday, **next week friday**, week after next, Dec 24 |
 | Uhrzeit | um 15 Uhr, 15:30, 9.30 Uhr, um halb 4, um 7 abends, morgen früh, heute Abend, 3pm, **in 10 min**, **in 2 Stunden**, in einer halben Stunde · in 15 minutes, in an hour |
 | Erinnerung | *„Erinnerung in 10 min an Waffel“* → „Waffel“ in 10 Minuten · *„Remind me tomorrow at 8 to call Bob“* → „call Bob“ |
-| Wiederholung | täglich, jeden Tag, werktags, jeden Montag, jede Woche, alle 2 Wochen, jeden Monat, jeden 15., jährlich · every day, every monday |
+| Wiederholung | täglich, jeden Tag, werktags, jeden Montag, jede Woche, alle 2 Wochen, jeden Monat, jeden 15., jeden 1. Montag, jeden letzten Tag, jeden 27. Januar, jedes Wochenende, jedes Quartal, jährlich · every day, every monday, every 3rd friday, every jan 27 |
 | Projekt / Abschnitt | `#Projekt` (auch mit Leerzeichen, z. B. `#Haus und Garten`), `/Abschnitt` |
 | Label / Priorität | `@label`, `p1` … `p4` |
 | Frist | `{Freitag}` |
