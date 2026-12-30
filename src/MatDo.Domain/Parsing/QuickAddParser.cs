@@ -143,6 +143,9 @@ public static partial class QuickAddParser
 
         public int? Minutes { get; init; }
 
+        /// <summary>The day of a yearly repeat that names it ("jeden 27. Januar").</summary>
+        public (int Month, int Day)? YearDay { get; init; }
+
         /// <summary>A day in two or three letters ("mo", "fri"): it counts only when the text names no other day ("Mo anrufen 24.12.").</summary>
         public bool IsShortDay { get; init; }
 
@@ -213,7 +216,7 @@ public static partial class QuickAddParser
             rule = rule with { FromDone = rule.FromDone || fromDone, Until = until };
             result.Recurrence = rule.ToString();
             result.RecurrenceText = string.Join(' ', ruleWords);
-            result.DueDate = result.DueDate is { } start ? Recurrence.FirstOnOrAfter(result.Recurrence, start) : rec.Date;
+            result.DueDate = result.DueDate is { } start ? FirstOf(result.Recurrence, rec.YearDay, start) : rec.Date;
         }
 
         // a time without a day: today, or tomorrow when the time has passed already
@@ -615,26 +618,41 @@ public static partial class QuickAddParser
     private const string Plurals = "montags|dienstags|mittwochs|donnerstags|freitags|samstags|sonnabends|sonntags|mondays|tuesdays|wednesdays|thursdays|fridays|saturdays|sundays";
     private const string PluralList = $"(?:{Plurals})(?:{ListJoin}(?:{Plurals}))*";
 
-    private const string Ordinals = "ersten|zweiten|dritten|vierten|letzten|first|second|third|fourth|last";
+    private const string Ordinals = "ersten|zweiten|dritten|vierten|letzten|first|second|third|fourth|last|[1-4](?:\\.|st|nd|rd|th)";
+
+    // the weekday after an ordinal, also short ("3rd fri", "1. Mo"); "do" and "so" are other words, too: with a capital, at the end, before a time or "im Monat"
+    private const string OrdinalDay = $"(?:{Weekdays}|{SureDay}|(?:sat|sun|tue|(?-i:Do|So)){WEnd}|(?:do|so)\\.?(?=\\s*$|{InTheMonth}|\\s+(?:{ClockAfter}|(?:um|at)\\s+\\d)))";
+
+    // a number that is a day of the month: not "5th friday" – there is no rule for a fifth weekday, and the 5th would be wrong
+    private const string NoWeekdayNumber = $"(?!5(?:\\.|st|nd|rd|th)\\s+{OrdinalDay}(?![\\p{{L}}\\p{{N}}_]))";
     private const string InTheMonth = "\\s+(?:im\\s+monat|des\\s+monats|eines\\s+monats|jeden\\s+monats|of\\s+(?:the|each|every)\\s+month|in\\s+the\\s+month)";
 
-    // the day in a month: "am 15.", "on the 15th", "am letzten Tag", "am ersten Montag"
-    private const string MonthDetail = $"\\s+(?:am|an|on\\s+the|on)\\s+(?:(?<mday>\\d{{1,2}})(?:\\.|st|nd|rd|th)?|(?<mlast>letzten\\s+tag|last\\s+day)|(?<mord>{Ordinals})\\s+(?<modow>{Weekdays}))";
+    // the day in a month: "am 15.", "on the 15th", "am letzten Tag", "am ersten Montag", "on the 3rd friday"
+    private const string MonthDetail = $"\\s+(?:am|an|on\\s+the|on)\\s+(?:(?<mord>{Ordinals})\\s+(?<modow>{OrdinalDay})|{NoWeekdayNumber}(?<mday>\\d{{1,2}})(?:\\.|st|nd|rd|th)?|(?<mlast>letzten\\s+tag|last\\s+day))";
 
     // "jeden" / "every" with "!" counts from the check-off (as in Todoist: "every! 3 months")
     private static readonly Regex RecurrenceRegex = new(
-        $"{B}(?:(?<daily>täglich|taeglich|daily|jeden\\s+tag|every\\s+day)"
-        + "|(?<weekdays>werktags|jeden\\s+werktag|every\\s+weekday|every\\s+workday)"
-        + $"|(?<weekly>wöchentlich|woechentlich|weekly|jede\\s+woche|every\\s+week)(?:\\s+(?:(?:am|an|on)\\s+)?(?<wdows>{DayList}))?"
-        + $"|(?<monthly>monatlich|monthly|jeden\\s+monat|every\\s+month)(?:{MonthDetail})?"
-        + "|(?<yearly>jährlich|jaehrlich|yearly|annually|jedes\\s+jahr|every\\s+year)"
-        + "|(?:jeden|jedes|every)(?<bang>!)?\\s+(?<mlast>monatsletzten|monatsende|letzten\\s+(?:tag\\s+)?(?:des|im)\\s+monats?|last\\s+day\\s+of\\s+(?:the|each|every)\\s+month|end\\s+of\\s+(?:the\\s+)?month)"
-        + $"|(?:jeden|jede|jedes|every)(?<bang>!)?\\s+(?<nth>zweite[ns]?|dritte[ns]?|vierte[ns]?|other|second|third|fourth)\\s+(?<nunit>tag|woche|monat|jahr|day|week|month|year)(?:\\s+(?:(?:am|an|on)\\s+)?(?<wdows>{DayList}))?"
-        + $"|(?:jeden|every)(?<bang>!)?\\s+(?<mord>{Ordinals})\\s+(?<modow>{Weekdays})(?<inmonth>{InTheMonth})?"
+        $"{B}(?:(?<daily>täglich|taeglich|daily|(?:jeden|every)(?<bang>!)?\\s+(?:tag|day))"
+        + "|(?<weekdays>werktags|(?:jeden|every)(?<bang>!)?\\s+(?:werktag|weekday|workday))"
+        + $"|(?<weekly>wöchentlich|woechentlich|weekly|(?:jede|every)(?<bang>!)?\\s+(?:woche|week))(?:\\s+(?:(?:am|an|on)\\s+)?(?<wdows>{DayList}))?"
+        + $"|(?<monthly>monatlich|monthly|(?:jeden|every)(?<bang>!)?\\s+(?:monat|month))(?:{MonthDetail})?"
+        // not "every quarter of an hour"
+        + $"|(?<quarterly>(?:jedes|every)(?<bang>!)?\\s+(?:quartal|quarter))(?!\\s+(?:of|hour|past|to)(?!\\p{{L}}))(?:{MonthDetail})?"
+        + "|(?<yearly>jährlich|jaehrlich|yearly|annually|(?:jedes|every)(?<bang>!)?\\s+(?:jahr|year))"
+        // a day of the year: "jeden 27. Januar", "every 27th of january", "every jan 27", "jeden 24.12."
+        + $"|(?:jeden|every)(?<bang>!)?\\s+(?:(?<yday>\\d{{1,2}})(?:\\.|st|nd|rd|th)?\\s*(?:of\\s+)?(?<ymon>{Months})\\.?|(?<ymon>{Months})\\.?\\s+(?<yday>\\d{{1,2}})(?:st|nd|rd|th)?(?![:.]\\d|\\s*(?:uhr|am|pm|o'clock)(?!\\p{{L}}))|(?<yday>\\d{{1,2}})\\.(?<ymonth>\\d{{1,2}})\\.)"
+        + $"|(?:jedes|every)(?<bang>!)?\\s+(?:(?<other>zweite|andere|2\\.|other|second|2nd)\\s+)?(?<weekend>wochenende|weekend)"
+        + "|(?:jeden|jedes|every)(?<bang>!)?\\s+(?<mlast>monatsletzten|monatsende|letzten\\s+(?:tag\\s+)?(?:des|im)\\s+monats?|last\\s+day\\s+of\\s+(?:the|each|every)\\s+month|end\\s+of\\s+(?:the\\s+)?month"
+        // "every last day of school" is something else
+        + "|(?:letzten\\s+tag|last\\s+day)(?!\\s+(?:of|in|before|des|der|im|vom|vor)(?!\\p{L})))"
+        // "every 15th day of the month" is the 15th, "every 15th day" every 15 days
+        + $"|(?:jeden|every)(?<bang>!)?\\s+(?<mday>\\d{{1,2}})(?:\\.|st|nd|rd|th)\\s+(?:tag|day){InTheMonth}"
+        + $"|(?:jeden|jede|jedes|every)(?<bang>!)?\\s+(?<nth>zweite[ns]?|dritte[ns]?|vierte[ns]?|other|second|third|fourth|(?:[2-9]|[1-9]\\d)(?:\\.|st|nd|rd|th))\\s+(?<nunit>tag|woche|monat|jahr|day|week|month|year)(?:\\s+(?:(?:am|an|on)\\s+)?(?<wdows>{DayList}))?"
+        + $"|(?:jeden|every)(?<bang>!)?\\s+(?<mord>{Ordinals})\\s+(?<modow>{OrdinalDay})(?<inmonth>{InTheMonth})?"
         + $"|(?:jeden|jede|every)(?<bang>!)?\\s+(?:(?<other>anderen|other)\\s+)?(?<dows>{DayList})"
         + $"|(?<pdows>{PluralList})"
         + $"|(?:alle|every)(?<bang>!)?\\s+{Number}\\s+(?<unit>tage?n?|wochen?|monate?n?|jahre?n?|days?|weeks?|months?|years?)(?:\\s+(?:(?:am|an|on)\\s+)?(?<wdows>{DayList})|{MonthDetail})?"
-        + "|(?:jeden|every)(?<bang>!)?\\s+(?<mday>\\d{1,2})(?:\\.|st|nd|rd|th)?(?:\\s+(?:des\\s+monats|of\\s+the\\s+month))?"
+        + $"|(?:jeden|every)(?<bang>!)?\\s+{NoWeekdayNumber}(?<mday>\\d{{1,2}})(?:\\.|st|nd|rd|th)?(?:\\s+(?:des\\s+monats|of\\s+the\\s+month))?"
         + ")(?![\\p{L}\\p{N}_])",
         Opt);
 
@@ -653,14 +671,56 @@ public static partial class QuickAddParser
                 rule += ";c";
             }
 
-            var c = new Candidate { Kind = TokenKind.Recurrence, Start = m.Index, Length = m.Length, Rule = rule, Date = Recurrence.FirstOnOrAfter(rule, ctx.Today), Name = m.Value };
+            (int Month, int Day)? yearDay = m.Groups["yday"].Success ? (MonthOf(m), Int(m, "yday")) : null;
+            var c = new Candidate
+            {
+                Kind = TokenKind.Recurrence, Start = m.Index, Length = m.Length, Rule = rule, YearDay = yearDay, Date = FirstOf(rule, yearDay, ctx.Today), Name = m.Value,
+            };
             c.Slots.Add(Slot.Recurrence);
             list.Add(c);
         }
     }
 
+    private static int MonthOf(Match m) => m.Groups["ymonth"].Success ? Int(m, "ymonth") : Month(m.Groups["ymon"].Value);
+
+    /// <summary>The first day of a repeat on or after a start; a yearly one that names its day begins there (29 February: in the next leap year).</summary>
+    private static DateOnly FirstOf(string rule, (int Month, int Day)? yearDay, DateOnly start)
+    {
+        if (yearDay is not { } day)
+        {
+            return Recurrence.FirstOnOrAfter(rule, start);
+        }
+
+        // two leap years are at most eight years apart
+        for (var year = start.Year; year <= start.Year + 8; year++)
+        {
+            if (MakeDate(year, day.Month, day.Day) is { } date && date >= start)
+            {
+                return date;
+            }
+        }
+
+        return start;
+    }
+
     private static string? RuleOf(Match m)
     {
+        if (m.Groups["yday"].Success)
+        {
+            // a day that no year has ("31 february") is none; 2028 is a leap year
+            return MakeDate(2028, MonthOf(m), Int(m, "yday")) is null ? null : "y:1";
+        }
+
+        if (m.Groups["weekend"].Success)
+        {
+            return m.Groups["other"].Success ? "w:2:6" : "w:1:6";
+        }
+
+        if (m.Groups["quarterly"].Success)
+        {
+            return "m:3" + MonthPart(m);
+        }
+
         if (m.Groups["daily"].Success)
         {
             return "d:1";
@@ -707,9 +767,9 @@ public static partial class QuickAddParser
 
         if (m.Groups["nunit"].Success)
         {
-            // "jeden zweiten Tag", "jede dritte Woche am Montag", "every other month"
+            // "jeden zweiten Tag", "jede dritte Woche am Montag", "every other month", "every 10th day"
             var w = m.Groups["nth"].Value.ToLowerInvariant();
-            var n = w.StartsWith("zw", StringComparison.Ordinal) || w is "other" or "second" ? 2 : w.StartsWith("dr", StringComparison.Ordinal) || w == "third" ? 3 : 4;
+            var n = char.IsAsciiDigit(w[0]) ? OrdinalNumber(w) : w.StartsWith("zw", StringComparison.Ordinal) || w is "other" or "second" ? 2 : w.StartsWith("dr", StringComparison.Ordinal) || w == "third" ? 3 : 4;
             var unit = m.Groups["nunit"].Value.ToLowerInvariant();
             var letter = unit[0] is 't' or 'd' ? 'd' : unit[0] == 'w' ? 'w' : unit[0] == 'm' ? 'm' : 'y';
             return letter == 'w' && m.Groups["wdows"].Success ? $"w:{n}:{DaysOf(m.Groups["wdows"].Value)}"
@@ -726,8 +786,9 @@ public static partial class QuickAddParser
         {
             var dow = Iso(Weekday(m.Groups["modow"].Value));
             var ord = Ordinal(m.Groups["mord"].Value);
-            // "jeden zweiten Montag" is every other week; "jeden zweiten Montag im Monat" the second one of the month
-            return ord == "2" && !m.Groups["inmonth"].Success ? $"w:2:{dow}" : $"m:1:{ord}x{dow}";
+            // "jeden zweiten Montag" and "jeden 2. Montag" are every other week; "jeden zweiten Montag im Monat" and "every 2nd monday" the second one of the month
+            var fortnight = m.Groups["mord"].Value.ToLowerInvariant() is "zweiten" or "second" or "2.";
+            return fortnight && !m.Groups["inmonth"].Success ? $"w:2:{dow}" : $"m:1:{ord}x{dow}";
         }
 
         if (m.Groups["dows"].Success)
@@ -764,8 +825,12 @@ public static partial class QuickAddParser
         return m.Groups["mord"].Success ? $":{Ordinal(m.Groups["mord"].Value)}x{Iso(Weekday(m.Groups["modow"].Value))}" : string.Empty;
     }
 
+    // "2nd", "3." -> 2, 3
+    private static int OrdinalNumber(string word) => int.Parse(string.Concat(word.TakeWhile(char.IsAsciiDigit)), CultureInfo.InvariantCulture);
+
     private static string Ordinal(string word) => word.ToLowerInvariant() switch
     {
+        var w when char.IsAsciiDigit(w[0]) => w[..1],
         "ersten" or "first" => "1",
         "zweiten" or "second" => "2",
         "dritten" or "third" => "3",
