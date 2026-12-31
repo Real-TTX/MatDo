@@ -367,7 +367,7 @@ public static partial class TodoistReader
         {
             var hasDate = parse.Tokens.Any(t => t.Kind == TokenKind.Date);
 
-            // a day beside a rule is where it starts only when the words say so: otherwise the rule was read wrong ("every 3rd friday" is not the 3rd)
+            // a day beside a rule is where it starts only when the words say so: otherwise the rule was read wrong
             if (hasDate && !StartWord().IsMatch(rest))
             {
                 return null;
