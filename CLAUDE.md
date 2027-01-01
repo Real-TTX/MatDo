@@ -152,7 +152,7 @@ src/MatDo                       the standalone shell (the files below that are n
   `/Tasks/Completed` lists the check-offs (one row per time, under a heading per day in the person's zone while sorted by time), the task page shows its history (with `→ NextDue` of a repeating check-off) and reopens a completed task (Reopen, also one completed without a check-off), `/Teams/Putzplan?id=` shows a team's week person by person.
 - **Views of a project** (`Project.View`, field `view` of the API for apps and of ThixDo's format: `list` | `board` | `calendar`, the project's, as in Todoist –
   every device and member sees the same; everyone who sees the project may switch it, page handler `View` and `PATCH projects/{id}` alone; an unknown name of a
-  newer client is kept and shown as the list). `Pages/Projects/View` draws the list, `_Board` or `_Calendar`, all from the server (the first frame is the finished
+  newer client is kept and shown as the list). `Pages/Projects/View` draws the list, `_Board` or `_TaskCalendar` (shared), all from the server (the first frame is the finished
   page). MatUi has no board and its schedule (LIST-14) cannot drag, so both are made of MatUi lists, buttons, `mat-seg` and tokens after LIST-14/LIST-15 (a MatUi
   control for them belongs to MatDesign). **Board**: a column per section plus "Ohne Abschnitt" (`_TaskList` with `Board`: cards, no swipes, the handle, the
   priority written); a card is a task of its own (its sub-tasks counted); `POST /api/app/tasks/{id}/move { sectionId, ids }` (sub-tasks along, a sub-task becomes
@@ -160,6 +160,10 @@ src/MatDo                       the standalone shell (the files below that are n
   `day`), repeating tasks rolled forward as dimmed occurrences that are not dragged (only the task moves, `/api/app/tasks/{id}/due` keeps time and rule = this
   date only, as iOS `Schedule.resolve`), the tasks without a date in a strip (a drop there clears the date). `data-*` attributes are always written by Razor, even
   null: write the optional ones with `Html.Raw` (views.js and live.js look for `[data-drag-task]`, `[data-md-dragging]`).
+- **Views of all tasks** (`Pages/Tasks/Index`, "Filters & search"): the same switch list | board | calendar, here the browser's (cookie `md-tasks`; a project keeps its own).
+  Board = `_ProjectBoard`: a column per project with a task (the inbox always, not with a filter), `TaskListModel.BoardProject` → `data-board-project`: a card dropped there goes
+  through `/tasks/{id}/project`, its place is the sorting's. The calendar is the one of a project: `CalendarModel.BuildAsync` (Controls) and the shared `_TaskCalendar`. The head of a
+  page is one row (`.mat-page__actions`) that goes under the title when it does not fit beside it. E2E at three widths: `tests/e2e/taskviews.mjs`.
 - **How long a task takes and the timeline of Heute** (`Pages/Today`, switch List | Timeline in the cookie `md-today`; `_Timeline`, `DayTimeline`, day.js, `DayPlan` of
   the domain): `Task.DurationMinutes` (1–1440, stands without a date too; the parser reads "30 min", "2h", "9–10:30") and `Task.PlannedAt` (the time of just this occurrence of a
   repeating task, valid only while its day is the `DueDate`). **Where a task stands is `TaskRules.TimeOf`** (`TaskRow.DueTime` has it already), never `Task.DueTime` alone: lists,
