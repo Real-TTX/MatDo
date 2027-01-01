@@ -1,0 +1,21 @@
+@model List<MatDo.Pages.Tasks.ProjectColumn>
+@*
+    The board of all tasks: a column per project, its name leads to the project. A card moves to another project (views.js, data-board-project: POST
+    /api/app/tasks/{id}/project, sub-tasks along); within its project it has the place of the sorting. Columns, cards and editors as on the board of a project.
+*@
+<p class="mat-sr-only" id="md-board-help">@L["Board.HelpProjects"]</p>
+<div class="md-board" data-board aria-label="@L["Projects.Views.Board"]">
+    @foreach (var col in Model)
+    {
+        <section class="md-board__col" aria-labelledby="h-@col.List.Id" data-board-col data-drop-name="@col.Name">
+            <div class="md-board__head">
+                <h2 class="md-board__title" id="h-@col.List.Id"><a asp-page="/Projects/View" asp-route-id="@col.Id">@if (col.IsInbox) { @Ui.Icon("inbox") } else { @Ui.Icon("hash", null, col.Color) }<span data-board-name>@col.Name</span></a> <span class="md-group__count" data-board-count>@col.List.Rows.Count</span></h2>
+            </div>
+            <partial name="_TaskList" model="col.List" />
+            @if (col.Editor is not null)
+            {
+                <partial name="_QuickAdd" model="col.Editor" />
+            }
+        </section>
+    }
+</div>

@@ -77,6 +77,7 @@
   "Board.AddColumn": { "en": "Add column", "de": "Spalte hinzufügen" },
   "Board.Move": { "en": "Move “{0}”", "de": "„{0}“ verschieben" },
   "Board.Help": { "en": "Drag a card by its handle into another column or to another place. With the keyboard: Space picks it up, the arrow keys move it, Space puts it down, Escape takes it back.", "de": "Zieh eine Karte an ihrem Griff in eine andere Spalte oder an eine andere Stelle. Mit der Tastatur: Leertaste nimmt sie auf, die Pfeiltasten bewegen sie, Leertaste legt sie ab, Esc nimmt sie zurück." },
+  "Board.HelpProjects": { "en": "Drag a card by its handle into the column of another project. With the keyboard: Space picks it up, the left and right arrow keys move it, Space puts it down, Escape takes it back.", "de": "Zieh eine Karte an ihrem Griff in die Spalte eines anderen Projekts. Mit der Tastatur: Leertaste nimmt sie auf, die Pfeiltasten links und rechts bewegen sie, Leertaste legt sie ab, Esc nimmt sie zurück." },
   "Calendar.Help": { "en": "Drag a task onto a day to move it there, onto “No date” to take its date away. A day’s number adds a task on that day.", "de": "Zieh eine Aufgabe auf einen Tag, um sie dorthin zu verschieben, auf „Ohne Datum“, um ihr das Datum zu nehmen. Die Zahl eines Tages legt eine Aufgabe an diesem Tag an." },
   "Calendar.Today": { "en": "Today", "de": "Heute" },
   "Calendar.PrevMonth": { "en": "Previous month", "de": "Vorheriger Monat" },

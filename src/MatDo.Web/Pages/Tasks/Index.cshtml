@@ -4,17 +4,51 @@
 @{
     ViewData["Title"] = L["Filter.Title"].Value;
     ViewData["ActiveNav"] = "filter";
-    ViewData["Width"] = "narrow";
+    ViewData["OwnHead"] = true;
+    ViewData["Width"] = Model.View == ProjectViews.List ? "narrow" : "wide";
+    var views = new (string Value, string Icon, string Label)[]
+    {
+        (ProjectViews.List, "list", L["Projects.Views.List"].Value),
+        (ProjectViews.Board, "columns", L["Projects.Views.Board"].Value),
+        (ProjectViews.Calendar, "calendar", L["Projects.Views.Calendar"].Value),
+    };
 }
 
 @section TopActions {
     <partial name="_ToolbarTop" model="Model.Toolbar" />
 }
 
-<div class="mat-list md-view">
+<div class="mat-page__head">
+    <div class="mat-page__title">
+        <h1>@L["Filter.Title"]</h1>
+        <p class="mat-page__sub">@Model.Toolbar.Counted(Model.Toolbar.Matching)</p>
+    </div>
+    <div class="mat-page__actions">
+        @* the list, the board (a column per project) or the calendar of all tasks: remembered by this browser *@
+        <form class="md-viewswitch" method="post" asp-page-handler="View">
+            <input type="hidden" name="returnUrl" value="@Model.Here" />
+            <div class="mat-seg" role="group" aria-label="@L["Lists.View"]">
+                @foreach (var v in views)
+                {
+                    <button type="submit" class="mat-seg__btn" name="view" value="@v.Value" aria-pressed="@(Model.View == v.Value ? "true" : "false")" aria-label="@v.Label" data-tip="@v.Label">@Ui.Icon(v.Icon)<span>@v.Label</span></button>
+                }
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="mat-list md-view md-view--@Model.View">
     <partial name="_DoToolbar" model="Model.Toolbar" />
 
-    @if (Model.List.Rows.Count == 0)
+    @if (Model.Calendar is not null)
+    {
+        <partial name="_TaskCalendar" model="Model.Calendar" />
+    }
+    else if (Model.View == ProjectViews.Board && Model.Board.Count > 0)
+    {
+        <partial name="_ProjectBoard" model="Model.Board" />
+    }
+    else if (Model.List.Rows.Count == 0)
     {
         <div class="mat-empty">
             <span class="mat-empty__icon">@Ui.Icon("search")</span>
@@ -28,5 +62,8 @@
         <partial name="_TaskList" model="Model.List" />
     }
 
-    <partial name="_DoPager" model="Model.Pager" />
+    @if (Model.View == ProjectViews.List)
+    {
+        <partial name="_DoPager" model="Model.Pager" />
+    }
 </div>

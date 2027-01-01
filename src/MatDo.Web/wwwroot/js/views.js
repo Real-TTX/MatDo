@@ -1,8 +1,9 @@
-/* MatDo: the board and the calendar of a project (Pages/Projects/_Board.cshtml, _Calendar.cshtml).
+/* MatDo: the board and the calendar of a project (Pages/Projects/_Board.cshtml, Shared/_TaskCalendar.cshtml) and of all tasks (Pages/Tasks/_ProjectBoard.cshtml).
 
    - Board: a card moves by its handle (any pointer; with a mouse also by the card itself): into another column = another section, within a column = the
      order (POST /api/app/tasks/{id}/move { sectionId, ids }: the section, then the order of that column). With the keyboard: Space or Enter on the handle
      picks the card up, the arrow keys move it (left/right: the next column), Space or Enter puts it down, Escape takes it back; a live region says where it is.
+     On the board of all tasks a column is a project (data-board-project, POST /api/app/tasks/{id}/project) and the order is the one of the sorting.
    - Calendar: a task is dragged onto a day (a mouse at once, a finger after holding it still for a moment) – POST /api/app/tasks/{id}/due: the day changes,
      its time and repetition stay (a repeating task moves only this date) – or onto "No date" (the date goes). The later dates of a repeating task are only
      shown. The number of a day opens the quick add with that day; on a phone the month is compact: a tap chooses the day, whose list stands under it.
@@ -43,7 +44,7 @@
 
   // ---- the board ---------------------------------------------------------------------------------------------------
   function cardsOf(list) { return Array.prototype.slice.call(list.querySelectorAll(':scope > [data-drag-task="board"]')); }
-  function columnName(list) { var h = list.closest('[data-board-col]').querySelector('.md-board__title'); return h ? h.firstChild.textContent.trim() : ''; }
+  function columnName(list) { var h = list.closest('[data-board-col]').querySelector('.md-board__title'); return h ? (h.querySelector('[data-board-name]') || h.firstChild).textContent.trim() : ''; }
   function counts() {
     Array.prototype.forEach.call(document.querySelectorAll('[data-board-col]'), function (col) {
       var n = col.querySelector('[data-board-count]'), list = col.querySelector('[data-board-list]');
@@ -54,15 +55,24 @@
   // the card was put down: its section (when it changed) and the order of its column are saved; a failure puts it back
   function commitCard(card, from) {
     var list = card.parentNode;
+    card.mdHome = null;
     if (list === from.list && card.nextElementSibling === from.next) { return; }
     counts();
+    var project = list.getAttribute('data-board-project');
+    if (project) {
+      // the board of all tasks: a column is a project, the order is the one of the sorting (the page is drawn anew)
+      post(MatDoHost.api('/tasks/') + card.getAttribute('data-task') + '/project', { projectId: parseInt(project, 10) })
+        .then(function () { toastAfterReload(t('Js.Board.Moved', titleOf(card))); })
+        .catch(function () { restoreCard(card, from); toast(t('Js.Board.Failed'), 'danger'); });
+      return;
+    }
     var section = list.getAttribute('data-section');
     var ids = cardsOf(list).map(function (c) { return parseInt(c.getAttribute('data-task'), 10); });
     post(MatDoHost.api('/tasks/') + card.getAttribute('data-task') + '/move', { sectionId: section ? parseInt(section, 10) : null, ids: ids })
       .then(function () { if (list !== from.list) { toast(t('Js.Board.Moved', titleOf(card))); } })
       .catch(function () { restoreCard(card, from); toast(t('Js.Board.Failed'), 'danger'); });
   }
-  function restoreCard(card, from) { from.list.insertBefore(card, from.next && from.next.parentNode === from.list ? from.next : null); counts(); }
+  function restoreCard(card, from) { card.mdHome = null; from.list.insertBefore(card, from.next && from.next.parentNode === from.list ? from.next : null); counts(); }
 
   // where a card dragged to (x, y) goes: the column under the pointer, before the first card whose middle is below it
   function placeCard(card, x, y) {
@@ -77,6 +87,11 @@
       if (y < r.top + r.height / 2) { before = c; return true; }
       return false;
     });
+    if (list.hasAttribute('data-board-project')) {
+      // within its own project the card stays where the sorting has it
+      if (!card.mdHome) { card.mdHome = { list: card.parentNode, next: card.nextElementSibling }; }
+      if (list === card.mdHome.list) { before = card.mdHome.next; }
+    }
     if (card.parentNode !== list || card.nextElementSibling !== before) { list.insertBefore(card, before); }
   }
 
@@ -103,6 +118,7 @@
       moving = true;
       setTimeout(function () { moving = false; }, 0);
       var list = card.parentNode, cards = cardsOf(list), i = cards.indexOf(card);
+      if (list.hasAttribute('data-board-project') && (key === 'ArrowUp' || key === 'ArrowDown')) { e.preventDefault(); return; }
       if (key === 'ArrowUp' && i > 0) { list.insertBefore(card, cards[i - 1]); }
       else if (key === 'ArrowDown' && i < cards.length - 1) { list.insertBefore(card, cards[i + 1].nextElementSibling); }
       else if (key === 'ArrowLeft' || key === 'ArrowRight') {

@@ -1,7 +1,7 @@
-@model MatDo.Pages.Projects.ViewModel
+@model CalendarModel
 @using System.Globalization
 @*
-    The calendar of a project (its view "calendar", after MatDesign LIST-14): a month (the weeks that hold it, Monday first) or a week, paged with Previous,
+    The calendar of a project (its view "calendar") and of all tasks (Tasks/Index), after MatDesign LIST-14: a month (the weeks that hold it, Monday first) or a week, paged with Previous,
     Today and Next, the title names the period and its calendar week. The tasks stand on their due day (time first); the later dates of a repeating task are
     shown dimmed with the repeat icon (they open the task, they are not moved: the task moves only as a whole, ProjectCalendar). The tasks without a date are
     a strip under it. calendar.js: a task dragged onto a day gets that day (POST /api/app/tasks/{id}/due: time and repetition stay, so a repeating task moves
@@ -11,7 +11,7 @@
     the finished calendar.
 *@
 @{
-    var c = Model.Calendar!;
+    var c = Model;
     var week = c.Mode == ProjectCalendar.Week;
     var prev = ProjectCalendar.Step(c.Mode, c.Anchor, -1);
     var next = ProjectCalendar.Step(c.Mode, c.Anchor, 1);
@@ -22,7 +22,7 @@
         var t = item.Row;
         // a later date of a repeating task is at its own time, whatever this one was moved to
         var at = item.Occurrence ? t.OwnTime : t.DueTime;
-        var label = (at is { } tm ? Dates.Span(tm, t.Minutes) + " · " : "") + t.Content;
+        var label = (at is { } tm ? Dates.Span(tm, t.Minutes) + " · " : "") + t.Content + (c.ShowProject ? " · " + (t.ProjectIsInbox ? L["Project.Inbox"].Value : t.ProjectName) : "");
         <li class="md-cal__task @Ui.PriorityClass(t.Priority) @(item.Occurrence ? "is-occurrence" : "")" data-priority="@t.Priority" data-project="@t.ProjectId" data-due="@(t.DueDate is { } dd ? Dates.Iso(dd) : null)" data-subtasks="@t.SubTasks"
             @Html.Raw(item.Occurrence ? "" : $"data-task=\"{t.Id}\"") @Html.Raw(drag && !item.Occurrence ? "data-drag-task=\"calendar\"" : "") @Html.Raw(t.Recurrence is null ? "" : "data-repeats")>
             @if (item.Occurrence)
@@ -33,7 +33,7 @@
             {
                 <form class="md-task__check md-cal__check" method="post" asp-page="/Tasks/Add" asp-page-handler="Complete" data-task-toggle>
                     <input type="hidden" name="id" value="@t.Id" />
-                    <input type="hidden" name="ReturnUrl" value="@Model.Here" />
+                    <input type="hidden" name="ReturnUrl" value="@Model.ReturnUrl" />
                     <button type="submit" class="md-check md-check--sm @Ui.PriorityClass(t.Priority)" aria-label="@L["Tasks.Complete"]: @t.Content" title="@L["Tasks.Complete"]">@Ui.Icon("check")</button>
                 </form>
             }
