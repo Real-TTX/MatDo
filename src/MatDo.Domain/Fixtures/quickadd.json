@@ -7749,6 +7749,292 @@
       }
     },
     {
+      "text": "Müll rausbringen jede 3 Monate",
+      "expect": {
+        "title": "Müll rausbringen",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": "2026-10-19",
+        "dueTime": null,
+        "durationMinutes": null,
+        "recurrence": "m:3",
+        "recurrenceText": "jede 3 Monate",
+        "deadline": null,
+        "description": null,
+        "tokens": [
+          {
+            "kind": "recurrence",
+            "start": 17,
+            "length": 13,
+            "text": "jede 3 Monate"
+          }
+        ]
+      }
+    },
+    {
+      "text": "Müll rausbringen jedes 3 Monate",
+      "expect": {
+        "title": "Müll rausbringen",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": "2026-10-19",
+        "dueTime": null,
+        "durationMinutes": null,
+        "recurrence": "m:3",
+        "recurrenceText": "jedes 3 Monate",
+        "deadline": null,
+        "description": null,
+        "tokens": [
+          {
+            "kind": "recurrence",
+            "start": 17,
+            "length": 14,
+            "text": "jedes 3 Monate"
+          }
+        ]
+      }
+    },
+    {
+      "text": "Müll rausbringen jeden 3 Monate",
+      "expect": {
+        "title": "Müll rausbringen",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": "2026-10-19",
+        "dueTime": null,
+        "durationMinutes": null,
+        "recurrence": "m:3",
+        "recurrenceText": "jeden 3 Monate",
+        "deadline": null,
+        "description": null,
+        "tokens": [
+          {
+            "kind": "recurrence",
+            "start": 17,
+            "length": 14,
+            "text": "jeden 3 Monate"
+          }
+        ]
+      }
+    },
+    {
+      "text": "Müll rausbringen jede! 3 Monate",
+      "expect": {
+        "title": "Müll rausbringen",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": "2026-10-19",
+        "dueTime": null,
+        "durationMinutes": null,
+        "recurrence": "m:3;c",
+        "recurrenceText": "jede! 3 Monate",
+        "deadline": null,
+        "description": null,
+        "tokens": [
+          {
+            "kind": "recurrence",
+            "start": 17,
+            "length": 14,
+            "text": "jede! 3 Monate"
+          }
+        ]
+      }
+    },
+    {
+      "text": "Müll rausbringen jede 2 Wochen am Montag",
+      "expect": {
+        "title": "Müll rausbringen",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": "2026-10-19",
+        "dueTime": null,
+        "durationMinutes": null,
+        "recurrence": "w:2:1",
+        "recurrenceText": "jede 2 Wochen am Montag",
+        "deadline": null,
+        "description": null,
+        "tokens": [
+          {
+            "kind": "recurrence",
+            "start": 17,
+            "length": 23,
+            "text": "jede 2 Wochen am Montag"
+          }
+        ]
+      }
+    },
+    {
+      "text": "Müll rausbringen jeden 10 Tage",
+      "expect": {
+        "title": "Müll rausbringen",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": "2026-10-19",
+        "dueTime": null,
+        "durationMinutes": null,
+        "recurrence": "d:10",
+        "recurrenceText": "jeden 10 Tage",
+        "deadline": null,
+        "description": null,
+        "tokens": [
+          {
+            "kind": "recurrence",
+            "start": 17,
+            "length": 13,
+            "text": "jeden 10 Tage"
+          }
+        ]
+      }
+    },
+    {
+      "text": "Müll rausbringen jedes Quartal",
+      "expect": {
+        "title": "Müll rausbringen",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": "2026-10-19",
+        "dueTime": null,
+        "durationMinutes": null,
+        "recurrence": "m:3",
+        "recurrenceText": "jedes Quartal",
+        "deadline": null,
+        "description": null,
+        "tokens": [
+          {
+            "kind": "recurrence",
+            "start": 17,
+            "length": 13,
+            "text": "jedes Quartal"
+          }
+        ]
+      }
+    },
+    {
+      "text": "Müll rausbringen jedes Vierteljahr",
+      "expect": {
+        "title": "Müll rausbringen",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": "2026-10-19",
+        "dueTime": null,
+        "durationMinutes": null,
+        "recurrence": "m:3",
+        "recurrenceText": "jedes Vierteljahr",
+        "deadline": null,
+        "description": null,
+        "tokens": [
+          {
+            "kind": "recurrence",
+            "start": 17,
+            "length": 17,
+            "text": "jedes Vierteljahr"
+          }
+        ]
+      }
+    },
+    {
+      "text": "Müll rausbringen vierteljährlich",
+      "expect": {
+        "title": "Müll rausbringen",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": "2026-10-19",
+        "dueTime": null,
+        "durationMinutes": null,
+        "recurrence": "m:3",
+        "recurrenceText": "vierteljährlich",
+        "deadline": null,
+        "description": null,
+        "tokens": [
+          {
+            "kind": "recurrence",
+            "start": 17,
+            "length": 15,
+            "text": "vierteljährlich"
+          }
+        ]
+      }
+    },
+    {
+      "text": "Müll rausbringen jedes Monat",
+      "expect": {
+        "title": "Müll rausbringen",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": "2026-10-19",
+        "dueTime": null,
+        "durationMinutes": null,
+        "recurrence": "m:1",
+        "recurrenceText": "jedes Monat",
+        "deadline": null,
+        "description": null,
+        "tokens": [
+          {
+            "kind": "recurrence",
+            "start": 17,
+            "length": 11,
+            "text": "jedes Monat"
+          }
+        ]
+      }
+    },
+    {
+      "text": "Müll rausbringen jede 3 Monate am 20.",
+      "expect": {
+        "title": "Müll rausbringen",
+        "project": null,
+        "projectIsNew": false,
+        "section": null,
+        "labels": [],
+        "priority": null,
+        "dueDate": "2026-10-20",
+        "dueTime": null,
+        "durationMinutes": null,
+        "recurrence": "m:3:20",
+        "recurrenceText": "jede 3 Monate am 20.",
+        "deadline": null,
+        "description": null,
+        "tokens": [
+          {
+            "kind": "recurrence",
+            "start": 17,
+            "length": 20,
+            "text": "jede 3 Monate am 20."
+          }
+        ]
+      }
+    },
+    {
       "text": "Tabletten every 1st monday at 9am",
       "expect": {
         "title": "Tabletten",

@@ -43,6 +43,7 @@ window.MatDoPick = (function () {
   }
 
   // ---- the panels ------------------------------------------------------------------------------------------------------------
+  var TOUCH = window.matchMedia('(pointer: coarse)');
   function isOpen(p) { try { return p.matches(':popover-open'); } catch (e) { return !p.hidden; } }
   function opener(p) { return $('[data-pick-open][aria-controls="' + p.id + '"]'); }
   function place(p, btn) {
@@ -60,7 +61,8 @@ window.MatDoPick = (function () {
     if (p.showPopover) { if (!isOpen(p)) { p.showPopover(); } } else { p.hidden = false; }
     place(p, btn);
     btn.setAttribute('aria-expanded', 'true');
-    var first = $('[aria-pressed="true"], input:not(.mat-calendar__input), button', p);
+    // on a touch screen never a field: its keyboard would come over the panel
+    var first = (!TOUCH.matches && $('[aria-pressed="true"], input:not(.mat-calendar__input), button', p)) || $('[aria-pressed="true"], button', p);
     if (first) { first.focus(); }
   }
   function hide(p) {
@@ -82,7 +84,8 @@ window.MatDoPick = (function () {
       return;
     }
     // a click in a panel, or in the panel of a toolkit picker inside it (the time), keeps it open
-    if (!e.target.closest('[data-pick-pop], .mat-picker__panel')) { closeAll(); }
+    // (by its path: the calendar has drawn itself anew by now when a month was turned, the button clicked is no longer in the page)
+    if (!e.composedPath().some(function (n) { return n.matches && n.matches('[data-pick-pop], .mat-picker__panel'); })) { closeAll(); }
   });
   // Escape closes the panel first (not the dialog of the quick add around it)
   document.addEventListener('keydown', function (e) {
@@ -92,7 +95,14 @@ window.MatDoPick = (function () {
     e.preventDefault(); e.stopPropagation();
     open.forEach(function (p) { close(p, true); });
   }, true);
-  window.addEventListener('resize', function () { closeAll(); });
+  // Another width (a turned phone, a window made narrower) closes the panels. Only another height does not: that is the keyboard of a phone, which goes when the
+  // panel takes the focus, or the bar of its browser.
+  var width = document.documentElement.clientWidth;
+  window.addEventListener('resize', function () {
+    var now = document.documentElement.clientWidth;
+    if (now !== width) { width = now; closeAll(); return; }
+    $$('[data-pick-pop]').filter(isOpen).forEach(function (p) { var b = opener(p); if (b) { place(p, b); } });
+  });
 
   // ---- the panel of a date -----------------------------------------------------------------------------------------------------
   function due(panel, owner) {
