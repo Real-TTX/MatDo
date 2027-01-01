@@ -11,33 +11,6 @@ namespace MatDo.Pages.Projects;
 /// <summary>A column of the board: a section (null: the tasks without one), its cards and the editor of a new task in it.</summary>
 public sealed record BoardColumn(Section? Section, TaskListModel List, QuickAddModel? Editor);
 
-/// <summary>The calendar of a project: the period shown, its days with their tasks, the tasks without a date, and the addresses of the pages around it.</summary>
-public sealed class CalendarModel
-{
-    public required string Mode { get; init; }
-
-    public required DateOnly Anchor { get; init; }
-
-    public required string Title { get; init; }
-
-    public required int Week { get; init; }
-
-    public required IReadOnlyList<CalendarDay> Days { get; init; }
-
-    public required IReadOnlyList<TaskRow> Undated { get; init; }
-
-    /// <summary>The day whose tasks a phone lists under the month (the chosen one, else today in that month, else the first).</summary>
-    public required DateOnly Selected { get; init; }
-
-    public required Func<string?, DateOnly?, string> Url { get; init; }
-
-    /// <summary>The address that adds a task on a day without the script: the day chosen and its editor open (<c>qa=qa-day</c>, again after each task).</summary>
-    public required Func<DateOnly, string> AddUrl { get; init; }
-
-    /// <summary>The editor of a new task on the chosen day (only while <c>qa=qa-day</c> asks for it: the page without the script, or after a task added there).</summary>
-    public QuickAddModel? DayEditor { get; init; }
-}
-
 /// <summary>
 /// A project in its view (<c>Project.View</c>, chosen at the top and kept with the project): the list (the tasks without a section, then each section
 /// with its tasks and editor, a new section at the end), the board (a column per section, plus the tasks without a section; a new column is a new section) or
@@ -45,12 +18,6 @@ public sealed class CalendarModel
 /// </summary>
 public sealed class ViewModel(MatDoDb db, ProjectService projects, TaskService tasks, QuickAddEditor editors) : AppPageModel
 {
-    /// <summary>The month or week of the calendar this browser saw last (the period is the address's, the kind of period is remembered).</summary>
-    public const string CalendarCookie = "md-cal";
-
-    /// <summary>The editor of a day of the calendar (<see cref="CalendarModel.DayEditor"/>).</summary>
-    public const string DayEditorId = "qa-day";
-
     public Project Project { get; private set; } = null!;
 
     public string View { get; private set; } = ProjectViews.List;
@@ -79,7 +46,7 @@ public sealed class ViewModel(MatDoDb db, ProjectService projects, TaskService t
 
     public string Title => Project.IsInbox ? Text.T("Project.Inbox") : Project.Name;
 
-    public async Task<IActionResult> OnGetAsync(long id, bool done = false, string? cal = null, string? date = null, string? day = null)
+    public async Task<IActionResult> OnGetAsync(long id, bool done = false)
     {
         var project = await projects.FindAsync(UserId, id);
         if (project is null)
@@ -115,7 +82,8 @@ public sealed class ViewModel(MatDoDb db, ProjectService projects, TaskService t
         }
         else if (View == ProjectViews.Calendar)
         {
-            await BuildCalendarAsync(id, rows, cal, date, day, qa);
+            Calendar = await CalendarModel.BuildAsync(HttpContext, Url.Page("/Projects/View")!, rows, Today, Filtered, Here,
+                on => editors.CreateAsync(CalendarModel.DayEditorId, Here, projectId: id, due: on, open: true, addLabel: Text.T("Calendar.AddOn", Dates.Long(on))));
         }
         else
         {
@@ -178,54 +146,6 @@ public sealed class ViewModel(MatDoDb db, ProjectService projects, TaskService t
                 },
                 Filtered ? null : await editors.CreateAsync(editorId, Here, projectId: id, sectionId: s?.Id, open: qa == editorId, addLabel: Text.T("Board.AddCard"))));
         }
-    }
-
-    private async Task BuildCalendarAsync(long id, List<TaskRow> rows, string? cal, string? date, string? day, string qa)
-    {
-        var mode = ProjectCalendar.ModeOf(cal ?? Request.Cookies[CalendarCookie]);
-        if (cal is not null)
-        {
-            Response.Cookies.Append(CalendarCookie, mode, new CookieOptions { MaxAge = TimeSpan.FromDays(365), HttpOnly = false, SameSite = SameSiteMode.Lax, IsEssential = true, Secure = Request.IsHttps });
-        }
-
-        var anchor = Dates.ParseIso(date) ?? Today;
-        var days = TaskCalendar.Days(mode, anchor, Today, rows);
-        var chosen = Dates.ParseIso(day);
-        var selected = chosen is { } c && days.Any(d => d.Date == c) ? c
-            : days.Any(d => d.Date == Today && d.InPeriod) ? Today
-            : days.First(d => d.InPeriod).Date;
-        var (from, to) = ProjectCalendar.Range(mode, anchor);
-        var page = Url.Page("/Projects/View")!;
-        string PeriodUrl(string? m, DateOnly? at)
-        {
-            var query = Request.Query.Where(kv => kv.Key is not ("cal" or "date" or "day" or "qa"))
-                .Select(kv => $"{Uri.EscapeDataString(kv.Key)}={Uri.EscapeDataString(kv.Value.ToString())}").ToList();
-            query.Add($"cal={m ?? mode}");
-            if (at is { } a)
-            {
-                query.Add($"date={Dates.Iso(a)}");
-            }
-
-            return page + "?" + string.Join('&', query);
-        }
-
-        Calendar = new CalendarModel
-        {
-            Mode = mode,
-            Anchor = anchor,
-            Title = mode == ProjectCalendar.Week
-                ? (from.Month == to.Month ? Dates.MonthYear(from) : $"{Dates.Short(from)} – {Dates.Short(to)} {to.Year}")
-                : Dates.MonthYear(anchor),
-            Week = ProjectCalendar.WeekNumber(from),
-            Days = days,
-            Undated = rows.Where(r => r.DueDate is null && (Filtered || r.Depth == 0)).ToList(),
-            Selected = selected,
-            Url = PeriodUrl,
-            AddUrl = d => $"{PeriodUrl(mode, anchor)}&day={Dates.Iso(d)}&qa={DayEditorId}#{DayEditorId}",
-            DayEditor = qa == DayEditorId && chosen == selected && !Filtered
-                ? await editors.CreateAsync(DayEditorId, Here, projectId: id, due: selected, open: true, addLabel: Text.T("Calendar.AddOn", Dates.Long(selected)))
-                : null,
-        };
     }
 
     /// <summary>The view of the project, chosen at the top of its page: everyone who sees the project may switch it (it is the project's, as in Todoist).</summary>

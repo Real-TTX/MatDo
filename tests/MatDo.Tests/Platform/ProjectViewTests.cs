@@ -120,6 +120,51 @@ public sealed class ProjectViewTests(MatDoFactory site) : IClassFixture<MatDoFac
     }
 
     [DbFact]
+    public async Task All_tasks_are_a_list_a_board_with_a_column_per_project_or_a_calendar()
+    {
+        var (api, browser) = await PersonAsync("v-alltasks@example.com", "Anna");
+        var garden = (string)(await OkAsync(await api.PostJsonAsync(P("projects"), new { name = "Garten" }), HttpStatusCode.Created))["id"]!;
+        var house = (string)(await OkAsync(await api.PostJsonAsync(P("projects"), new { name = "Haus" }), HttpStatusCode.Created))["id"]!;
+        await OkAsync(await api.PostJsonAsync(P("projects"), new { name = "Leer" }), HttpStatusCode.Created);
+        var mow = await OkAsync(await api.PostJsonAsync(P("tasks"), new { content = "Rasen mähen", projectId = garden, dueDate = "2027-03-03" }), HttpStatusCode.Created);
+        await OkAsync(await api.PostJsonAsync(P("tasks"), new { content = "Benzin holen", projectId = garden, parentId = (string)mow["id"]! }), HttpStatusCode.Created);
+        await OkAsync(await api.PostJsonAsync(P("tasks"), new { content = "Fenster putzen", projectId = house }), HttpStatusCode.Created);
+
+        static int Count(string html, string text) => System.Text.RegularExpressions.Regex.Matches(html, text).Count;
+        async Task<string> ViewAsync(string html, string view)
+        {
+            var switched = await browser.PostAsync("/Tasks?handler=View", new Dictionary<string, string> { ["__RequestVerificationToken"] = Browser.Antiforgery(html), ["view"] = view });
+            Assert.Equal(HttpStatusCode.Redirect, switched.StatusCode);
+            return WebUtility.HtmlDecode(await (await browser.GetAsync("/Tasks")).Content.ReadAsStringAsync());
+        }
+
+        var list = await (await browser.GetAsync("/Tasks")).Content.ReadAsStringAsync();
+        Assert.Contains("md-viewswitch", list);
+        Assert.DoesNotContain("data-board", list);
+
+        // a column per project with a task, the inbox always; a sub-task is counted on its card
+        var board = await ViewAsync(list, "board");
+        Assert.Equal(3, Count(board, "data-board-project=\""));
+        Assert.Contains($"data-board-project=\"{garden}\"", board);
+        Assert.Contains($"data-board-project=\"{house}\"", board);
+        Assert.Equal(2, Count(board, "data-drag-task=\"board\""));
+
+        // with a filter: only what matches, no empty inbox and no editors
+        var filtered = await (await browser.GetAsync($"/Tasks?project={house}")).Content.ReadAsStringAsync();
+        Assert.Equal(1, Count(filtered, "data-board-project=\""));
+
+        var calendar = await ViewAsync(board, "calendar");
+        Assert.DoesNotContain("data-board-project", calendar);
+        var week = WebUtility.HtmlDecode(await (await browser.GetAsync("/Tasks?cal=week&date=2027-03-03")).Content.ReadAsStringAsync());
+        Assert.Contains("md-cal--week", week);
+        Assert.Contains("Rasen mähen · Garten", week);        // whose task it is
+        Assert.Contains("Fenster putzen", week);              // without a date: the strip
+        Assert.Contains("/Tasks?cal=week&date=2027-03-10", week);
+
+        Assert.DoesNotContain("data-cal-day=", await ViewAsync(calendar, "gantt")); // an unknown view is the list
+    }
+
+    [DbFact]
     public async Task A_card_moved_into_another_column_changes_its_section_with_its_sub_tasks_and_the_order()
     {
         var (api, browser) = await PersonAsync("v-anna3@example.com", "Anna");

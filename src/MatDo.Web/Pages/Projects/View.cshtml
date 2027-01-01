@@ -40,7 +40,7 @@
         @{ var editLabel = L["Projects.View.Edit"].Value; }
         @if (Model.CanManage && !Model.Project.IsInbox)
         {
-            <a class="mat-btn mat-btn--secondary mat-btn--sm md-btn-collapse" asp-page="/Projects/Edit" asp-route-id="@Model.Project.Id" aria-label="@editLabel" data-tip="@editLabel">@Ui.Icon("edit")<span>@editLabel</span></a>
+            <a class="mat-btn mat-btn--ghost mat-btn--icon" asp-page="/Projects/Edit" asp-route-id="@Model.Project.Id" aria-label="@editLabel" data-tip="@editLabel">@Ui.Icon("edit")</a>
         }
     </div>
 </div>
@@ -54,7 +54,7 @@
     }
     else if (Model.View == ProjectViews.Calendar)
     {
-        <partial name="_Calendar" model="Model" />
+        <partial name="_TaskCalendar" model="Model.Calendar" />
     }
     else
     {

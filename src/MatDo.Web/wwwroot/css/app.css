@@ -304,8 +304,13 @@
   .md-btn-collapse:not(.is-set) { min-width: var(--mat-control-h); padding-inline: 0; justify-content: center; }
   .md-btn-row { flex-wrap: nowrap; }
   .md-qa__project { flex: 1 1 120px; max-width: none; }
-  .mat-page__head { flex-wrap: wrap; }
 }
+
+/* The head of a page: the title takes the line it needs; what does not fit beside it (the switch of the views, a button) goes under it as one row. */
+.mat-page__head { flex-wrap: wrap; }
+.mat-page__actions { display: flex; flex: none; align-items: center; gap: var(--mat-space-2); max-width: 100%; }
+.md-board__title > a { display: inline-flex; align-items: center; gap: var(--mat-space-2); min-width: 0; color: inherit; text-decoration: none; }
+.md-board__title > a:hover { text-decoration: underline; }
 
 /* ---- Swipes and the menu of a row ---------------------------------------------------------------------------------- */
 .md-task > .mat-item__row { align-items: flex-start; }

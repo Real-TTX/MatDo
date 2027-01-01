@@ -29,4 +29,7 @@ public sealed class TaskListModel
     public bool Board { get; init; }
 
     public long? Section { get; init; }
+
+    /// <summary>A column of the board of all tasks stands for a project: a card dropped there moves to it (views.js); its place is the one of the sorting.</summary>
+    public long? BoardProject { get; init; }
 }
